@@ -1,0 +1,546 @@
+/**
+ * Advanced E-Commerce Analytics Platform - Dashboard JavaScript
+ * Role A: Frontend Development
+ */
+
+// =====================================================
+// GLOBAL VARIABLES
+// =====================================================
+
+let dashboardData = {
+    stats: {},
+    charts: {},
+    tables: {}
+};
+
+// Set API base URL for production (replace with your actual domain)
+// Example: const API_BASE_URL = 'https://mycompany.com/backend/api/';
+const API_BASE_URL = '../backend/api/';
+
+// =====================================================
+// INITIALIZATION
+// =====================================================
+
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('🚀 Dashboard initializing...');
+
+    // Initialize dashboard components
+    initializeDashboard();
+
+    // Set up event listeners
+    setupEventListeners();
+
+    // Load initial data
+    loadDashboardData();
+});
+
+// =====================================================
+// DASHBOARD INITIALIZATION
+// =====================================================
+
+function initializeDashboard() {
+    console.log('📊 Initializing dashboard components...');
+
+    // Initialize charts
+    initializeCharts();
+
+    // Set up navigation
+    setupNavigation();
+
+    // Initialize loading states
+    setupLoadingStates();
+}
+
+// =====================================================
+// DATA LOADING
+// =====================================================
+
+async function loadDashboardData() {
+    try {
+        showLoadingState();
+
+        // Load all dashboard data in parallel
+        const [statsData, salesData, categoryData, productData, regionData] = await Promise.all([
+            fetchAPI('stats/summary'),
+            fetchAPI('sales/monthly'),
+            fetchAPI('sales/by-category'),
+            fetchAPI('products/top'),
+            fetchAPI('sales/by-region')
+        ]);
+
+        // Update dashboard with loaded data
+        updateDashboardStats(statsData);
+        updateSalesChart(salesData);
+        updateCategoryChart(categoryData);
+        updateProductTable(productData);
+        updateRegionChart(regionData);
+
+        hideLoadingState();
+
+        console.log('✅ Dashboard data loaded successfully');
+
+    } catch (error) {
+        console.error('❌ Error loading dashboard data:', error);
+        showErrorMessage('Failed to load dashboard data. Please try again.');
+        hideLoadingState();
+    }
+}
+
+// =====================================================
+// API FUNCTIONS
+// =====================================================
+
+async function fetchAPI(endpoint, options = {}) {
+    const url = `${API_BASE_URL}${endpoint}.php`;
+
+    // Retrieve token from localStorage/sessionStorage if used
+    const token = localStorage.getItem('authToken'); // or sessionStorage.getItem('authToken')
+
+    const defaultOptions = {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        }
+    };
+
+    const config = { ...defaultOptions, ...options };
+
+    try {
+        const response = await fetch(url, config);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        return data;
+
+    } catch (error) {
+        console.error(`API Error (${endpoint}):`, error);
+        // TODO: Integrate with error monitoring service (e.g., Sentry, LogRocket) in production
+        throw error;
+    }
+}
+
+// =====================================================
+// DASHBOARD UPDATES
+// =====================================================
+
+function updateDashboardStats(data) {
+    if (!data) return;
+
+    // Update stat cards
+    document.getElementById('totalSales').textContent = formatCurrency(data.total_sales || 0);
+    document.getElementById('totalOrders').textContent = formatNumber(data.total_orders || 0);
+    document.getElementById('totalCustomers').textContent = formatNumber(data.total_customers || 0);
+    document.getElementById('profitMargin').textContent = formatPercentage(data.profit_margin || 0);
+
+    // Store data for charts
+    dashboardData.stats = data;
+
+    console.log('📈 Dashboard stats updated');
+}
+
+function updateSalesChart(data) {
+    if (!data || !data.length) return;
+
+    const ctx = document.getElementById('salesChart');
+    if (!ctx) return;
+
+    const chartData = {
+        labels: data.map(item => item.month),
+        datasets: [{
+            label: 'Sales',
+            data: data.map(item => item.total_sales),
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }, {
+            label: 'Profit',
+            data: data.map(item => item.total_profit),
+            borderColor: '#28a745',
+            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    };
+
+    if (dashboardData.charts.sales) {
+        dashboardData.charts.sales.destroy();
+    }
+
+    dashboardData.charts.sales = new Chart(ctx, {
+        type: 'line',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: 'Monthly Sales & Profit Trend'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    console.log('📊 Sales chart updated');
+}
+
+function updateCategoryChart(data) {
+    if (!data || !data.length) return;
+
+    const ctx = document.getElementById('categoryChart');
+    if (!ctx) return;
+
+    const chartData = {
+        labels: data.map(item => item.category_name),
+        datasets: [{
+            data: data.map(item => item.total_sales),
+            backgroundColor: [
+                '#007bff',
+                '#28a745',
+                '#ffc107',
+                '#dc3545',
+                '#6c757d',
+                '#17a2b8'
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    };
+
+    if (dashboardData.charts.category) {
+        dashboardData.charts.category.destroy();
+    }
+
+    dashboardData.charts.category = new Chart(ctx, {
+        type: 'doughnut',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: 'Sales Distribution by Category'
+                }
+            }
+        }
+    });
+
+    console.log('🥧 Category chart updated');
+}
+
+function updateProductTable(data) {
+    if (!data || !data.length) return;
+
+    const tbody = document.querySelector('#topProductsTable tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    data.forEach(product => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${product.product_name}</td>
+            <td>${product.category_name}</td>
+            <td>${formatCurrency(product.total_sales)}</td>
+            <td>${formatCurrency(product.total_profit)}</td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    console.log('📋 Product table updated');
+}
+
+function updateRegionChart(data) {
+    if (!data || !data.length) return;
+
+    const ctx = document.getElementById('regionChart');
+    if (!ctx) return;
+
+    const chartData = {
+        labels: data.map(item => item.region_name),
+        datasets: [{
+            label: 'Sales',
+            data: data.map(item => item.total_sales),
+            backgroundColor: [
+                'rgba(0, 123, 255, 0.8)',
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(220, 53, 69, 0.8)'
+            ],
+            borderWidth: 1,
+            borderColor: '#fff'
+        }]
+    };
+
+    if (dashboardData.charts.region) {
+        dashboardData.charts.region.destroy();
+    }
+
+    dashboardData.charts.region = new Chart(ctx, {
+        type: 'bar',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Sales by Region'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    console.log('🗺️ Region chart updated');
+}
+
+// =====================================================
+// UTILITY FUNCTIONS
+// =====================================================
+
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    }).format(amount);
+}
+
+function formatNumber(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
+
+function formatPercentage(value) {
+    return new Intl.NumberFormat('en-US', {
+        style: 'percent',
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+    }).format(value / 100);
+}
+
+// =====================================================
+// UI FUNCTIONS
+// =====================================================
+
+function showLoadingState() {
+    document.body.classList.add('loading');
+    showMessage('Loading dashboard data...', 'info');
+}
+
+function hideLoadingState() {
+    document.body.classList.remove('loading');
+}
+
+function showMessage(message, type = 'info') {
+    // Create toast notification
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    document.body.appendChild(toast);
+
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.remove();
+        }
+    }, 5000);
+}
+
+function showErrorMessage(message) {
+    showMessage(message, 'danger');
+}
+
+function setupEventListeners() {
+    // Refresh button
+    const refreshBtn = document.querySelector('[data-action="refresh"]');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', loadDashboardData);
+    }
+
+    // Navigation links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = this.getAttribute('href').substring(1);
+            navigateToSection(target);
+        });
+    });
+}
+
+function setupNavigation() {
+    // Add active class to current nav item
+    const currentSection = window.location.hash.substring(1) || 'dashboard';
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${currentSection}`) {
+            link.classList.add('active');
+        }
+    });
+}
+
+function navigateToSection(section) {
+    // Update active nav item
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+
+    const activeLink = document.querySelector(`[href="#${section}"]`);
+    if (activeLink) {
+        activeLink.classList.add('active');
+    }
+
+    // Load section-specific data
+    loadSectionData(section);
+}
+
+function loadSectionData(section) {
+    console.log(`📄 Loading data for section: ${section}`);
+
+    switch (section) {
+        case 'sales':
+            loadSalesAnalytics();
+            break;
+        case 'customers':
+            loadCustomerInsights();
+            break;
+        case 'products':
+            loadProductPerformance();
+            break;
+        case 'predictions':
+            loadMLPredictions();
+            break;
+        default:
+            loadDashboardData();
+    }
+}
+
+// =====================================================
+// SECTION-SPECIFIC LOADERS
+// =====================================================
+
+async function loadSalesAnalytics() {
+    try {
+        const data = await fetchAPI('sales/analytics');
+        // Update sales-specific charts and tables
+        console.log('📈 Sales analytics loaded');
+    } catch (error) {
+        console.error('Error loading sales analytics:', error);
+    }
+}
+
+async function loadCustomerInsights() {
+    try {
+        const data = await fetchAPI('customers/insights');
+        // Update customer-specific charts and tables
+        console.log('👥 Customer insights loaded');
+    } catch (error) {
+        console.error('Error loading customer insights:', error);
+    }
+}
+
+async function loadProductPerformance() {
+    try {
+        const data = await fetchAPI('products/performance');
+        // Update product-specific charts and tables
+        console.log('📦 Product performance loaded');
+    } catch (error) {
+        console.error('Error loading product performance:', error);
+    }
+}
+
+async function loadMLPredictions() {
+    try {
+        const data = await fetchAPI('ml/predictions');
+        // Update ML prediction charts and tables
+        console.log('🤖 ML predictions loaded');
+    } catch (error) {
+        console.error('Error loading ML predictions:', error);
+    }
+}
+
+// =====================================================
+// CHART INITIALIZATION
+// =====================================================
+
+function initializeCharts() {
+    // Initialize Chart.js defaults
+    Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    Chart.defaults.color = '#333';
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+
+    console.log('📊 Charts initialized');
+}
+
+function setupLoadingStates() {
+    // Add loading indicators to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.style.position = 'relative';
+    });
+
+    console.log('⏳ Loading states configured');
+}
+
+// =====================================================
+// EXPORT FUNCTIONS
+// =====================================================
+
+// Make functions available globally for debugging
+window.dashboard = {
+    loadData: loadDashboardData,
+    updateStats: updateDashboardStats,
+    formatCurrency: formatCurrency,
+    formatNumber: formatNumber,
+    formatPercentage: formatPercentage
+};
+
+console.log('🎯 Dashboard JavaScript loaded successfully'); 

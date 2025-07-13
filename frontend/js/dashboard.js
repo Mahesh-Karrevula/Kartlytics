@@ -24,6 +24,9 @@ const API_BASE_URL = '../backend/api/';
 document.addEventListener('DOMContentLoaded', function () {
     console.log('🚀 Dashboard initializing...');
 
+    // Register service worker for PWA
+    registerServiceWorker();
+
     // Initialize dashboard components
     initializeDashboard();
 
@@ -528,6 +531,87 @@ function setupLoadingStates() {
     });
 
     console.log('⏳ Loading states configured');
+}
+
+// =====================================================
+// PWA & SERVICE WORKER
+// =====================================================
+
+function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/frontend/sw.js')
+            .then(registration => {
+                console.log('✅ Service Worker registered successfully:', registration);
+            })
+            .catch(error => {
+                console.log('❌ Service Worker registration failed:', error);
+            });
+    }
+}
+
+// =====================================================
+// EXPORT FUNCTIONS
+// =====================================================
+
+function exportToPDF(tableId, filename = 'export.pdf') {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const table = document.getElementById(tableId);
+    if (!table) return;
+
+    doc.autoTable({ html: table });
+    doc.save(filename);
+}
+
+function exportToCSV(data, filename = 'export.csv') {
+    // Convert data to CSV format
+    let csv = '';
+
+    if (data.length > 0) {
+        // Headers
+        csv += Object.keys(data[0]).join(',') + '\n';
+
+        // Data rows
+        data.forEach(row => {
+            csv += Object.values(row).join(',') + '\n';
+        });
+    }
+
+    // Download file
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function exportToExcel(data, filename = 'export.xlsx') {
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data');
+    XLSX.writeFile(wb, filename);
+}
+
+// =====================================================
+// DATATABLES INITIALIZATION
+// =====================================================
+
+function initializeDataTables() {
+    // Initialize DataTables for enhanced table functionality
+    if ($.fn.DataTable) {
+        $('.datatable').DataTable({
+            responsive: true,
+            pageLength: 10,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            dom: 'Bfrtip',
+            buttons: [
+                'copy', 'csv', 'excel', 'pdf', 'print'
+            ]
+        });
+    }
 }
 
 // =====================================================

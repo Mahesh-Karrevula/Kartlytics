@@ -7,7 +7,7 @@
 // Set CORS for production (replace with your domain)
 // Example: header('Access-Control-Allow-Origin: https://mycompany.com');
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: https://REPLACE_WITH_YOUR_DOMAIN');
+header('Access-Control-Allow-Origin: *'); // For testing only
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
@@ -24,8 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-require_once '../../config/database.php';
-
+require_once __DIR__ . '/../../../config/database.php';
 // Simple API key authentication example
 $expectedApiKey = 'YOUR_SECURE_API_KEY';
 $providedApiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';

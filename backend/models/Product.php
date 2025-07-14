@@ -1,7 +1,8 @@
 <?php
 class Product {
     public function fetchTopProducts() {
-        require_once __DIR__ . '/../../config/database.php';
+        require_once __DIR__ . '/../config/database.php';
+
         $db = getDB();
         $sql = "
             SELECT 

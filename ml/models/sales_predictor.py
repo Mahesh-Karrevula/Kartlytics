@@ -26,9 +26,9 @@ class ECommerceMLPipeline:
         print("Loading processed data...")
         
         # Load main dataset
-        self.df = pd.read_csv('data/processed/cleaned_superstore.csv')
-        self.monthly_sales = pd.read_csv('data/processed/monthly_sales.csv')
-        self.customer_features = pd.read_csv('data/processed/customer_features.csv')
+        self.df = pd.read_csv('../data/processed/cleaned_superstore.csv')
+        self.monthly_sales = pd.read_csv('../data/processed/monthly_sales.csv')
+        self.customer_features = pd.read_csv('../data/processed/customer_features.csv')
         
         print(f"Main dataset: {self.df.shape}")
         print(f"Monthly sales: {self.monthly_sales.shape}")
@@ -48,7 +48,9 @@ class ECommerceMLPipeline:
             'Order ID': 'nunique'
         }).reset_index()
         
-        monthly_data['Date'] = pd.to_datetime(monthly_data[['Order Year', 'Order Month']].assign(day=1))
+        # Create date column properly
+        monthly_data['Date'] = pd.to_datetime(monthly_data['Order Year'].astype(str) + '-' + 
+                                            monthly_data['Order Month'].astype(str).str.zfill(2) + '-01')
         monthly_data = monthly_data.sort_values('Date')
         
         # Create time-based features
@@ -266,6 +268,36 @@ class ECommerceMLPipeline:
         
         return model
         
+    def model_5_product_recommendation(self):
+        """Model 5: Product Recommendation Engine (stub)"""
+        print("\n" + "="*50)
+        print("MODEL 5: PRODUCT RECOMMENDATION ENGINE (STUB)")
+        print("="*50)
+        # Example: Recommend top N frequently bought together products
+        # For now, just recommend top 5 products by sales
+        top_products = self.df.groupby('Product Name')['Sales'].sum().sort_values(ascending=False).head(5)
+        recommendations = top_products.index.tolist()
+        self.results['product_recommendations'] = recommendations
+        # Save to file
+        with open('../data/ml_results/product_recommendations.json', 'w') as f:
+            json.dump({'recommendations': recommendations}, f, indent=2)
+
+    def model_6_anomaly_detection(self):
+        """Model 6: Anomaly Detection (stub)"""
+        print("\n" + "="*50)
+        print("MODEL 6: ANOMALY DETECTION (STUB)")
+        print("="*50)
+        # Example: Flag months with sales > 2 std dev from mean
+        monthly_sales = self.monthly_sales.groupby(['Order Year', 'Order Month'])['Sales'].sum().reset_index()
+        mean = monthly_sales['Sales'].mean()
+        std = monthly_sales['Sales'].std()
+        anomalies = monthly_sales[(monthly_sales['Sales'] > mean + 2*std) | (monthly_sales['Sales'] < mean - 2*std)]
+        anomaly_list = anomalies.to_dict(orient='records')
+        self.results['anomalies'] = anomaly_list
+        # Save to file
+        with open('../data/ml_results/anomalies.json', 'w') as f:
+            json.dump({'anomalies': anomaly_list}, f, indent=2)
+
     def save_results(self):
         """Save all model results and predictions"""
         print("\n" + "="*50)
@@ -273,14 +305,14 @@ class ECommerceMLPipeline:
         print("="*50)
         
         # Create output directory
-        os.makedirs('data/ml_results', exist_ok=True)
+        os.makedirs('../data/ml_results', exist_ok=True)
         
         # Save model results
-        with open('data/ml_results/model_results.json', 'w') as f:
+        with open('../data/ml_results/model_results.json', 'w') as f:
             json.dump(self.results, f, indent=2)
         
         # Save customer segmentation results
-        self.customer_features.to_csv('data/ml_results/customer_segments.csv', index=False)
+        self.customer_features.to_csv('../data/ml_results/customer_segments.csv', index=False)
         
         # Save future sales predictions
         future_predictions = {
@@ -292,7 +324,7 @@ class ECommerceMLPipeline:
             }
         }
         
-        with open('data/ml_results/future_sales_predictions.json', 'w') as f:
+        with open('../data/ml_results/future_sales_predictions.json', 'w') as f:
             json.dump(future_predictions, f, indent=2)
         
         # Save profitability predictions for sample data
@@ -309,7 +341,7 @@ class ECommerceMLPipeline:
             'Probability_Profitable': sample_probabilities
         })
         
-        sample_results.to_csv('data/ml_results/profitability_predictions.csv', index=False)
+        sample_results.to_csv('../data/ml_results/profitability_predictions.csv', index=False)
         
         print("Results saved successfully!")
         
@@ -320,7 +352,7 @@ class ECommerceMLPipeline:
         print("="*50)
         
         # Create plots directory
-        os.makedirs('data/ml_results/plots', exist_ok=True)
+        os.makedirs('../data/ml_results/plots', exist_ok=True)
         
         # Set style
         plt.style.use('seaborn-v0_8')
@@ -328,7 +360,10 @@ class ECommerceMLPipeline:
         # 1. Sales Prediction Plot
         plt.figure(figsize=(12, 6))
         monthly_data = self.monthly_sales.groupby(['Order Year', 'Order Month']).agg({'Sales': 'sum'}).reset_index()
-        monthly_data['Date'] = pd.to_datetime(monthly_data[['Order Year', 'Order Month']].assign(day=1))
+        monthly_data['Date'] = pd.to_datetime(
+            monthly_data['Order Year'].astype(str) + '-' +
+            monthly_data['Order Month'].astype(str).str.zfill(2) + '-01'
+        )
         
         plt.plot(monthly_data['Date'], monthly_data['Sales'], marker='o', label='Actual Sales')
         
@@ -344,7 +379,7 @@ class ECommerceMLPipeline:
         plt.legend()
         plt.xticks(rotation=45)
         plt.tight_layout()
-        plt.savefig('data/ml_results/plots/sales_prediction.png', dpi=300, bbox_inches='tight')
+        plt.savefig('../data/ml_results/plots/sales_prediction.png', dpi=300, bbox_inches='tight')
         plt.close()
         
         # 2. Customer Segmentation Plot
@@ -358,7 +393,7 @@ class ECommerceMLPipeline:
         plt.title('Customer Segmentation')
         plt.colorbar(scatter)
         plt.tight_layout()
-        plt.savefig('data/ml_results/plots/customer_segmentation.png', dpi=300, bbox_inches='tight')
+        plt.savefig('../data/ml_results/plots/customer_segmentation.png', dpi=300, bbox_inches='tight')
         plt.close()
         
         # 3. Profit Prediction vs Actual
@@ -375,7 +410,7 @@ class ECommerceMLPipeline:
         plt.ylabel('Predicted Profit ($)')
         plt.title('Profit Prediction: Actual vs Predicted')
         plt.tight_layout()
-        plt.savefig('data/ml_results/plots/profit_prediction.png', dpi=300, bbox_inches='tight')
+        plt.savefig('../data/ml_results/plots/profit_prediction.png', dpi=300, bbox_inches='tight')
         plt.close()
         
         print("Plots generated successfully!")
@@ -394,6 +429,8 @@ class ECommerceMLPipeline:
         self.model_2_profit_prediction()
         self.model_3_customer_segmentation()
         self.model_4_profitability_classification()
+        self.model_5_product_recommendation()
+        self.model_6_anomaly_detection()
         
         # Save results and generate plots
         self.save_results()

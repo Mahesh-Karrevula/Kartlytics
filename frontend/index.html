@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Advanced E-Commerce Analytics Platform</title>
-    
     <!-- PWA Meta Tags -->
-    <meta name="description" content="Advanced e-commerce analytics platform with ML predictions and real-time insights">
+    <meta name="description"
+        content="Advanced e-commerce analytics platform with ML predictions and real-time insights">
     <meta name="theme-color" content="#14b8a6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,842 +16,202 @@
     <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- ApexCharts for modern visualizations -->
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <!-- Leaflet for map visualization -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- DataTables for enhanced tables -->
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <!-- DataTables -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
-    <!-- jQuery (required for DataTables) -->
+    <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <!-- Export libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Sentry for error monitoring -->
+    <script src="https://browser.sentry-cdn.com/7.92.0/bundle.tracing.min.js" crossorigin="anonymous"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'Roboto', 'sans-serif'] },
-                    colors: {
-                        accent: '#14b8a6',
-                        accentHover: '#0d9488',
-                        darkbg: '#0a0a0a',
-                        darkpanel: '#111111',
-                        darkcard: '#1a1a1a',
-                        glass: 'rgba(255, 255, 255, 0.05)',
-                    },
-                    boxShadow: {
-                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-                        'neumorphic': '20px 20px 60px #0a0a0a, -20px -20px 60px #1a1a1a',
-                        'neumorphic-inset': 'inset 20px 20px 60px #0a0a0a, inset -20px -20px 60px #1a1a1a',
-                    },
-                    backdropBlur: {
-                        'xs': '2px',
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.5s ease-in-out',
-                        'slide-up': 'slideUp 0.3s ease-out',
-                        'pulse-slow': 'pulse 3s infinite',
-                    }
-                },
-            },
-        }
+        Sentry.init({
+            dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0', // TODO: Replace with your real Sentry DSN
+            integrations: [new Sentry.BrowserTracing()],
+            tracesSampleRate: 1.0,
+            environment: 'production'
+        });
     </script>
     <style>
         body {
             font-family: 'Inter', 'Roboto', sans-serif;
         }
-
-        /* Glassmorphism effects */
-        .glass-card {
-            background: rgba(26, 26, 26, 0.8);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Neumorphic toggle switch */
-        .toggle-switch {
-            position: relative;
-            width: 60px;
-            height: 30px;
-            background: #1a1a1a;
-            border-radius: 15px;
-            box-shadow: inset 4px 4px 8px #0a0a0a, inset -4px -4px 8px #2a2a2a;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .toggle-switch.active {
-            background: #14b8a6;
-        }
-
-        .toggle-switch::after {
-            content: '';
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 24px;
-            height: 24px;
-            background: #fff;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .toggle-switch.active::after {
-            left: 33px;
-        }
     </style>
 </head>
 
 <body class="bg-darkbg text-gray-200 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Top Navbar -->
+    <!-- Navbar -->
     <nav
         class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-darkpanel/80 backdrop-blur-md border-b border-glassBorder shadow-glass">
         <div class="flex items-center gap-3">
-            <button id="mobile-menu-btn" class="md:hidden text-accent text-xl">
-                <i class="fas fa-bars"></i>
-            </button>
             <span class="text-accent text-2xl"><i class="fas fa-chart-line"></i></span>
             <span class="font-bold text-xl tracking-tight">E-Commerce Analytics</span>
-            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 bg-accent/20 rounded-full text-xs">
-                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                Live
-            </span>
         </div>
         <div class="flex items-center gap-3">
-            <div class="relative hidden sm:block">
-                <input type="text" placeholder="Search analytics..."
-                    class="bg-darkcard/50 backdrop-blur-sm rounded-lg px-4 py-2 pl-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent border border-glassBorder" />
-                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-            </div>
-            <button class="relative p-2 hover:bg-darkcard/50 rounded-lg transition-all">
-                <i class="fas fa-bell text-xl"></i>
-                <span class="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full animate-pulse"></span>
-            </button>
-            <img src="https://i.pravatar.cc/32" alt="User"
-                class="rounded-full w-8 h-8 border-2 border-accent hover:border-accentHover transition-all" />
+            <a href="pages/customers.html" class="text-accent hover:underline">Customers</a>
+            <a href="pages/products.html" class="text-accent hover:underline">Products</a>
+            <a href="pages/sales.html" class="text-accent hover:underline">Sales</a>
+            <a href="pages/ml.html" class="text-accent hover:underline">ML Insights</a>
         </div>
     </nav>
-
     <div class="flex flex-1">
         <!-- Sidebar -->
-        <aside id="sidebar"
-            class="sidebar-mobile fixed md:relative z-30 flex flex-col w-64 bg-darkpanel/95 backdrop-blur-md border-r border-glassBorder py-6 px-4 gap-6 h-screen md:h-auto">
+        <aside
+            class="hidden md:flex flex-col w-64 bg-darkpanel/95 backdrop-blur-md border-r border-glassBorder py-6 px-4 gap-6 h-screen">
             <nav class="flex flex-col gap-2">
                 <a href="#"
-                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group">
-                    <i class="fas fa-tachometer-alt text-lg group-hover:scale-110 transition-transform"></i>
-                    <span class="font-medium">Dashboard</span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group">
-                    <i class="fas fa-chart-bar text-lg group-hover:scale-110 transition-transform"></i>
-                    <span class="font-medium">Sales Analytics</span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group">
-                    <i class="fas fa-users text-lg group-hover:scale-110 transition-transform"></i>
-                    <span class="font-medium">Customers</span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group">
-                    <i class="fas fa-box text-lg group-hover:scale-110 transition-transform"></i>
-                    <span class="font-medium">Products</span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group">
-                    <i class="fas fa-brain text-lg group-hover:scale-110 transition-transform"></i>
-                    <span class="font-medium">ML Insights</span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group">
-                    <i class="fas fa-file-export text-lg group-hover:scale-110 transition-transform"></i>
-                    <span class="font-medium">Reports</span>
-                </a>
+                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group"><i
+                        class="fas fa-tachometer-alt text-lg"></i><span class="font-medium">Dashboard</span></a>
+                <a href="pages/sales.html"
+                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group"><i
+                        class="fas fa-chart-bar text-lg"></i><span class="font-medium">Sales Analytics</span></a>
+                <a href="pages/customers.html"
+                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group"><i
+                        class="fas fa-users text-lg"></i><span class="font-medium">Customers</span></a>
+                <a href="pages/products.html"
+                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group"><i
+                        class="fas fa-box text-lg"></i><span class="font-medium">Products</span></a>
+                <a href="pages/ml.html"
+                    class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-accent/20 hover:text-accent transition-all group"><i
+                        class="fas fa-brain text-lg"></i><span class="font-medium">ML Insights</span></a>
             </nav>
-
-            <!-- Enhanced Filters -->
-            <div class="mt-auto">
-                <button id="filters-toggle"
-                    class="w-full flex items-center justify-between px-4 py-3 bg-darkcard/50 backdrop-blur-sm rounded-xl text-accent font-semibold hover:bg-accent/20 transition-all">
-                    <span>Advanced Filters</span>
-                    <i class="fas fa-chevron-down transition-transform" id="filters-icon"></i>
-                </button>
-                <div id="filters" class="hidden mt-4 space-y-4 animate-slide-up">
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-2 font-medium">Date Range</label>
-                        <div class="flex gap-2">
-                            <input type="date"
-                                class="bg-darkpanel/50 backdrop-blur-sm rounded-lg px-3 py-2 w-full border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent" />
-                            <input type="date"
-                                class="bg-darkpanel/50 backdrop-blur-sm rounded-lg px-3 py-2 w-full border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent" />
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-2 font-medium">Category</label>
-                        <select
-                            class="bg-darkpanel/50 backdrop-blur-sm rounded-lg px-3 py-2 w-full border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent">
-                            <option>All Categories</option>
-                            <option>Electronics</option>
-                            <option>Apparel</option>
-                            <option>Home & Garden</option>
-                            <option>Sports</option>
-                            <option>Books</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-2 font-medium">Customer Gender</label>
-                        <select
-                            class="bg-darkpanel/50 backdrop-blur-sm rounded-lg px-3 py-2 w-full border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent">
-                            <option>All</option>
-                            <option>Male</option>
-                            <option>Female</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-2 font-medium">Region</label>
-                        <select
-                            class="bg-darkpanel/50 backdrop-blur-sm rounded-lg px-3 py-2 w-full border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent">
-                            <option>Global</option>
-                            <option>North America</option>
-                            <option>Europe</option>
-                            <option>Asia Pacific</option>
-                            <option>Latin America</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-2 font-medium">Device Type</label>
-                        <select
-                            class="bg-darkpanel/50 backdrop-blur-sm rounded-lg px-3 py-2 w-full border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent">
-                            <option>All Devices</option>
-                            <option>Desktop</option>
-                            <option>Mobile</option>
-                            <option>Tablet</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-2 font-medium">Real-time Updates</label>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm">Auto-refresh</span>
-                            <button id="auto-refresh-toggle"
-                                class="neumorphic-toggle w-12 h-6 rounded-full relative transition-all">
-                                <div class="w-4 h-4 bg-gray-400 rounded-full absolute top-1 left-1 transition-all">
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </aside>
-
         <!-- Main Content -->
         <main class="flex-1 p-4 md:p-6 lg:p-8 bg-darkbg">
-            <!-- Real-time Metrics Banner -->
-            <div class="glass-card rounded-2xl p-4 mb-6 animate-fade-in">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                        <span class="font-semibold text-accent">Real-time Metrics</span>
-                        <span class="text-sm text-gray-400">Updated every 30 seconds</span>
-                    </div>
-                    <div class="flex items-center gap-4 text-sm">
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-users text-accent"></i>
-                            <span id="live-users">1,247</span> active users
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-shopping-cart text-accent"></i>
-                            <span id="live-orders">23</span> orders/min
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-dollar-sign text-accent"></i>
-                            <span id="live-revenue">$2,847</span> revenue/min
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Enhanced KPI Cards -->
+            <!-- Stat Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <div
-                    class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-accent hover:border-accentHover transition-all group hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-400 font-medium">Total Sales</span>
-                        <i class="fas fa-dollar-sign text-accent group-hover:scale-110 transition-transform"></i>
-                    </div>
-                    <span class="text-3xl font-bold counter-animation" id="total-sales">$127,450</span>
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="text-green-400">+12.5%</span>
-                        <span class="text-gray-400">vs last month</span>
-                    </div>
+                <div class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-accent">
+                    <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total
+                            Sales</span><i class="fas fa-dollar-sign text-accent"></i></div>
+                    <span class="text-3xl font-bold" id="total-sales"></span>
                 </div>
-                <div
-                    class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-blue-500 hover:border-blue-400 transition-all group hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-400 font-medium">Total Orders</span>
-                        <i class="fas fa-shopping-bag text-blue-500 group-hover:scale-110 transition-transform"></i>
-                    </div>
-                    <span class="text-3xl font-bold counter-animation" id="total-orders">2,847</span>
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="text-green-400">+8.3%</span>
-                        <span class="text-gray-400">vs last month</span>
-                    </div>
+                <div class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total
+                            Orders</span><i class="fas fa-shopping-bag text-blue-500"></i></div>
+                    <span class="text-3xl font-bold" id="total-orders"></span>
                 </div>
-                <div
-                    class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-purple-500 hover:border-purple-400 transition-all group hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-400 font-medium">Conversion Rate</span>
-                        <i class="fas fa-percentage text-purple-500 group-hover:scale-110 transition-transform"></i>
-                    </div>
-                    <span class="text-3xl font-bold counter-animation" id="conversion-rate">4.8%</span>
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="text-green-400">+0.6%</span>
-                        <span class="text-gray-400">vs last month</span>
-                    </div>
+                <div class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-purple-500">
+                    <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total
+                            Customers</span><i class="fas fa-users text-purple-500"></i></div>
+                    <span class="text-3xl font-bold" id="total-customers"></span>
                 </div>
-                <div
-                    class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-orange-500 hover:border-orange-400 transition-all group hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-400 font-medium">Active Users</span>
-                        <i class="fas fa-users text-orange-500 group-hover:scale-110 transition-transform"></i>
-                    </div>
-                    <span class="text-3xl font-bold counter-animation" id="active-users">1,247</span>
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="text-green-400">+15.2%</span>
-                        <span class="text-gray-400">vs last month</span>
-                    </div>
+                <div class="glass-card rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-orange-500">
+                    <div class="flex items-center justify-between"><span
+                            class="text-sm text-gray-400 font-medium">Profit Margin</span><i
+                            class="fas fa-percent text-orange-500"></i></div>
+                    <span class="text-3xl font-bold" id="profit-margin"></span>
                 </div>
             </div>
-
-            <!-- Enhanced Charts Grid -->
+            <!-- Charts Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <!-- Sales vs Users Dual Axis Chart -->
                 <div class="glass-card rounded-2xl p-6">
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-chart-line text-accent text-xl"></i>
-                            <span class="font-semibold text-lg">Sales vs Users Trend</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 bg-accent rounded-full"></span>
-                            <span class="text-sm">Sales</span>
-                            <span class="w-3 h-3 bg-blue-500 rounded-full ml-3"></span>
-                            <span class="text-sm">Users</span>
-                        </div>
-                    </div>
-                    <div id="salesUsersChart" class="w-full h-80"></div>
+                    <div class="flex items-center gap-3 mb-6"><i class="fas fa-chart-line text-accent text-xl"></i><span
+                            class="font-semibold text-lg">Monthly Sales & Profit</span></div>
+                    <canvas id="salesChart" class="w-full h-80"></canvas>
                 </div>
-
-                <!-- Top Product Categories -->
                 <div class="glass-card rounded-2xl p-6">
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-chart-bar text-accent text-xl"></i>
-                            <span class="font-semibold text-lg">Top Product Categories</span>
-                        </div>
-                        <button class="text-accent hover:text-accentHover transition-colors">
-                            <i class="fas fa-expand-arrows-alt"></i>
-                        </button>
-                    </div>
-                    <div id="categoriesChart" class="w-full h-80"></div>
+                    <div class="flex items-center gap-3 mb-6"><i class="fas fa-chart-bar text-accent text-xl"></i><span
+                            class="font-semibold text-lg">Sales by Category</span></div>
+                    <canvas id="categoryChart" class="w-full h-80"></canvas>
                 </div>
             </div>
-
-            <!-- Heatmap and Map Row -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <!-- Traffic Heatmap -->
                 <div class="glass-card rounded-2xl p-6">
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-fire text-accent text-xl"></i>
-                            <span class="font-semibold text-lg">Peak Traffic Hours</span>
-                        </div>
-                        <span class="text-sm text-gray-400">Mon-Sun x Hour</span>
-                    </div>
-                    <div id="trafficHeatmap" class="w-full h-80"></div>
+                    <div class="flex items-center gap-3 mb-6"><i
+                            class="fas fa-map-marker-alt text-accent text-xl"></i><span
+                            class="font-semibold text-lg">Sales by Region</span></div>
+                    <canvas id="regionChart" class="w-full h-80"></canvas>
                 </div>
-
-                <!-- Customer Location Map -->
                 <div class="glass-card rounded-2xl p-6">
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-map-marker-alt text-accent text-xl"></i>
-                            <span class="font-semibold text-lg">Customer Distribution</span>
-                        </div>
-                        <button class="text-accent hover:text-accentHover transition-colors">
-                            <i class="fas fa-expand-arrows-alt"></i>
-                        </button>
-                    </div>
-                    <div id="customerMap" class="w-full h-80 rounded-xl"></div>
+                    <div class="flex items-center gap-3 mb-6"><i class="fas fa-box text-accent text-xl"></i><span
+                            class="font-semibold text-lg">Top Products</span></div>
+                    <table id="topProductsTable" class="datatable w-full text-left">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Total Sales</th>
+                                <th>Total Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
-
-            <!-- Enhanced ML Insights -->
+            <!-- ML Insights Section -->
             <div class="glass-card rounded-2xl p-6 mb-8">
-                <div class="flex items-center justify-between mb-6">
-                    <div class="flex items-center gap-3">
-                        <i class="fas fa-brain text-accent text-xl"></i>
-                        <span class="font-semibold text-lg">Machine Learning Insights</span>
+                <div class="flex items-center gap-3 mb-6"><i class="fas fa-brain text-accent text-xl"></i><span
+                        class="font-semibold text-lg">Machine Learning Insights</span></div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div
+                        class="bg-darkcard/30 backdrop-blur-sm rounded-xl p-4 border border-glassBorder flex flex-col items-center">
+                        <span class="text-sm font-semibold text-accent mb-2">Future Sales Prediction</span>
+                        <canvas id="mlFutureSalesChart" class="w-full h-64"></canvas>
                     </div>
-                    <span class="text-sm text-gray-400">AI-powered predictions</span>
+                    <div
+                        class="bg-darkcard/30 backdrop-blur-sm rounded-xl p-4 border border-glassBorder flex flex-col items-center">
+                        <span class="text-sm font-semibold text-accent mb-2">Customer Segments</span>
+                        <canvas id="mlCustomerSegmentsChart" class="w-full h-64"></canvas>
+                    </div>
+                    <div
+                        class="bg-darkcard/30 backdrop-blur-sm rounded-xl p-4 border border-glassBorder flex flex-col items-center">
+                        <span class="text-sm font-semibold text-accent mb-2">Model Performance</span>
+                        <div id="mlModelPerformance" class="text-center text-gray-300 mt-4"></div>
+                    </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="bg-darkcard/30 backdrop-blur-sm rounded-xl p-4 border border-glassBorder">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-chart-line text-green-400"></i>
-                            <span class="text-sm font-medium text-gray-400">Sales Forecast</span>
-                        </div>
-                        <span class="block text-2xl font-bold text-accent">+12.8%</span>
-                        <span class="text-xs text-gray-400">Next month (95% CI)</span>
-                        <div class="mt-2 text-xs text-green-400">
-                            <i class="fas fa-arrow-up"></i> Improved from +8.2%
-                        </div>
+                        <span class="text-sm font-semibold text-accent mb-2">Product Recommendations</span>
+                        <div id="mlProductRecommendations" class="text-gray-200"></div>
                     </div>
                     <div class="bg-darkcard/30 backdrop-blur-sm rounded-xl p-4 border border-glassBorder">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-exclamation-triangle text-orange-400"></i>
-                            <span class="text-sm font-medium text-gray-400">Churn Risk</span>
-                        </div>
-                        <span class="block text-2xl font-bold text-orange-400">11.2%</span>
-                        <span class="text-xs text-gray-400">High-risk customers</span>
-                        <div class="mt-2 text-xs text-green-400">
-                            <i class="fas fa-arrow-down"></i> Reduced from 12.5%
-                        </div>
-                    </div>
-                    <div class="bg-darkcard/30 backdrop-blur-sm rounded-xl p-4 border border-glassBorder">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-lightbulb text-purple-400"></i>
-                            <span class="text-sm font-medium text-gray-400">Recommendations</span>
-                        </div>
-                        <span class="block text-2xl font-bold text-purple-400">94%</span>
-                        <span class="text-xs text-gray-400">Accuracy rate</span>
-                        <div class="mt-2 text-xs text-green-400">
-                            <i class="fas fa-arrow-up"></i> +2.1% improvement
-                        </div>
+                        <span class="text-sm font-semibold text-orange-400 mb-2">Anomaly Alerts</span>
+                        <div id="mlAnomalies" class="text-gray-200"></div>
                     </div>
                 </div>
             </div>
-
-            <!-- Action Buttons -->
+            <!-- Customer Insights Section -->
+            <div id="customerInsightsSection" class="glass-card rounded-2xl p-6 mb-8">
+                <div class="flex items-center gap-3 mb-6"><i class="fas fa-users text-accent text-xl"></i><span
+                        class="font-semibold text-lg">Customer Insights</span></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <span class="text-sm font-semibold text-accent mb-2 block">Total Customers</span>
+                        <div id="customerTotal" class="text-2xl font-bold text-gray-200 mb-4"></div>
+                        <span class="text-sm font-semibold text-accent mb-2 block">Segment Distribution</span>
+                        <div id="customerSegments" class="text-gray-200"></div>
+                    </div>
+                    <div>
+                        <span class="text-sm font-semibold text-accent mb-2 block">Top Customers by Sales</span>
+                        <div id="customerTop" class="text-gray-200 mb-4"></div>
+                        <span class="text-sm font-semibold text-accent mb-2 block">Regional Distribution</span>
+                        <div id="customerRegions" class="text-gray-200"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Export Buttons -->
             <div class="flex flex-wrap gap-4 mb-8">
-                <button
-                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2">
-                    <i class="fas fa-file-pdf"></i>
-                    Export PDF
-                </button>
-                <button
-                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2">
-                    <i class="fas fa-file-csv"></i>
-                    Export CSV
-                </button>
-                <button onclick="document.getElementById('modal').classList.remove('hidden')"
-                    class="ml-auto bg-darkpanel/50 backdrop-blur-sm text-accent px-6 py-3 rounded-xl font-semibold border border-accent hover:bg-accent hover:text-darkbg transition-all hover:scale-105 flex items-center gap-2">
-                    <i class="fas fa-plus"></i>
-                    Custom Report
-                </button>
+                <button onclick="dashboard.exportDashboardToPDF()"
+                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2"><i
+                        class="fas fa-file-pdf"></i>Export PDF</button>
+                <button onclick="dashboard.exportDashboardToCSV()"
+                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2"><i
+                        class="fas fa-file-csv"></i>Export CSV</button>
             </div>
         </main>
     </div>
-
-    <!-- Enhanced Modal -->
-    <div id="modal"
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden animate-fade-in">
-        <div class="glass-card rounded-2xl p-8 w-full max-w-md mx-4">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-xl font-bold text-accent">Generate Custom Report</h2>
-                <button onclick="document.getElementById('modal').classList.add('hidden')"
-                    class="text-gray-400 hover:text-white transition-colors">
-                    <i class="fas fa-times text-xl"></i>
-                </button>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm text-gray-400 mb-2">Report Name</label>
-                    <input type="text" placeholder="Enter report name"
-                        class="w-full px-4 py-3 rounded-xl bg-darkcard/50 backdrop-blur-sm text-gray-200 border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent" />
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-400 mb-2">Report Type</label>
-                    <select
-                        class="w-full px-4 py-3 rounded-xl bg-darkcard/50 backdrop-blur-sm text-gray-200 border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent">
-                        <option>Sales Analysis</option>
-                        <option>Customer Insights</option>
-                        <option>Product Performance</option>
-                        <option>Revenue Forecast</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-400 mb-2">Date Range</label>
-                    <div class="flex gap-2">
-                        <input type="date"
-                            class="flex-1 px-4 py-3 rounded-xl bg-darkcard/50 backdrop-blur-sm text-gray-200 border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent" />
-                        <input type="date"
-                            class="flex-1 px-4 py-3 rounded-xl bg-darkcard/50 backdrop-blur-sm text-gray-200 border border-glassBorder focus:outline-none focus:ring-2 focus:ring-accent" />
-                    </div>
-                </div>
-            </div>
-            <div class="flex gap-4 mt-6">
-                <button
-                    class="flex-1 bg-accent text-darkbg px-4 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all">
-                    Generate Report
-                </button>
-                <button onclick="document.getElementById('modal').classList.add('hidden')"
-                    class="flex-1 bg-darkcard/50 backdrop-blur-sm text-gray-400 px-4 py-3 rounded-xl font-semibold border border-glassBorder hover:bg-darkbg transition-all">
-                    Cancel
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-darkpanel/80 backdrop-blur-md text-gray-500 text-center py-6 border-t border-glassBorder">
-        <div class="container mx-auto">
-            <p>&copy; 2024 Advanced E-Commerce Analytics Platform. Built with <span
-                    class="text-accent">&#10084;&#65039;</span> by the Analytics Team.</p>
-            <p class="text-sm mt-2">Powered by AI & Machine Learning</p>
-        </div>
-    </footer>
-
-    <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-    <script>
-        // Mobile sidebar toggle
-        document.getElementById('mobile-menu-btn').addEventListener('click', function () {
-            document.getElementById('sidebar').classList.toggle('open');
-        });
-
-        // Filters toggle
-        document.getElementById('filters-toggle').addEventListener('click', function () {
-            const filters = document.getElementById('filters');
-            const icon = document.getElementById('filters-icon');
-            filters.classList.toggle('hidden');
-            icon.classList.toggle('rotate-180');
-        });
-
-        // Auto-refresh toggle
-        document.getElementById('auto-refresh-toggle').addEventListener('click', function () {
-            this.classList.toggle('active');
-            const dot = this.querySelector('div');
-            if (this.classList.contains('active')) {
-                dot.style.transform = 'translateX(24px)';
-                dot.style.backgroundColor = '#14b8a6';
-            } else {
-                dot.style.transform = 'translateX(0)';
-                dot.style.backgroundColor = '#9ca3af';
-            }
-        });
-
-        // Real-time metrics update
-        function updateLiveMetrics() {
-            const users = Math.floor(Math.random() * 200) + 1200;
-            const orders = Math.floor(Math.random() * 10) + 20;
-            const revenue = Math.floor(Math.random() * 1000) + 2000;
-
-            document.getElementById('live-users').textContent = users.toLocaleString();
-            document.getElementById('live-orders').textContent = orders;
-            document.getElementById('live-revenue').textContent = '$' + revenue.toLocaleString();
-        }
-
-        // Update every 30 seconds
-        setInterval(updateLiveMetrics, 30000);
-        updateLiveMetrics(); // Initial update
-
-        // Animated counters
-        function animateCounter(element, target, suffix = '') {
-            let current = 0;
-            const increment = target / 100;
-            const timer = setInterval(() => {
-                current += increment;
-                if (current >= target) {
-                    current = target;
-                    clearInterval(timer);
-                }
-                element.textContent = suffix + Math.floor(current).toLocaleString();
-            }, 20);
-        }
-
-        // Initialize counters
-        setTimeout(() => {
-            animateCounter(document.getElementById('total-sales'), 127450, '$');
-            animateCounter(document.getElementById('total-orders'), 2847);
-            animateCounter(document.getElementById('conversion-rate'), 4.8, '', '%');
-            animateCounter(document.getElementById('active-users'), 1247);
-        }, 500);
-
-        // Sales vs Users Dual Axis Chart
-        const salesUsersOptions = {
-            series: [{
-                name: 'Sales',
-                type: 'line',
-                data: [12000, 15000, 14000, 17000, 16000, 18000, 19000, 21000, 20000, 22000, 24000, 25000]
-            }, {
-                name: 'Users',
-                type: 'line',
-                data: [800, 950, 900, 1100, 1050, 1200, 1250, 1400, 1350, 1500, 1600, 1700]
-            }],
-            chart: {
-                height: 320,
-                type: 'line',
-                background: 'transparent',
-                toolbar: {
-                    show: false
-                }
-            },
-            colors: ['#14b8a6', '#3b82f6'],
-            stroke: {
-                width: [3, 3],
-                curve: 'smooth'
-            },
-            fill: {
-                type: ['gradient', 'gradient'],
-                gradient: {
-                    shade: 'dark',
-                    type: 'vertical',
-                    shadeIntensity: 0.1,
-                    gradientToColors: ['#14b8a6', '#3b82f6'],
-                    inverseColors: false,
-                    opacityFrom: 0.3,
-                    opacityTo: 0.1,
-                    stops: [0, 100]
-                }
-            },
-            xaxis: {
-                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-                labels: {
-                    style: {
-                        colors: '#9ca3af'
-                    }
-                }
-            },
-            yaxis: [{
-                title: {
-                    text: 'Sales ($)',
-                    style: {
-                        color: '#14b8a6'
-                    }
-                },
-                labels: {
-                    style: {
-                        colors: '#9ca3af'
-                    }
-                }
-            }, {
-                opposite: true,
-                title: {
-                    text: 'Users',
-                    style: {
-                        color: '#3b82f6'
-                    }
-                },
-                labels: {
-                    style: {
-                        colors: '#9ca3af'
-                    }
-                }
-            }],
-            legend: {
-                labels: {
-                    colors: '#9ca3af'
-                }
-            },
-            grid: {
-                borderColor: '#374151'
-            },
-            tooltip: {
-                theme: 'dark'
-            }
-        };
-
-        const salesUsersChart = new ApexCharts(document.querySelector("#salesUsersChart"), salesUsersOptions);
-        salesUsersChart.render();
-
-        // Top Categories Bar Chart
-        const categoriesOptions = {
-            series: [{
-                name: 'Sales',
-                data: [45000, 38000, 32000, 28000, 22000]
-            }],
-            chart: {
-                type: 'bar',
-                height: 320,
-                background: 'transparent',
-                toolbar: {
-                    show: false
-                }
-            },
-            colors: ['#14b8a6'],
-            plotOptions: {
-                bar: {
-                    borderRadius: 8,
-                    horizontal: true,
-                    distributed: true,
-                    dataLabels: {
-                        position: 'top'
-                    }
-                }
-            },
-            dataLabels: {
-                enabled: true,
-                textAnchor: 'start',
-                style: {
-                    colors: ['#fff']
-                },
-                formatter: function (val, opt) {
-                    return '$' + val.toLocaleString();
-                },
-                offsetX: 0
-            },
-            xaxis: {
-                categories: ['Electronics', 'Apparel', 'Home & Garden', 'Sports', 'Books'],
-                labels: {
-                    style: {
-                        colors: '#9ca3af'
-                    }
-                }
-            },
-            yaxis: {
-                labels: {
-                    show: false
-                }
-            },
-            grid: {
-                borderColor: '#374151'
-            },
-            tooltip: {
-                theme: 'dark',
-                y: {
-                    formatter: function (val) {
-                        return '$' + val.toLocaleString();
-                    }
-                }
-            }
-        };
-
-        const categoriesChart = new ApexCharts(document.querySelector("#categoriesChart"), categoriesOptions);
-        categoriesChart.render();
-
-        // Traffic Heatmap
-        const heatmapData = [];
-        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const hours = Array.from({ length: 24 }, (_, i) => i);
-
-        for (let i = 0; i < days.length; i++) {
-            for (let j = 0; j < hours.length; j++) {
-                const value = Math.floor(Math.random() * 100);
-                heatmapData.push({
-                    x: hours[j],
-                    y: days[i],
-                    value: value
-                });
-            }
-        }
-
-        const heatmapOptions = {
-            series: [{
-                name: 'Traffic',
-                data: heatmapData
-            }],
-            chart: {
-                type: 'heatmap',
-                height: 320,
-                background: 'transparent',
-                toolbar: {
-                    show: false
-                }
-            },
-            colors: ['#0d1117', '#14b8a6'],
-            dataLabels: {
-                enabled: false
-            },
-            xaxis: {
-                type: 'category',
-                labels: {
-                    style: {
-                        colors: '#9ca3af'
-                    }
-                }
-            },
-            yaxis: {
-                labels: {
-                    style: {
-                        colors: '#9ca3af'
-                    }
-                }
-            },
-            grid: {
-                borderColor: '#374151'
-            },
-            tooltip: {
-                theme: 'dark'
-            }
-        };
-
-        const heatmapChart = new ApexCharts(document.querySelector("#trafficHeatmap"), heatmapOptions);
-        heatmapChart.render();
-
-        // Customer Map (using Leaflet)
-        const map = L.map('customerMap').setView([20, 0], 2);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
-
-        // Add sample customer locations
-        const customerLocations = [
-            { lat: 40.7128, lng: -74.0060, name: 'New York', customers: 1250 },
-            { lat: 34.0522, lng: -118.2437, name: 'Los Angeles', customers: 980 },
-            { lat: 51.5074, lng: -0.1278, name: 'London', customers: 1100 },
-            { lat: 48.8566, lng: 2.3522, name: 'Paris', customers: 850 },
-            { lat: 35.6762, lng: 139.6503, name: 'Tokyo', customers: 1200 },
-            { lat: 19.0760, lng: 72.8777, name: 'Mumbai', customers: 750 },
-            { lat: -33.8688, lng: 151.2093, name: 'Sydney', customers: 600 }
-        ];
-
-        customerLocations.forEach(location => {
-            const radius = Math.sqrt(location.customers) * 2;
-            L.circleMarker([location.lat, location.lng], {
-                radius: radius,
-                fillColor: '#14b8a6',
-                color: '#0d9488',
-                weight: 2,
-                opacity: 1,
-                fillOpacity: 0.7
-            }).addTo(map).bindPopup(`
-                <div class="text-center">
-                    <strong>${location.name}</strong><br>
-                    ${location.customers.toLocaleString()} customers
-                </div>
-            `);
-        });
-
-        // Close modal when clicking outside
-        document.getElementById('modal').addEventListener('click', function (e) {
-            if (e.target === this) {
-                this.classList.add('hidden');
-            }
-        });
-
-        // Smooth scrolling for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-    </script>
+    <script src="js/dashboard.js"></script>
 </body>
+
 </html>

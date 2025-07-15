@@ -23,8 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-// ✅ Include the correct path to database connection
-require_once '../../../config/database.php';
+require_once '../../config/database.php';
+require_once '../../middleware/AuthMiddleware.php';
+AuthMiddleware::check();
 
 try {
     $db = getDB();

@@ -24,12 +24,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 require_once '../../config/database.php';
+require_once '../../middleware/AuthMiddleware.php';
+AuthMiddleware::check();
 
 try {
     // Load ML prediction results
     $predictions_file = '../../data/ml_results/future_sales_predictions.json';
     $model_results_file = '../../data/ml_results/model_results.json';
     $customer_segments_file = '../../data/ml_results/customer_segments.csv';
+    $product_recommendations_file = '../../data/ml_results/product_recommendations.json';
+    $anomalies_file = '../../data/ml_results/anomalies.json';
     
     $response = [
         'success' => true,
@@ -70,6 +74,17 @@ try {
             'total_customers' => count($segments_data),
             'segment_distribution' => $segment_counts
         ];
+    }
+    
+    // Load product recommendations
+    if (file_exists($product_recommendations_file)) {
+        $recommendations_data = json_decode(file_get_contents($product_recommendations_file), true);
+        $response['data']['product_recommendations'] = $recommendations_data;
+    }
+    // Load anomalies
+    if (file_exists($anomalies_file)) {
+        $anomalies_data = json_decode(file_get_contents($anomalies_file), true);
+        $response['data']['anomalies'] = $anomalies_data;
     }
     
     // Get database connection for additional analytics

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Analytics - E-Commerce Analytics Platform</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-darkbg text-gray-200 min-h-screen flex flex-col">
+    <nav class="p-4 bg-darkpanel border-b border-glassBorder flex items-center gap-4">
+        <a href="../index.html" class="text-accent font-bold">&larr; Dashboard</a>
+        <span class="font-semibold text-lg">Sales Analytics</span>
+    </nav>
+    <main class="flex-1 p-6">
+        <div class="glass-card rounded-2xl p-6 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-chart-line text-accent text-xl"></i>
+                <span class="font-semibold text-lg">Monthly Sales</span>
+            </div>
+            <canvas id="salesChart" class="w-full h-80"></canvas>
+        </div>
+        <div class="glass-card rounded-2xl p-6 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-map-marker-alt text-accent text-xl"></i>
+                <span class="font-semibold text-lg">Sales by Region</span>
+            </div>
+            <div id="salesByRegionList" class="text-gray-200"></div>
+        </div>
+    </main>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            // Load monthly sales
+            const salesData = await window.fetchAPI('sales/monthly');
+            const ctx = document.getElementById('salesChart');
+            if (ctx && salesData && salesData.data) {
+                const chartData = {
+                    labels: salesData.data.map(item => item.month),
+                    datasets: [
+                        {
+                            label: 'Sales',
+                            data: salesData.data.map(item => item.total_sales),
+                            borderColor: '#14b8a6',
+                            backgroundColor: 'rgba(20,184,166,0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Profit',
+                            data: salesData.data.map(item => item.total_profit),
+                            borderColor: '#f59e42',
+                            backgroundColor: 'rgba(245,158,66,0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                };
+                new Chart(ctx, {
+                    type: 'line',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        plugins: { title: { display: true, text: 'Monthly Sales & Profit Trend' } }
+                    }
+                });
+            }
+            // Load sales by region
+            const regionData = await window.fetchAPI('sales/by-region');
+            const el = document.getElementById('salesByRegionList');
+            if (el && regionData && regionData.data) {
+                el.innerHTML = '<ul class="list-disc list-inside">' +
+                    regionData.data.map(r => `<li>${r.region_name}: ${window.dashboard.formatCurrency(r.total_sales)}</li>`).join('') +
+                    '</ul>';
+            }
+        });
+    </script>
+</body>
+
+</html>

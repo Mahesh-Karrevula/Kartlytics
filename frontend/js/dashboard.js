@@ -16,6 +16,7 @@ let dashboardData = {
 // Set API base URL for production (replace with your actual domain)
 // Example: const API_BASE_URL = 'https://mycompany.com/backend/api/';
 const API_BASE_URL = '../backend/api/';
+const API_KEY = 'testkey'; // Set your API key here or load from config
 
 // =====================================================
 // INITIALIZATION
@@ -104,6 +105,7 @@ async function fetchAPI(endpoint, options = {}) {
         headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
+            'X-API-KEY': API_KEY,
             ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         }
     };
@@ -127,6 +129,7 @@ async function fetchAPI(endpoint, options = {}) {
 
     } catch (error) {
         console.error(`API Error (${endpoint}):`, error);
+        if (window.Sentry) Sentry.captureException(error);
         // TODO: Integrate with error monitoring service (e.g., Sentry, LogRocket) in production
         throw error;
     }
@@ -140,10 +143,10 @@ function updateDashboardStats(data) {
     if (!data) return;
 
     // Update stat cards
-    document.getElementById('totalSales').textContent = formatCurrency(data.total_sales || 0);
-    document.getElementById('totalOrders').textContent = formatNumber(data.total_orders || 0);
-    document.getElementById('totalCustomers').textContent = formatNumber(data.total_customers || 0);
-    document.getElementById('profitMargin').textContent = formatPercentage(data.profit_margin || 0);
+    document.getElementById('total-sales').textContent = formatCurrency(data.total_sales || 0);
+    document.getElementById('total-orders').textContent = formatNumber(data.total_orders || 0);
+    document.getElementById('total-customers').textContent = formatNumber(data.total_customers || 0);
+    document.getElementById('profit-margin').textContent = formatPercentage(data.profit_margin || 0);
 
     // Store data for charts
     dashboardData.stats = data;
@@ -482,11 +485,37 @@ async function loadSalesAnalytics() {
 
 async function loadCustomerInsights() {
     try {
-        const data = await fetchAPI('customers/insights');
-        // Update customer-specific charts and tables
-        console.log('👥 Customer insights loaded');
+        const response = await fetchAPI('customers/insights');
+        if (!response || !response.data) throw new Error('No customer data received');
+        const data = response.data;
+        // Total customers
+        const elTotal = document.getElementById('customerTotal');
+        if (elTotal) elTotal.textContent = formatNumber(data.total_customers || 0);
+        // Segment distribution
+        const elSegments = document.getElementById('customerSegments');
+        if (elSegments && data.segments) {
+            elSegments.innerHTML = '<ul class="list-disc list-inside">' +
+                data.segments.map(s => `<li>${s.segment_name}: ${formatNumber(s.count)}</li>`).join('') +
+                '</ul>';
+        }
+        // Top customers
+        const elTop = document.getElementById('customerTop');
+        if (elTop && data.top_customers) {
+            elTop.innerHTML = '<ol class="list-decimal list-inside">' +
+                data.top_customers.map(c => `<li>${c.customer_name} ($${parseFloat(c.total_sales).toLocaleString()})</li>`).join('') +
+                '</ol>';
+        }
+        // Regional distribution
+        const elRegions = document.getElementById('customerRegions');
+        if (elRegions && data.regions) {
+            elRegions.innerHTML = '<ul class="list-disc list-inside">' +
+                data.regions.map(r => `<li>${r.region_name}: ${formatNumber(r.customer_count)}</li>`).join('') +
+                '</ul>';
+        }
     } catch (error) {
-        console.error('Error loading customer insights:', error);
+        if (window.Sentry) Sentry.captureException(error);
+        const section = document.getElementById('customerInsightsSection');
+        if (section) section.innerHTML = '<div class="text-red-400">Failed to load customer insights.</div>';
     }
 }
 
@@ -502,11 +531,109 @@ async function loadProductPerformance() {
 
 async function loadMLPredictions() {
     try {
-        const data = await fetchAPI('ml/predictions');
-        // Update ML prediction charts and tables
-        console.log('🤖 ML predictions loaded');
+        // Fetch ML results from the correct endpoint
+        const response = await fetchAPI('predictions/predicted-sales');
+        if (!response || !response.data) throw new Error('No ML data received');
+        const data = response.data;
+
+        // === Future Sales Predictions ===
+        if (data.future_sales && data.future_sales.predictions) {
+            const ctx = document.getElementById('mlFutureSalesChart');
+            if (ctx) {
+                // Prepare data: combine recent sales and future predictions
+                const recent = (data.recent_sales || []).reverse();
+                const future = data.future_sales.predictions;
+                const labels = [];
+                const salesData = [];
+                recent.forEach(item => {
+                    labels.push(item.month);
+                    salesData.push(item.total_sales);
+                });
+                for (let i = 1; i <= future.length; i++) {
+                    labels.push('Future ' + i);
+                    salesData.push(future[i - 1]);
+                }
+                if (window.mlFutureSalesChart) window.mlFutureSalesChart.destroy();
+                window.mlFutureSalesChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Sales Prediction',
+                            data: salesData,
+                            borderColor: '#14b8a6',
+                            backgroundColor: 'rgba(20,184,166,0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { title: { display: true, text: 'Future Sales Predictions' } }
+                    }
+                });
+            }
+        }
+
+        // === Customer Segment Distribution ===
+        if (data.customer_segments && data.customer_segments.segment_distribution) {
+            const ctx = document.getElementById('mlCustomerSegmentsChart');
+            if (ctx) {
+                const labels = Object.keys(data.customer_segments.segment_distribution);
+                const values = Object.values(data.customer_segments.segment_distribution);
+                if (window.mlCustomerSegmentsChart) window.mlCustomerSegmentsChart.destroy();
+                window.mlCustomerSegmentsChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: ['#14b8a6', '#3b82f6', '#f59e42', '#a855f7', '#ef4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { title: { display: true, text: 'Customer Segment Distribution' } }
+                    }
+                });
+            }
+        }
+
+        // === Model Performance Metrics ===
+        if (data.model_performance && data.model_performance.sales_prediction) {
+            const perf = data.model_performance.sales_prediction;
+            const el = document.getElementById('mlModelPerformance');
+            if (el) {
+                el.innerHTML = `
+                    <div><strong>Sales Prediction R²:</strong> ${perf.r2 ? perf.r2.toFixed(3) : 'N/A'}</div>
+                    <div><strong>MSE:</strong> ${perf.mse ? perf.mse.toLocaleString() : 'N/A'}</div>
+                `;
+            }
+        }
+
+        // === Product Recommendations ===
+        if (data.product_recommendations && data.product_recommendations.recommendations) {
+            const el = document.getElementById('mlProductRecommendations');
+            if (el) {
+                el.innerHTML = '<ul class="list-disc list-inside">' +
+                    data.product_recommendations.recommendations.map(p => `<li>${p}</li>`).join('') +
+                    '</ul>';
+            }
+        }
+        // === Anomaly Alerts ===
+        if (data.anomalies && data.anomalies.anomalies && data.anomalies.anomalies.length > 0) {
+            const el = document.getElementById('mlAnomalies');
+            if (el) {
+                el.innerHTML = '<ul class="list-disc list-inside text-orange-400">' +
+                    data.anomalies.anomalies.map(a => `<li>Unusual sales in ${a['Order Year']}-${String(a['Order Month']).padStart(2, '0')}: $${a['Sales'].toLocaleString()}</li>`).join('') +
+                    '</ul>';
+            }
+        }
+
     } catch (error) {
         console.error('Error loading ML predictions:', error);
+        const el = document.getElementById('mlModelPerformance');
+        if (el) el.textContent = 'Failed to load ML insights.';
     }
 }
 
@@ -595,6 +722,38 @@ function exportToExcel(data, filename = 'export.xlsx') {
     XLSX.writeFile(wb, filename);
 }
 
+// === Export Functions ===
+function exportDashboardToPDF() {
+    const doc = new window.jspdf.jsPDF();
+    doc.setFontSize(18);
+    doc.text('E-Commerce Analytics Dashboard Report', 14, 18);
+    doc.setFontSize(12);
+    doc.text('Generated: ' + new Date().toLocaleString(), 14, 28);
+
+    // Add key metrics
+    const stats = dashboardData.stats || {};
+    doc.text(`Total Sales: ${formatCurrency(stats.total_sales || 0)}`, 14, 40);
+    doc.text(`Total Orders: ${formatNumber(stats.total_orders || 0)}`, 14, 48);
+    doc.text(`Total Customers: ${formatNumber(stats.total_customers || 0)}`, 14, 56);
+    doc.text(`Profit Margin: ${formatPercentage(stats.profit_margin || 0)}`, 14, 64);
+
+    // Add Top Products Table
+    const table = document.querySelector('#topProductsTable');
+    if (table && window.jspdf && window.jspdf.autoTable) {
+        window.jspdf.autoTable.defaultStyles.headStyles.fillColor = [20, 184, 166];
+        window.jspdf.autoTable(doc, { html: table, startY: 75, theme: 'grid' });
+    }
+
+    doc.save('dashboard_report.pdf');
+}
+
+function exportDashboardToCSV() {
+    const table = document.querySelector('#topProductsTable');
+    if (!table || !window.XLSX) return;
+    const wb = window.XLSX.utils.table_to_book(table, { sheet: 'Top Products' });
+    window.XLSX.writeFile(wb, 'dashboard_report.csv');
+}
+
 // =====================================================
 // DATATABLES INITIALIZATION
 // =====================================================
@@ -627,4 +786,15 @@ window.dashboard = {
     formatPercentage: formatPercentage
 };
 
-console.log('🎯 Dashboard JavaScript loaded successfully'); 
+window.dashboard.exportDashboardToPDF = exportDashboardToPDF;
+window.dashboard.exportDashboardToCSV = exportDashboardToCSV;
+
+console.log('🎯 Dashboard JavaScript loaded successfully');
+
+// Add global error handlers for Sentry
+window.addEventListener('error', function (event) {
+    if (window.Sentry) Sentry.captureException(event.error || event);
+});
+window.addEventListener('unhandledrejection', function (event) {
+    if (window.Sentry) Sentry.captureException(event.reason || event);
+}); 

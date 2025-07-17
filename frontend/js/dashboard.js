@@ -3,67 +3,41 @@
  * Role A: Frontend Development
  */
 
-// =====================================================
-// GLOBAL VARIABLES
-// =====================================================
-
 let dashboardData = {
     stats: {},
     charts: {},
     tables: {}
 };
 
-// Set API base URL for production (replace with your actual domain)
-// Example: const API_BASE_URL = 'https://mycompany.com/backend/api/';
 const API_BASE_URL = '../backend/api/';
-const API_KEY = 'testkey'; // Set your API key here or load from config
-
-// =====================================================
-// INITIALIZATION
-// =====================================================
+const API_KEY = 'testkey';
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log('🚀 Dashboard initializing...');
 
-    // Register service worker for PWA
     registerServiceWorker();
 
-    // Initialize dashboard components
     initializeDashboard();
 
-    // Set up event listeners
     setupEventListeners();
 
-    // Load initial data
     loadDashboardData();
 });
-
-// =====================================================
-// DASHBOARD INITIALIZATION
-// =====================================================
 
 function initializeDashboard() {
     console.log('📊 Initializing dashboard components...');
 
-    // Initialize charts
     initializeCharts();
 
-    // Set up navigation
     setupNavigation();
 
-    // Initialize loading states
     setupLoadingStates();
 }
-
-// =====================================================
-// DATA LOADING
-// =====================================================
 
 async function loadDashboardData() {
     try {
         showLoadingState();
 
-        // Load all dashboard data in parallel
         const [statsData, salesData, categoryData, productData, regionData] = await Promise.all([
             fetchAPI('stats/summary'),
             fetchAPI('sales/monthly'),
@@ -72,7 +46,6 @@ async function loadDashboardData() {
             fetchAPI('sales/by-region')
         ]);
 
-        // Update dashboard with loaded data
         updateDashboardStats(statsData);
         updateSalesChart(salesData);
         updateCategoryChart(categoryData);
@@ -90,15 +63,10 @@ async function loadDashboardData() {
     }
 }
 
-// =====================================================
-// API FUNCTIONS
-// =====================================================
-
 async function fetchAPI(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}.php`;
 
-    // Retrieve token from localStorage/sessionStorage if used
-    const token = localStorage.getItem('authToken'); // or sessionStorage.getItem('authToken')
+    const token = localStorage.getItem('authToken');
 
     const defaultOptions = {
         method: 'GET',
@@ -130,25 +98,18 @@ async function fetchAPI(endpoint, options = {}) {
     } catch (error) {
         console.error(`API Error (${endpoint}):`, error);
         if (window.Sentry) Sentry.captureException(error);
-        // TODO: Integrate with error monitoring service (e.g., Sentry, LogRocket) in production
         throw error;
     }
 }
 
-// =====================================================
-// DASHBOARD UPDATES
-// =====================================================
-
 function updateDashboardStats(data) {
     if (!data) return;
 
-    // Update stat cards
     document.getElementById('total-sales').textContent = formatCurrency(data.total_sales || 0);
     document.getElementById('total-orders').textContent = formatNumber(data.total_orders || 0);
     document.getElementById('total-customers').textContent = formatNumber(data.total_customers || 0);
     document.getElementById('profit-margin').textContent = formatPercentage(data.profit_margin || 0);
 
-    // Store data for charts
     dashboardData.stats = data;
 
     console.log('📈 Dashboard stats updated');
@@ -343,10 +304,6 @@ function updateRegionChart(data) {
     console.log('🗺️ Region chart updated');
 }
 
-// =====================================================
-// UTILITY FUNCTIONS
-// =====================================================
-
 function formatCurrency(amount) {
     return new Intl.NumberFormat('en-US', {
         style: 'currency',
@@ -368,10 +325,6 @@ function formatPercentage(value) {
     }).format(value / 100);
 }
 
-// =====================================================
-// UI FUNCTIONS
-// =====================================================
-
 function showLoadingState() {
     document.body.classList.add('loading');
     showMessage('Loading dashboard data...', 'info');
@@ -382,7 +335,6 @@ function hideLoadingState() {
 }
 
 function showMessage(message, type = 'info') {
-    // Create toast notification
     const toast = document.createElement('div');
     toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
     toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
@@ -393,7 +345,6 @@ function showMessage(message, type = 'info') {
 
     document.body.appendChild(toast);
 
-    // Auto-remove after 5 seconds
     setTimeout(() => {
         if (toast.parentNode) {
             toast.remove();
@@ -406,13 +357,11 @@ function showErrorMessage(message) {
 }
 
 function setupEventListeners() {
-    // Refresh button
     const refreshBtn = document.querySelector('[data-action="refresh"]');
     if (refreshBtn) {
         refreshBtn.addEventListener('click', loadDashboardData);
     }
 
-    // Navigation links
     document.querySelectorAll('.nav-link').forEach(link => {
         link.addEventListener('click', function (e) {
             e.preventDefault();
@@ -423,7 +372,6 @@ function setupEventListeners() {
 }
 
 function setupNavigation() {
-    // Add active class to current nav item
     const currentSection = window.location.hash.substring(1) || 'dashboard';
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
@@ -434,7 +382,6 @@ function setupNavigation() {
 }
 
 function navigateToSection(section) {
-    // Update active nav item
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
     });
@@ -444,7 +391,6 @@ function navigateToSection(section) {
         activeLink.classList.add('active');
     }
 
-    // Load section-specific data
     loadSectionData(section);
 }
 
@@ -469,14 +415,9 @@ function loadSectionData(section) {
     }
 }
 
-// =====================================================
-// SECTION-SPECIFIC LOADERS
-// =====================================================
-
 async function loadSalesAnalytics() {
     try {
         const data = await fetchAPI('sales/analytics');
-        // Update sales-specific charts and tables
         console.log('📈 Sales analytics loaded');
     } catch (error) {
         console.error('Error loading sales analytics:', error);
@@ -488,24 +429,20 @@ async function loadCustomerInsights() {
         const response = await fetchAPI('customers/insights');
         if (!response || !response.data) throw new Error('No customer data received');
         const data = response.data;
-        // Total customers
         const elTotal = document.getElementById('customerTotal');
         if (elTotal) elTotal.textContent = formatNumber(data.total_customers || 0);
-        // Segment distribution
         const elSegments = document.getElementById('customerSegments');
         if (elSegments && data.segments) {
             elSegments.innerHTML = '<ul class="list-disc list-inside">' +
                 data.segments.map(s => `<li>${s.segment_name}: ${formatNumber(s.count)}</li>`).join('') +
                 '</ul>';
         }
-        // Top customers
         const elTop = document.getElementById('customerTop');
         if (elTop && data.top_customers) {
             elTop.innerHTML = '<ol class="list-decimal list-inside">' +
                 data.top_customers.map(c => `<li>${c.customer_name} ($${parseFloat(c.total_sales).toLocaleString()})</li>`).join('') +
                 '</ol>';
         }
-        // Regional distribution
         const elRegions = document.getElementById('customerRegions');
         if (elRegions && data.regions) {
             elRegions.innerHTML = '<ul class="list-disc list-inside">' +
@@ -522,7 +459,6 @@ async function loadCustomerInsights() {
 async function loadProductPerformance() {
     try {
         const data = await fetchAPI('products/performance');
-        // Update product-specific charts and tables
         console.log('📦 Product performance loaded');
     } catch (error) {
         console.error('Error loading product performance:', error);
@@ -531,16 +467,13 @@ async function loadProductPerformance() {
 
 async function loadMLPredictions() {
     try {
-        // Fetch ML results from the correct endpoint
         const response = await fetchAPI('predictions/predicted-sales');
         if (!response || !response.data) throw new Error('No ML data received');
         const data = response.data;
 
-        // === Future Sales Predictions ===
         if (data.future_sales && data.future_sales.predictions) {
             const ctx = document.getElementById('mlFutureSalesChart');
             if (ctx) {
-                // Prepare data: combine recent sales and future predictions
                 const recent = (data.recent_sales || []).reverse();
                 const future = data.future_sales.predictions;
                 const labels = [];
@@ -575,7 +508,6 @@ async function loadMLPredictions() {
             }
         }
 
-        // === Customer Segment Distribution ===
         if (data.customer_segments && data.customer_segments.segment_distribution) {
             const ctx = document.getElementById('mlCustomerSegmentsChart');
             if (ctx) {
@@ -599,7 +531,6 @@ async function loadMLPredictions() {
             }
         }
 
-        // === Model Performance Metrics ===
         if (data.model_performance && data.model_performance.sales_prediction) {
             const perf = data.model_performance.sales_prediction;
             const el = document.getElementById('mlModelPerformance');
@@ -611,7 +542,6 @@ async function loadMLPredictions() {
             }
         }
 
-        // === Product Recommendations ===
         if (data.product_recommendations && data.product_recommendations.recommendations) {
             const el = document.getElementById('mlProductRecommendations');
             if (el) {
@@ -620,7 +550,6 @@ async function loadMLPredictions() {
                     '</ul>';
             }
         }
-        // === Anomaly Alerts ===
         if (data.anomalies && data.anomalies.anomalies && data.anomalies.anomalies.length > 0) {
             const el = document.getElementById('mlAnomalies');
             if (el) {
@@ -637,12 +566,7 @@ async function loadMLPredictions() {
     }
 }
 
-// =====================================================
-// CHART INITIALIZATION
-// =====================================================
-
 function initializeCharts() {
-    // Initialize Chart.js defaults
     Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     Chart.defaults.color = '#333';
     Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0, 0, 0, 0.8)';
@@ -651,7 +575,6 @@ function initializeCharts() {
 }
 
 function setupLoadingStates() {
-    // Add loading indicators to cards
     const cards = document.querySelectorAll('.card');
     cards.forEach(card => {
         card.style.position = 'relative';
@@ -659,10 +582,6 @@ function setupLoadingStates() {
 
     console.log('⏳ Loading states configured');
 }
-
-// =====================================================
-// PWA & SERVICE WORKER
-// =====================================================
 
 function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
@@ -676,10 +595,6 @@ function registerServiceWorker() {
     }
 }
 
-// =====================================================
-// EXPORT FUNCTIONS
-// =====================================================
-
 function exportToPDF(tableId, filename = 'export.pdf') {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
@@ -692,20 +607,16 @@ function exportToPDF(tableId, filename = 'export.pdf') {
 }
 
 function exportToCSV(data, filename = 'export.csv') {
-    // Convert data to CSV format
     let csv = '';
 
     if (data.length > 0) {
-        // Headers
         csv += Object.keys(data[0]).join(',') + '\n';
 
-        // Data rows
         data.forEach(row => {
             csv += Object.values(row).join(',') + '\n';
         });
     }
 
-    // Download file
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -722,7 +633,6 @@ function exportToExcel(data, filename = 'export.xlsx') {
     XLSX.writeFile(wb, filename);
 }
 
-// === Export Functions ===
 function exportDashboardToPDF() {
     const doc = new window.jspdf.jsPDF();
     doc.setFontSize(18);
@@ -730,14 +640,12 @@ function exportDashboardToPDF() {
     doc.setFontSize(12);
     doc.text('Generated: ' + new Date().toLocaleString(), 14, 28);
 
-    // Add key metrics
     const stats = dashboardData.stats || {};
     doc.text(`Total Sales: ${formatCurrency(stats.total_sales || 0)}`, 14, 40);
     doc.text(`Total Orders: ${formatNumber(stats.total_orders || 0)}`, 14, 48);
     doc.text(`Total Customers: ${formatNumber(stats.total_customers || 0)}`, 14, 56);
     doc.text(`Profit Margin: ${formatPercentage(stats.profit_margin || 0)}`, 14, 64);
 
-    // Add Top Products Table
     const table = document.querySelector('#topProductsTable');
     if (table && window.jspdf && window.jspdf.autoTable) {
         window.jspdf.autoTable.defaultStyles.headStyles.fillColor = [20, 184, 166];
@@ -754,12 +662,7 @@ function exportDashboardToCSV() {
     window.XLSX.writeFile(wb, 'dashboard_report.csv');
 }
 
-// =====================================================
-// DATATABLES INITIALIZATION
-// =====================================================
-
 function initializeDataTables() {
-    // Initialize DataTables for enhanced table functionality
     if ($.fn.DataTable) {
         $('.datatable').DataTable({
             responsive: true,
@@ -773,11 +676,6 @@ function initializeDataTables() {
     }
 }
 
-// =====================================================
-// EXPORT FUNCTIONS
-// =====================================================
-
-// Make functions available globally for debugging
 window.dashboard = {
     loadData: loadDashboardData,
     updateStats: updateDashboardStats,
@@ -791,7 +689,6 @@ window.dashboard.exportDashboardToCSV = exportDashboardToCSV;
 
 console.log('🎯 Dashboard JavaScript loaded successfully');
 
-// Add global error handlers for Sentry
 window.addEventListener('error', function (event) {
     if (window.Sentry) Sentry.captureException(event.error || event);
 });

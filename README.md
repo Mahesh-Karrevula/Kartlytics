@@ -1,215 +1,57 @@
 # Advanced E-Commerce Analytics Platform
 
-## 🚀 Project Overview
+## Project Overview
 
-A comprehensive e-commerce analytics platform designed to track, analyze, and predict business performance using advanced data analytics and machine learning techniques.
+A platform for e-commerce analytics integrating data processing, backend APIs, a modular frontend, and machine learning for sales analytics, customer segmentation, product performance tracking, and predictive analytics.
 
-### 🎯 Objectives
-- **Sales Analytics**: Real-time sales tracking and trend analysis
-- **User Behavior**: Customer segmentation and purchasing pattern analysis
-- **Product Performance**: Category and individual product analytics
-- **Predictive Analytics**: ML-powered sales forecasting
-- **Automated Reporting**: PDF/CSV report generation
+## Completed Features
 
-### 🛠️ Tech Stack
-- **Frontend**: HTML5, CSS3, JavaScript, Tailwind CSS, ApexCharts, Leaflet
-- **Backend**: PHP 8.x, RESTful APIs
-- **Database**: MySQL 8.0
-- **ML Integration**: Python 3.9+, Jupyter Notebooks
-- **Data Visualization**: ApexCharts, Leaflet
-- **Data Source**: Superstore Dataset
+- Data ingestion and processing: Cleans and aggregates sales data, generates monthly sales summaries and customer-level features.
+- Backend REST APIs: PHP endpoints for sales, customers, products, and predictions.
+- Frontend dashboard: HTML/CSS/JS structure for dashboard and analytics pages. (Visualization and export features are pending.)
+- Machine learning integration: Automated pipeline for data processing and ML model training. Predicts future sales, profit, customer segments, and profitability. Outputs results for use in APIs and future dashboard visualizations.
+- Testing: Unit and integration tests for backend and ML modules.
 
-## 👥 Team Roles
+## Directory Structure
 
-- **A** - UI/UX & Frontend Development
-- **B** - Backend API Development
-- **C** - Database Schema & Queries
-- **D** - Data Visualization & Charts
-- **E** - Machine Learning Integration
+data/ - Raw and processed datasets, ML results
+backend/ - PHP APIs, controllers, models, middleware
+frontend/ - HTML, CSS, JS, and component structure
+ml/ - Data processing scripts, ML models, pipeline runner, requirements
+database/ - Schemas, migrations, queries
+docs/ - Documentation
 
-## 📁 Project Structure
+## Machine Learning Modules
 
-```
-Internship_project/
-├── 📊 data/                    # Dataset files
-├── 🎨 frontend/               # UI/UX & Frontend (Role A)
-├── 🔧 backend/                # PHP API Development (Role B)
-├── 🗄️ database/              # Database Schema & Queries (Role C)
-├── 🤖 ml/                     # Machine Learning (Role E)
-├── 📈 assets/                 # Static assets
-├── 📚 docs/                   # Documentation
-├── 🛠️ utils/                  # Helper scripts
-├── ⚙️ config/                 # Configuration files
-└── 🧪 tests/                  # Testing suite
-```
+### Data Processing
+Cleans raw sales data, handles missing values, extracts date features, and aggregates monthly sales and customer-level statistics for ML tasks.
 
-## 🚀 Local Deployment (Without Git)
+### ML Pipeline Overview
 
-If you received this project as a zip file, follow these steps to set it up and run it on your local machine:
+- Sales Prediction: Linear Regression. Chosen for trend-based forecasting with limited features and interpretability.
+- Profit Prediction: Multiple Linear Regression. Chosen for feature importance and robustness for tabular business data.
+- Customer Segmentation: K-Means Clustering. Chosen for efficient unsupervised segmentation on numerical features.
+- Profitability Classification: Logistic Regression. Chosen for binary classification and probability estimates.
+- Product Recommendation: Currently recommends top 5 products by sales. Advanced methods planned.
+- Anomaly Detection: Flags months with sales >2 standard deviations from mean. Advanced methods planned.
 
-### 1. Prerequisites
+### Integration & Outputs
 
-- **XAMPP** (or WAMP/LAMP/MAMP) for PHP and MySQL
-- **Python 3.9+** (if you plan to use the ML features)
-- **A modern web browser** (e.g., Chrome, Firefox)
+The ML workflow is automated and outputs predictions and results to data/ml_results/ for use by backend APIs. Algorithms are chosen for interpretability, performance, and suitability for business analytics.
 
-### 2. Extract the Project
+## Testing
 
-1. Unzip the `Internship_project.zip` file.
-2. Move the extracted `Internship_project` folder into your XAMPP `htdocs` directory (usually `C:\xampp\htdocs\` on Windows).
+Unit tests for backend PHP models and controllers. Integration tests for API endpoints and ML pipeline outputs.
 
-### 3. Database Setup
+## Roadmap / Pending Features
 
-1. **Start XAMPP** and ensure both **Apache** and **MySQL** are running.
-2. Open [http://localhost/phpmyadmin](http://localhost/phpmyadmin) in your browser.
-3. Click the **Databases** tab, enter a database name (e.g., `superstore`), and click **Create**.
-4. With the new database selected, go to the **Import** tab.
-5. Click **Choose File** and select `database/schemas/database_schema.sql` from the project folder, then click **Go**.
-6. *(Optional)* To import sample data, repeat the import process with `database/migrations/data_migration_script.sql`.
+- Data export (CSV/PDF)
+- Dashboard visualization
+- Advanced ML models for recommendations and anomaly detection
+- User authentication and roles
 
-### 4. Configure Database Connection
+## References
 
-1. Go to `config/` in the project folder.
-2. Copy `database.example.php` and rename the copy to `database.php`.
-3. Open `database.php` in a text editor and update the following values to match your local MySQL setup:
-   ```php
-   $db_host = 'localhost';
-   $db_name = 'superstore'; // or the name you chose
-   $db_user = 'root';       // default XAMPP user
-   $db_pass = '';           // default XAMPP password is empty. I have connected to my database so it shows Mahesh_123$ as the password so, please update it.
-   ```
-4. Save the file.
+See docs/PROJECT_STRUCTURE.md for detailed file and folder descriptions. See ml/requirements.txt for ML dependencies.
 
-### 5. Access the Project
-
-- Open your browser and go to:  
-  [http://localhost/Internship_project/](http://localhost/Internship_project/)
-
-### 6. (Optional) Set Up Python/ML Environment
-
-If you want to use the machine learning features:
-
-1. Open a terminal/command prompt.
-2. Navigate to the `ml/` directory:
-   ```sh
-   cd C:\xampp\htdocs\Internship_project\ml
-   ```
-3. *(Optional)* Create a virtual environment:
-   ```sh
-   python -m venv venv
-   venv\Scripts\activate  # On Windows
-   ```
-4. Install dependencies:
-   ```sh
-   pip install -r requirements.txt
-   ```
-
-## 📊 Key Features
-
-### Analytics Dashboard
-- Real-time sales metrics
-- Interactive charts and graphs
-- Customer segmentation analysis
-- Product performance tracking
-
-### API Endpoints
-- `/api/sales` - Sales data endpoints
-- `/api/customers` - Customer analytics
-- `/api/products` - Product performance
-- `/api/predictions` - ML predictions
-
-### Machine Learning
-- Sales forecasting models
-- Customer behavior prediction
-- Product recommendation engine
-- Anomaly detection
-
-## 🔧 Development Workflow
-
-### For Frontend Developers (Role A)
-```bash
-cd frontend/
-# Work on HTML, CSS, JS files
-# Use Tailwind CSS for responsive design
-# Use ApexCharts for charts and Leaflet for maps
-```
-
-### For Backend Developers (Role B)
-```bash
-cd backend/
-# Develop PHP APIs
-# Test with Postman or similar
-```
-
-### For Database Developers (Role C)
-```bash
-cd database/
-# Modify schemas in schemas/
-# Create queries in queries/
-# Run migrations in migrations/
-```
-
-### For Data Visualization (Role D)
-```bash
-cd frontend/js/
-# Create charts and visualizations
-# Integrate with ApexCharts/Leaflet
-```
-
-### For ML Engineers (Role E)
-```bash
-cd ml/
-# Work on Jupyter notebooks
-# Develop prediction models
-# Test with sample data
-```
-
-## 📈 Sample Analytics Queries
-
-The platform includes pre-built queries for:
-- Monthly sales analysis
-- Top-performing products
-- Customer segment analysis
-- Regional performance
-- Profit margin calculations
-
-## 🧪 Testing
-
-```bash
-# Run unit tests
-cd tests/unit
-php test_runner.php
-
-# Run integration tests
-cd tests/integration
-php api_tests.php
-```
-
-## 📚 Documentation
-
-- **API Documentation**: `docs/api/`
-- **Database Schema**: `docs/database/`
-- **Deployment Guide**: `docs/deployment/`
-- **ER Diagram**: `docs/database/ER_Diagram.md`
-
-## 🤝 Contributing
-
-1. Create a feature branch
-2. Make your changes
-3. Test thoroughly
-4. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-For questions or issues:
-1. Check the documentation in `docs/`
-2. Review the database schema in `database/schemas/`
-3. Test with sample data in `data/`
-
----
-
-**Built with ❤️ by the Advanced E-Commerce Analytics Team** 
+For questions or contributions, refer to the main README or contact the project team. 

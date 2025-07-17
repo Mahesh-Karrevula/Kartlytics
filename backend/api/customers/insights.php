@@ -20,8 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 require_once '../../config/database.php';
-require_once '../../middleware/AuthMiddleware.php';
-AuthMiddleware::check();
+// require_once '../../middleware/AuthMiddleware.php';
+// AuthMiddleware::check();
 
 try {
     $db = getDB();

@@ -23,9 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-require_once('../../../config/database.php');
-// require_once '../../middleware/AuthMiddleware.php';
-// AuthMiddleware::check();
+require_once __DIR__ . '/../../middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../../../config/database.php';
+AuthMiddleware::check();
 
 try {
     // Load ML prediction results

@@ -1,0 +1,242 @@
+# E-Commerce Data Analytics Platform
+
+## Overview
+A full-stack analytics platform for e-commerce businesses, integrating data preprocessing, machine learning, backend REST APIs, and a modern dashboard frontend. The platform delivers actionable insights such as sales forecasting, customer segmentation, product performance, and profitability analysis.
+
+---
+
+## Features
+- Cleans and aggregates real-world sales data
+- Automated machine learning pipeline for sales prediction, segmentation, and profitability
+- RESTful PHP APIs for analytics and ML results
+- Interactive dashboard with real-time charts and tables
+- Modular, scalable architecture (backend, frontend, ML, database)
+- Unit and integration tests for reliability
+
+---
+
+## Tech Stack
+- **Backend:** PHP 7.4+, MySQL
+- **Frontend:** HTML5, CSS3 (Tailwind, Bootstrap), JavaScript (Chart.js, jQuery, DataTables)
+- **Machine Learning/Data:** Python 3.9+, pandas, scikit-learn, matplotlib, seaborn, Jupyter
+- **Deployment:** XAMPP (Apache + MySQL + PHP), Service Worker (PWA)
+
+---
+
+## Project Structure
+- `backend/` — PHP APIs, controllers, models, middleware
+- `config/` — Configuration files (DB, startup)
+- `data/` — Raw, processed, and ML result datasets
+- `database/` — SQL schemas, migrations, queries
+- `docs/` — Documentation, ER diagrams, deployment
+- `frontend/` — HTML, JS, CSS, components, pages
+- `ml/` — Data processing, ML models, pipeline scripts
+- `tests/` — Unit, integration, frontend tests
+- `utils/` — Helper scripts
+
+---
+
+## Setup Instructions
+### Prerequisites
+- XAMPP (Apache, MySQL, PHP 7.4+)
+- Python 3.9+
+- pip (Python package manager)
+
+### 1. Clone the Repository
+```bash
+git clone <repo-url>
+cd E-Commerce-Data-Analytics-Platform
+```
+
+### 2. Database Setup
+```bash
+mysql -u root -p < database/schemas/database_schema.sql
+mysql -u root -p < database/migrations/data_migration_script.sql
+```
+
+### 3. Backend Configuration
+```bash
+cp config/database.example.php config/database.php
+# Edit config/database.php with your DB credentials
+```
+
+### 4. ML Environment Setup
+```bash
+cd ml/
+pip install -r requirements.txt
+python run_ml_pipeline.py
+```
+
+### 5. Import Processed Data to MySQL
+```bash
+cd ml/scripts/
+python import_cleaned_data_to_mysql.py
+```
+
+### 6. Frontend
+Open `http://localhost/E-Commerce-Data-Analytics-Platform/frontend/` in your browser.
+
+---
+
+## Data & ML Pipeline
+
+```mermaid
+flowchart TD
+    A["Raw Data (superstore.csv)"] --> B["Data Processing (process_data.py)"]
+    B --> C1["Cleaned Data (cleaned_superstore.csv)"]
+    B --> C2["Monthly Sales (monthly_sales.csv)"]
+    B --> C3["Customer Features (customer_features.csv)"]
+    C1 & C2 & C3 --> D["ML Pipeline (sales_predictor.py)"]
+    D --> E1["Future Sales Predictions (future_sales_predictions.json)"]
+    D --> E2["Customer Segments (customer_segments.csv)"]
+    D --> E3["Profitability Predictions (profitability_predictions.csv)"]
+    D --> E4["Model Results (model_results.json)"]
+    D --> E5["Plots (sales_prediction.png, etc.)"]
+    E1 & E2 & E3 & E4 & E5 --> F["Backend APIs (PHP)"]
+    F --> G["Frontend Dashboard (HTML/JS)"]
+    F --> H["API Consumers (external tools)"]
+```
+
+---
+
+## Machine Learning Modules
+
+### Overview
+The ML pipeline is fully automated and processes cleaned sales data to generate business insights. All models are implemented in Python using scikit-learn and pandas, and their results are saved for use by backend APIs and the dashboard.
+
+### Data Preparation
+- **Input:** `data/superstore.csv` (raw sales data)
+- **Processing:**
+  - Cleans missing values, standardizes dates
+  - Aggregates monthly sales and customer features
+  - Outputs: `cleaned_superstore.csv`, `monthly_sales.csv`, `customer_features.csv`
+
+### ML Pipeline Steps
+
+#### 1. Sales Forecasting
+- **Algorithm:** Linear Regression
+- **Purpose:** Predicts future monthly sales based on historical trends
+- **Input:** Aggregated monthly sales data
+- **Output:** `future_sales_predictions.json` (next 6 months), performance metrics (R², MSE)
+- **Usage:** Enables proactive inventory and revenue planning
+
+#### 2. Profit Prediction
+- **Algorithm:** Multiple Linear Regression
+- **Purpose:** Estimates profit based on features like category, region, and discount
+- **Input:** Cleaned sales data
+- **Output:** Profit predictions, model metrics
+- **Usage:** Identifies key profit drivers and optimizes pricing/discount strategies
+
+#### 3. Customer Segmentation
+- **Algorithm:** K-Means Clustering
+- **Purpose:** Groups customers by RFM (Recency, Frequency, Monetary) metrics
+- **Input:** Customer-level features
+- **Output:** `customer_segments.csv` (cluster assignments), segment analysis
+- **Usage:** Enables targeted marketing and personalized offers
+
+#### 4. Profitability Classification
+- **Algorithm:** Logistic Regression
+- **Purpose:** Classifies transactions as profitable or not
+- **Input:** Sales, discount, quantity features
+- **Output:** `profitability_predictions.csv`, accuracy and classification report
+- **Usage:** Assesses risk and profitability of future orders
+
+#### 5. Product Recommendation (Basic)
+- **Algorithm:** Top-N by sales (future: collaborative filtering)
+- **Purpose:** Suggests best-selling products to customers
+- **Input:** Sales data
+- **Output:** `product_recommendations.json`
+- **Usage:** Drives cross-sell and upsell opportunities
+
+#### 6. Anomaly Detection (Basic)
+- **Algorithm:** Statistical (sales >2 std deviations from mean)
+- **Purpose:** Flags unusual sales months for further analysis
+- **Input:** Monthly sales data
+- **Output:** `anomalies.json`
+- **Usage:** Detects outliers and potential data issues
+
+### ML Outputs
+- All results are saved in `data/ml_results/` for use by backend APIs and the dashboard:
+  - `future_sales_predictions.json`
+  - `customer_segments.csv`
+  - `profitability_predictions.csv`
+  - `model_results.json` (metrics)
+  - `product_recommendations.json`
+  - `anomalies.json`
+  - Plots: `plots/sales_prediction.png`, `plots/profit_prediction.png`, etc.
+
+### Integration
+- The backend APIs read these ML outputs and serve them to the frontend dashboard in real time.
+- The dashboard visualizes predictions, segments, and trends for business users.
+
+---
+
+## API Endpoints (Key Examples)
+- `/api/stats/summary` — Dashboard summary stats (GET)
+- `/api/sales/monthly` — Monthly sales and profit (GET)
+- `/api/sales/by-category` — Sales by product category (GET)
+- `/api/sales/by-region` — Sales by region (GET)
+- `/api/products/top` — Top products by sales (GET)
+- `/api/customers/insights` — Customer analytics (GET)
+- `/api/predictions/predicted-sales` — ML sales predictions, segments, recommendations (GET)
+
+All endpoints return JSON. See `docs/api/` for full details.
+
+---
+
+## Database Design
+- MySQL, normalized (3NF), star schema for analytics
+- See `database/schemas/database_schema.sql` and `docs/database/ER_Diagram.md`
+- Fact tables: orders, order_items, customers, products
+- Dimension tables: categories, segments, regions, etc.
+- Analytics tables: sales_analytics_summary, ml_predictions
+
+---
+
+## Frontend Dashboard
+- Responsive, modern UI (Tailwind, Bootstrap)
+- Real-time charts (Chart.js), tables (DataTables)
+- PWA support (service worker, manifest)
+- Pages: dashboard, sales, products, customers, ML insights
+- Live API integration for dynamic updates
+
+---
+
+## Testing
+- Unit tests: backend PHP models, ML scripts (`tests/unit/`)
+- Integration tests: API endpoints, ML pipeline (`tests/integration/`)
+- Frontend tests: dashboard UI (`tests/frontend/`)
+
+---
+
+## Limitations & Challenges
+- No user authentication/roles (planned)
+- Product recommendations and anomaly detection are basic (future: advanced ML)
+- Visualization export (CSV/PDF) pending
+- Not production-hardened (for demo/academic use)
+- Requires local XAMPP/Python setup
+
+---
+
+## Future Scope
+- User authentication and access control
+- Advanced ML for recommendations, anomaly detection
+- Data export and reporting features
+- Cloud/container deployment
+- Enhanced dashboard interactivity
+
+---
+
+## Team Roles
+- **Project Manager:** Oversees project planning, task allocation, and ensures timely delivery of all modules.
+- **Backend/API Developer:** Designs and implements PHP REST APIs, manages database integration, and ensures secure data flow.
+- **Frontend Developer:** Builds the dashboard UI, integrates charts and tables, and ensures responsive, user-friendly design.
+- **Machine Learning Engineer:** Develops and maintains the ML pipeline, including data preprocessing, model training, and result integration.
+- **Database Architect:** Designs the database schema, optimizes queries, and manages data migrations and integrity.
+
+---
+
+## Credits
+- Developed by [Your Team/Name]
+- For academic demonstration and learning purposes
+

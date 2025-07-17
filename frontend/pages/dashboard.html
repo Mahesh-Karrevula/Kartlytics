@@ -3,15 +3,120 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard</title>
-    <link rel="stylesheet" href="../css/dashboard.css">
+    <title>Dashboard | E-Commerce Analytics</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../../assets/icons/logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
-    <h1>Top Products</h1>
-    <div id="product-list-root"></div>
-    <script src="../components/ProductList.js"></script>
-    <script src="../js/dashboard.js"></script>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="bg-white shadow sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <span class="font-bold text-xl text-accent flex items-center gap-2"><img src="../../assets/icons/logo.png"
+                    class="h-8 w-8 rounded-full border border-accent bg-white p-1" alt="Logo">E-Commerce
+                Analytics</span>
+            <div class="space-x-4 hidden md:block">
+                <a href="dashboard.html" class="text-accent font-semibold">Dashboard</a>
+                <a href="sales.html" class="hover:text-accent">Sales Analytics</a>
+                <a href="profit.html" class="hover:text-accent">Profit Analysis</a>
+                <a href="customers.html" class="hover:text-accent">Customer Insights</a>
+                <a href="ml.html" class="hover:text-accent">ML Panel</a>
+                <a href="recommendations.html" class="hover:text-accent">Recommendations</a>
+                <a href="alerts.html" class="hover:text-accent">Alerts</a>
+                <a href="reports.html" class="hover:text-accent">Reports</a>
+            </div>
+        </div>
+    </nav>
+    <main class="flex-1 container mx-auto px-4 py-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-accent text-white rounded-xl p-6 flex flex-col items-start">
+                <span class="text-sm font-medium">Total Sales</span>
+                <span class="text-3xl font-bold">₹2,45,000</span>
+            </div>
+            <div class="bg-green-500 text-white rounded-xl p-6 flex flex-col items-start">
+                <span class="text-sm font-medium">Total Orders</span>
+                <span class="text-3xl font-bold">1,320</span>
+            </div>
+            <div class="bg-blue-500 text-white rounded-xl p-6 flex flex-col items-start">
+                <span class="text-sm font-medium">Gross Profit</span>
+                <span class="text-3xl font-bold">₹56,700</span>
+            </div>
+            <div class="bg-yellow-400 text-gray-900 rounded-xl p-6 flex flex-col items-start">
+                <span class="text-sm font-medium">Avg. Order Value</span>
+                <span class="text-3xl font-bold">₹185.60</span>
+            </div>
+        </div>
+        <!-- Date Range Selector -->
+        <div class="mb-8 flex flex-col md:flex-row gap-4 items-center">
+            <label for="dashboardDateRangeStart" class="font-medium">Date Range:</label>
+            <input type="date" id="dashboardDateRangeStart" class="border rounded px-3 py-2" value="2024-01-01">
+            <span class="mx-2">to</span>
+            <input type="date" id="dashboardDateRangeEnd" class="border rounded px-3 py-2" value="2024-06-30">
+        </div>
+        <!-- Charts and Alerts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow p-6 col-span-1 lg:col-span-2 flex flex-col">
+                <h2 class="font-semibold text-lg mb-4">Monthly Sales Trend</h2>
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+            <div class="flex flex-col gap-6">
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h2 class="font-semibold text-lg mb-4">Category-wise Sales</h2>
+                    <canvas id="categorySalesChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h2 class="font-semibold text-lg mb-4">Region-wise Sales</h2>
+                    <canvas id="regionSalesChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- Quick Alerts Panel -->
+        <div class="mb-8">
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-xl mb-2">
+                <strong>Anomaly:</strong> Sudden drop in sales detected on 2024-06-15
+            </div>
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-xl mb-2">
+                <strong>Warning:</strong> Low stock for “Wireless Mouse”
+            </div>
+            <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-800 p-4 rounded-xl">
+                <strong>Info:</strong> New customer segment identified
+            </div>
+        </div>
+    </main>
+    <!-- Footer -->
+    <footer class="bg-white text-gray-500 text-center py-4 border-t mt-8">
+        &copy; 2024 E-Commerce Analytics Platform
+    </footer>
+    <!-- Chart.js Dummy Data -->
+    <script>
+        new Chart(document.getElementById('monthlySalesChart'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{ label: 'Sales', data: [35000, 42000, 39000, 48000, 52000, 59000], borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,0.1)', fill: true }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+        new Chart(document.getElementById('categorySalesChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Electronics', 'Clothing', 'Home', 'Books'],
+                datasets: [{ label: 'Sales', data: [120000, 60000, 40000, 25000], backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171'] }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+        new Chart(document.getElementById('regionSalesChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['North', 'South', 'East', 'West'],
+                datasets: [{ data: [40, 25, 20, 15], backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
 </body>
 
 </html>

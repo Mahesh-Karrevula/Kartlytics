@@ -89,7 +89,7 @@ try {
                     </div>
 
                     <div class="d-grid gap-3 d-md-flex justify-content-md-center">
-                        <a href="frontend/" class="btn btn-custom btn-lg text-white">
+                        <a href="frontend/index.html" class="btn btn-custom btn-lg text-white">
                             <i class="fas fa-tachometer-alt me-2"></i>Launch Dashboard
                         </a>
                     </div>

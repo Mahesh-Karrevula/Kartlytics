@@ -45,12 +45,12 @@ async function loadDashboardData() {
             fetchAPI('products/top'),
             fetchAPI('sales/by-region')
         ]);
-
-        updateDashboardStats(statsData);
-        updateSalesChart(salesData);
-        updateCategoryChart(categoryData);
-        updateProductTable(productData);
-        updateRegionChart(regionData);
+// Update dashboard with loaded data
+updateDashboardStats(statsData.data);
+updateSalesChart(salesData.data);
+updateCategoryChart(categoryData.data);
+updateProductTable(productData.data);
+updateRegionChart(regionData.data);
 
         hideLoadingState();
 
@@ -65,6 +65,7 @@ async function loadDashboardData() {
 
 async function fetchAPI(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}.php`;
+    console.log("Calling API:", url); // Debug print
 
     const token = localStorage.getItem('authToken');
 
@@ -113,6 +114,8 @@ function updateDashboardStats(data) {
     dashboardData.stats = data;
 
     console.log('📈 Dashboard stats updated');
+    console.log("updateDashboardStats received:", data);
+    console.log("Raw values:", data.total_sales, data.total_orders, data.total_customers, data.profit_margin);
 }
 
 function updateSalesChart(data) {
@@ -154,21 +157,30 @@ function updateSalesChart(data) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'top'
+                    labels: { color: '#fff' }
                 },
                 title: {
                     display: true,
-                    text: 'Monthly Sales & Profit Trend'
+                    text: 'Monthly Sales & Profit Trend',
+                    color: '#fff'
                 }
             },
             scales: {
+                x: {
+                    ticks: { color: '#fff' },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
+                        color: '#fff',
                         callback: function (value) {
                             return '$' + value.toLocaleString();
                         }
-                    }
+                    },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
                 }
             }
         }
@@ -212,11 +224,13 @@ function updateCategoryChart(data) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'bottom'
+                    position: 'bottom',
+                    labels: { color: '#fff' }
                 },
                 title: {
                     display: true,
-                    text: 'Sales Distribution by Category'
+                    text: 'Sales Distribution by Category',
+                    color: '#fff'
                 }
             }
         }
@@ -281,21 +295,31 @@ function updateRegionChart(data) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    display: false
+                    display: false,
+                    labels: { color: '#fff' }
                 },
                 title: {
                     display: true,
-                    text: 'Sales by Region'
+                    text: 'Sales by Region',
+                    color: '#fff'
                 }
             },
             scales: {
+                x: {
+                    ticks: { color: '#fff' },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
+                        color: '#fff',
                         callback: function (value) {
                             return '$' + value.toLocaleString();
                         }
-                    }
+                    },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
                 }
             }
         }

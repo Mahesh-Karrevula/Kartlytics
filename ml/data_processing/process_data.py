@@ -11,7 +11,7 @@ def load_and_clean_data():
     print("Loading superstore dataset...")
     
     # Load the dataset
-    df = pd.read_csv('../../data/superstore.csv', encoding='latin-1')
+    df = pd.read_csv('data/superstore.csv', encoding='latin-1')
 
     
     print(f"Original dataset shape: {df.shape}")

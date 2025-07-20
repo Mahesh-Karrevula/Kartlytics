@@ -12,41 +12,40 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 </head>
 
-<body class="bg-darkbg text-gray-200 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Navbar (copied from index.html for consistency) -->
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
     <nav id="main-navbar"
-        class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-darkpanel/80 backdrop-blur-md border-b border-glassBorder shadow-glass">
+        class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
             <img src="../../assets/icons/logo.png" alt="Logo"
-                class="h-8 w-8 rounded-full border border-accent bg-white p-1" />
+                class="h-8 w-8 rounded-full border border-teal-400 bg-white p-1" />
             <span class="font-bold text-xl tracking-tight">E-Commerce Analytics</span>
         </div>
         <button id="navbar-toggle"
-            class="md:hidden text-accent focus:outline-none focus:ring-2 focus:ring-accent p-2 rounded transition-all">
+            class="md:hidden text-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-400 p-2 rounded transition-all">
             <i class="fas fa-bars"></i>
         </button>
         <div id="navbar-links"
-            class="flex-col md:flex md:flex-row md:items-center gap-3 md:gap-3 absolute md:static top-16 left-0 w-full md:w-auto bg-darkpanel/95 md:bg-transparent border-b md:border-0 border-glassBorder md:shadow-none shadow-lg hidden md:flex">
+            class="flex-col md:flex md:flex-row md:items-center gap-3 md:gap-3 absolute md:static top-16 left-0 w-full md:w-auto bg-gray-800/95 md:bg-transparent border-b md:border-0 border-gray-700 md:shadow-none shadow-lg hidden md:flex">
             <a href="dashboard.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Dashboard</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Dashboard</a>
             <a href="sales.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Sales
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Sales
                 Analytics</a>
             <a href="profit.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Profit
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Profit
                 Analysis</a>
             <a href="customers.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Customer
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Customer
                 Insights</a>
             <a href="ml.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">ML
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">ML
                 Panel</a>
             <a href="recommendations.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all font-semibold bg-accent/20">Recommendations</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded font-semibold bg-teal-400/20">Recommendations</a>
             <a href="alerts.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Alerts</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Alerts</a>
             <a href="reports.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Reports</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Reports</a>
         </div>
     </nav>
     <script>
@@ -56,95 +55,30 @@
             links.classList.toggle('hidden');
         });
     </script>
-    <main class="flex-1 p-4 md:p-6 lg:p-8 bg-darkbg">
-        <!-- Section Header -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <h1 class="text-2xl font-bold text-accent">Product Recommendation Engine</h1>
-            <span class="text-sm text-gray-400">Enhance upselling and customer experience</span>
+            <h1 class="text-2xl font-bold text-teal-400">Product Recommendation Engine</h1>
+            <span class="text-sm text-gray-400">Personalized product suggestions</span>
         </div>
-        <!-- Top-Selling Products -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-trophy text-yellow-400 text-xl"></i><span
-                    class="font-semibold text-lg">Top-Selling Products</span></div>
-            <ul class="list-decimal list-inside text-gray-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                <li>Apple iPad 10.2"</li>
-                <li>HP LaserJet Pro M404dn</li>
-                <li>Canon Pixma G2012</li>
-                <li>Samsung Galaxy Buds</li>
-                <li>Amazon Echo Dot</li>
-                <li>Logitech MX Master 3</li>
-            </ul>
-        </div>
-        <!-- Frequently Bought Together -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-shopping-cart text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Frequently Bought Together</span></div>
-            <table class="min-w-full text-left text-sm">
-                <thead class="text-accent">
-                    <tr>
-                        <th class="py-2 px-4">Product</th>
-                        <th class="py-2 px-4">Bought With</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b border-glassBorder">
-                        <td class="py-2 px-4">Apple iPad 10.2"</td>
-                        <td class="py-2 px-4">Apple Pencil, Smart Cover</td>
-                    </tr>
-                    <tr class="border-b border-glassBorder">
-                        <td class="py-2 px-4">HP LaserJet Pro M404dn</td>
-                        <td class="py-2 px-4">Canon Pixma G2012, A4 Paper</td>
-                    </tr>
-                    <tr>
-                        <td class="py-2 px-4">Amazon Echo Dot</td>
-                        <td class="py-2 px-4">Smart Bulb, Smart Plug</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <!-- Cosine Similarity Recommendations -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-link text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Similarity Recommendations</span></div>
-            <table class="min-w-full text-left text-sm">
-                <thead class="text-accent">
-                    <tr>
-                        <th class="py-2 px-4">Product</th>
-                        <th class="py-2 px-4">Suggested Items</th>
-                        <th class="py-2 px-4">Similarity Score</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b border-glassBorder">
-                        <td class="py-2 px-4">Logitech MX Master 3</td>
-                        <td class="py-2 px-4">Logitech K380 Keyboard</td>
-                        <td class="py-2 px-4">0.92</td>
-                    </tr>
-                    <tr class="border-b border-glassBorder">
-                        <td class="py-2 px-4">Apple iPad 10.2"</td>
-                        <td class="py-2 px-4">Samsung Galaxy Tab S6</td>
-                        <td class="py-2 px-4">0.88</td>
-                    </tr>
-                    <tr>
-                        <td class="py-2 px-4">Amazon Echo Dot</td>
-                        <td class="py-2 px-4">Google Nest Mini</td>
-                        <td class="py-2 px-4">0.85</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <!-- Product Bundling Suggestions -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-gift text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Product Bundling Suggestions</span></div>
-            <ul class="list-disc list-inside text-gray-200">
-                <li>iPad 10.2" + Apple Pencil + Smart Cover</li>
-                <li>HP LaserJet Pro + A4 Paper + Toner Cartridge</li>
-                <li>Echo Dot + Smart Bulb + Smart Plug</li>
-            </ul>
+        <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-gift text-teal-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Top Recommendations</span>
+                </div>
+                <canvas id="recommendationsChart" class="w-full h-80"></canvas>
+            </div>
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-star text-teal-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Trending Products</span>
+                </div>
+                <canvas id="trendingProductsChart" class="w-full h-80"></canvas>
+            </div>
         </div>
     </main>
-    <footer class="bg-darkpanel text-gray-400 text-center py-4 border-t border-glassBorder mt-8">
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
 </body>

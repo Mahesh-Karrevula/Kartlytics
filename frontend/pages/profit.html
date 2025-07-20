@@ -12,41 +12,40 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 </head>
 
-<body class="bg-darkbg text-gray-200 min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
     <!-- Navbar (copied from index.html for consistency) -->
     <nav id="main-navbar"
-        class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-darkpanel/80 backdrop-blur-md border-b border-glassBorder shadow-glass">
+        class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
             <img src="../../assets/icons/logo.png" alt="Logo"
-                class="h-8 w-8 rounded-full border border-accent bg-white p-1" />
+                class="h-8 w-8 rounded-full border border-teal-400 bg-white p-1" />
             <span class="font-bold text-xl tracking-tight">E-Commerce Analytics</span>
         </div>
         <button id="navbar-toggle"
-            class="md:hidden text-accent focus:outline-none focus:ring-2 focus:ring-accent p-2 rounded transition-all">
+            class="md:hidden text-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-400 p-2 rounded transition-all">
             <i class="fas fa-bars"></i>
         </button>
         <div id="navbar-links"
-            class="flex-col md:flex md:flex-row md:items-center gap-3 md:gap-3 absolute md:static top-16 left-0 w-full md:w-auto bg-darkpanel/95 md:bg-transparent border-b md:border-0 border-glassBorder md:shadow-none shadow-lg hidden md:flex">
+            class="flex-col md:flex md:flex-row md:items-center gap-3 md:gap-3 absolute md:static top-16 left-0 w-full md:w-auto bg-gray-800/95 md:bg-transparent border-b md:border-0 border-gray-700 md:shadow-none shadow-lg hidden md:flex">
             <a href="dashboard.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Dashboard</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Dashboard</a>
             <a href="sales.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Sales
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Sales
                 Analytics</a>
-            <a href="profit.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all font-semibold bg-accent/20">Profit
+            <a href="profit.html" class="nav-link text-teal-400 px-3 py-2 rounded font-semibold bg-teal-400/20">Profit
                 Analysis</a>
             <a href="customers.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Customer
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Customer
                 Insights</a>
             <a href="ml.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">ML
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">ML
                 Panel</a>
             <a href="recommendations.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Recommendations</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Recommendations</a>
             <a href="alerts.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Alerts</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Alerts</a>
             <a href="reports.html"
-                class="nav-link text-accent px-3 py-2 rounded hover:bg-accent/10 focus:bg-accent/20 transition-all">Reports</a>
+                class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Reports</a>
         </div>
     </nav>
     <script>
@@ -56,162 +55,56 @@
             links.classList.toggle('hidden');
         });
     </script>
-    <main class="flex-1 p-4 md:p-6 lg:p-8 bg-darkbg">
+    <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
         <!-- Section Header -->
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <h1 class="text-2xl font-bold text-accent">Profit Analysis</h1>
-            <div class="flex gap-2 items-center">
-                <label for="profitDateStart" class="text-sm font-medium">Date Range:</label>
-                <input type="date" id="profitDateStart"
-                    class="rounded px-2 py-1 border border-glassBorder bg-darkpanel text-gray-200">
-                <span class="mx-1">to</span>
-                <input type="date" id="profitDateEnd"
-                    class="rounded px-2 py-1 border border-glassBorder bg-darkpanel text-gray-200">
-            </div>
+            <h1 class="text-2xl font-bold text-teal-400">Profit Analysis</h1>
+            <span class="text-sm text-gray-400">Analyze profitability and margins</span>
         </div>
         <!-- KPI Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-2 border-l-4 border-accent">
-                <span class="text-sm text-gray-400 font-medium">Total Profit</span>
-                <span class="text-2xl font-bold">₹56,700</span>
-            </div>
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-2 border-l-4 border-green-500">
-                <span class="text-sm text-gray-400 font-medium">Profit Margin</span>
-                <span class="text-2xl font-bold">23%</span>
-            </div>
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-2 border-l-4 border-blue-500">
-                <span class="text-sm text-gray-400 font-medium">Avg. Profit per Order</span>
-                <span class="text-2xl font-bold">₹43.00</span>
-            </div>
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-2 border-l-4 border-yellow-400">
-                <span class="text-sm text-gray-400 font-medium">Returns Impact</span>
-                <span class="text-2xl font-bold">-₹2,100</span>
-            </div>
-        </div>
-        <!-- Profit by Product/Category/Region -->
+        <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"></div>
+        <!-- Charts -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
-                <div class="flex items-center gap-3 mb-2"><i class="fas fa-box text-accent text-xl"></i><span
-                        class="font-semibold text-lg">Profit by Product/Category</span></div>
-                <canvas id="profitByProductChart" class="w-full h-80"></canvas>
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-chart-bar text-teal-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profit Trends</span>
+                </div>
+                <canvas id="profitTrendsChart" class="w-full h-80"></canvas>
             </div>
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
-                <div class="flex items-center gap-3 mb-2"><i class="fas fa-map-marker-alt text-accent text-xl"></i><span
-                        class="font-semibold text-lg">Profit by Region</span></div>
-                <canvas id="profitByRegionChart" class="w-full h-80"></canvas>
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-percentage text-teal-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profit Margin</span>
+                </div>
+                <canvas id="profitMarginChart" class="w-full h-80"></canvas>
             </div>
-        </div>
-        <!-- Discount vs Profit Heatmap & Returns Correlation -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
-                <div class="flex items-center gap-3 mb-2"><i class="fas fa-percent text-accent text-xl"></i><span
-                        class="font-semibold text-lg">Discount vs Profit Heatmap</span></div>
-                <canvas id="discountProfitHeatmap" class="w-full h-80"></canvas>
-            </div>
-            <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
-                <div class="flex items-center gap-3 mb-2"><i class="fas fa-undo text-accent text-xl"></i><span
-                        class="font-semibold text-lg">Returns vs Profit Correlation</span></div>
-                <canvas id="returnsProfitBubble" class="w-full h-80"></canvas>
-            </div>
-        </div>
-        <!-- Profit Prediction (ML Output) -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-robot text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Profit Prediction (ML Output)</span></div>
-            <form class="flex flex-col md:flex-row gap-4 mb-4">
-                <input type="number" placeholder="Sales"
-                    class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200" value="1000">
-                <input type="number" placeholder="Discount (%)"
-                    class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200" value="10">
-                <input type="number" placeholder="Quantity"
-                    class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200" value="5">
-                <button type="button"
-                    class="bg-accent text-white px-6 py-2 rounded-xl font-semibold hover:bg-accentHover transition-all">Predict</button>
-            </form>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
-                    <thead class="text-accent">
-                        <tr>
-                            <th class="py-2 px-4">Order ID</th>
-                            <th class="py-2 px-4">Predicted Profit</th>
-                            <th class="py-2 px-4">Actual Profit</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b border-glassBorder">
-                            <td class="py-2 px-4">CA-2024-1001</td>
-                            <td class="py-2 px-4">₹120.00</td>
-                            <td class="py-2 px-4">₹115.00</td>
-                        </tr>
-                        <tr class="border-b border-glassBorder">
-                            <td class="py-2 px-4">CA-2024-1002</td>
-                            <td class="py-2 px-4">₹85.00</td>
-                            <td class="py-2 px-4">₹80.00</td>
-                        </tr>
-                        <tr>
-                            <td class="py-2 px-4">CA-2024-1003</td>
-                            <td class="py-2 px-4">₹60.00</td>
-                            <td class="py-2 px-4">₹62.00</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <!-- Top Discount-Draining Products -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i
-                    class="fas fa-exclamation-triangle text-yellow-400 text-xl"></i><span
-                    class="font-semibold text-lg">Top Discount-Draining Products</span></div>
-            <ul class="list-disc list-inside text-yellow-300">
-                <li>HP LaserJet Pro M404dn</li>
-                <li>Canon Pixma G2012</li>
-                <li>Apple iPad 10.2"</li>
-            </ul>
         </div>
     </main>
-    <footer class="bg-darkpanel text-gray-400 text-center py-4 border-t border-glassBorder mt-8">
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
     <!-- Chart.js Dummy Data -->
     <script>
-        new Chart(document.getElementById('profitByProductChart'), {
-            type: 'bar',
+        new Chart(document.getElementById('profitTrendsChart'), {
+            type: 'line',
             data: {
-                labels: ['Printer', 'Tablet', 'Chair', 'Desk'],
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
                 datasets: [
-                    { label: 'Profit', data: [12000, 9000, 7000, 5000], backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171'] }
+                    { label: 'Profit', data: [12000, 15000, 18000, 16000, 20000, 22000], borderColor: '#14b8a6', backgroundColor: '#14b8a6', tension: 0.4 }
                 ]
             },
             options: { responsive: true, plugins: { legend: { display: false } } }
         });
-        new Chart(document.getElementById('profitByRegionChart'), {
-            type: 'pie',
-            data: {
-                labels: ['North', 'South', 'East', 'West'],
-                datasets: [
-                    { data: [40, 25, 20, 15], backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171'] }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-        });
-        new Chart(document.getElementById('discountProfitHeatmap'), {
+        new Chart(document.getElementById('profitMarginChart'), {
             type: 'bar',
             data: {
-                labels: ['0-10%', '10-20%', '20-30%', '30-40%'],
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
                 datasets: [
-                    { label: 'Profit', data: [8000, 6000, 3000, 1000], backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171'] }
+                    { label: 'Margin', data: [23, 24, 25, 24, 26, 27], backgroundColor: '#22d3ee' }
                 ]
             },
             options: { responsive: true, plugins: { legend: { display: false } } }
-        });
-        new Chart(document.getElementById('returnsProfitBubble'), {
-            type: 'bubble',
-            data: {
-                datasets: [
-                    { label: 'Returns vs Profit', data: [{ x: 5, y: 1200, r: 10 }, { x: 10, y: 900, r: 15 }, { x: 15, y: 600, r: 8 }], backgroundColor: '#f87171' }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
         });
     </script>
 </body>

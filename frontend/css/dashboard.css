@@ -26,8 +26,6 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f5f5f5;
-    color: #333;
     line-height: 1.6;
 }
 
@@ -361,109 +359,4 @@ footer p {
     .container-fluid {
         padding: 0;
     }
-}
-
-/* =====================================================
-   CUSTOM DARK MODE & GLASSMORPHISM STYLES
-   ===================================================== */
-
-.bg-darkbg {
-    background: linear-gradient(135deg, #181c24 0%, #232a34 100%) !important;
-    color: #e5e7eb;
-}
-
-.bg-darkpanel {
-    background: rgba(30, 34, 44, 0.85) !important;
-    color: #e5e7eb;
-}
-
-.bg-darkcard {
-    background: rgba(36, 41, 54, 0.7) !important;
-    color: #e5e7eb;
-}
-
-.glass-card {
-    background: rgba(36, 41, 54, 0.45);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 1.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.border-glassBorder {
-    border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-.text-accent {
-    color: #14b8a6 !important;
-}
-
-.bg-accent {
-    background: #14b8a6 !important;
-    color: #fff !important;
-}
-
-/* Utility for glassmorphism border */
-.border-glass {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-/* For dark mode links */
-a.text-accent:hover {
-    color: #0e9488 !important;
-}
-
-/* For backdrop blur on nav/sidebar */
-.backdrop-blur-md {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-}
-
-/* For semi-transparent overlays */
-.bg-darkpanel\/80 {
-    background: rgba(30, 34, 44, 0.8) !important;
-}
-
-.bg-darkpanel\/95 {
-    background: rgba(30, 34, 44, 0.95) !important;
-}
-
-.bg-darkcard\/30 {
-    background: rgba(36, 41, 54, 0.3) !important;
-}
-
-/* For stat card colored borders */
-.border-accent {
-    border-color: #14b8a6 !important;
-}
-
-/* For other colored borders (used in stat cards) */
-.border-blue-500 {
-    border-color: #3b82f6 !important;
-}
-
-.border-purple-500 {
-    border-color: #a78bfa !important;
-}
-
-.border-orange-500 {
-    border-color: #f59e42 !important;
-}
-
-/* For icon colors */
-.text-blue-500 {
-    color: #3b82f6 !important;
-}
-
-.text-purple-500 {
-    color: #a78bfa !important;
-}
-
-.text-orange-500 {
-    color: #f59e42 !important;
-}
-
-.text-orange-400 {
-    color: #fb923c !important;
 }

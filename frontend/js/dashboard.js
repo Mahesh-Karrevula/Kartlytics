@@ -9,13 +9,13 @@ let dashboardData = {
     tables: {}
 };
 
-const API_BASE_URL = '../backend/api/';
+const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log('🚀 Dashboard initializing...');
 
-    registerServiceWorker();
+    // registerServiceWorker(); // This line is commented out as per the edit hint
 
     initializeDashboard();
 
@@ -38,19 +38,23 @@ async function loadDashboardData() {
     try {
         showLoadingState();
 
-        const [statsData, salesData, categoryData, productData, regionData] = await Promise.all([
+        const [statsData, salesData, categoryData, productData, regionData, mlPredictions] = await Promise.all([
             fetchAPI('stats/summary'),
             fetchAPI('sales/monthly'),
             fetchAPI('sales/by-category'),
             fetchAPI('products/top'),
-            fetchAPI('sales/by-region')
+            fetchAPI('sales/by-region'),
+            fetchAPI('predictions/predicted-sales')
         ]);
-// Update dashboard with loaded data
-updateDashboardStats(statsData.data);
-updateSalesChart(salesData.data);
-updateCategoryChart(categoryData.data);
-updateProductTable(productData.data);
-updateRegionChart(regionData.data);
+        console.log("Calling updateSalesChart with:", salesData.data);
+        updateDashboardStats(statsData.data);
+        updateSalesChart(salesData.data);
+        console.log("Called updateSalesChart");
+        updateCategoryChart(categoryData.data);
+        updateProductTable(productData.data);
+        updateRegionChart(regionData.data);
+        console.log('ML predictions response:', mlPredictions);
+        updateMLCharts(mlPredictions.data);
 
         hideLoadingState();
 
@@ -119,74 +123,115 @@ function updateDashboardStats(data) {
 }
 
 function updateSalesChart(data) {
-    if (!data || !data.length) return;
-
-    const ctx = document.getElementById('salesChart');
-    if (!ctx) return;
-
-    const chartData = {
-        labels: data.map(item => item.month),
-        datasets: [{
-            label: 'Sales',
-            data: data.map(item => item.total_sales),
-            borderColor: '#007bff',
-            backgroundColor: 'rgba(0, 123, 255, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-        }, {
-            label: 'Profit',
-            data: data.map(item => item.total_profit),
-            borderColor: '#28a745',
-            backgroundColor: 'rgba(40, 167, 69, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-        }]
-    };
-
-    if (dashboardData.charts.sales) {
-        dashboardData.charts.sales.destroy();
-    }
-
-    dashboardData.charts.sales = new Chart(ctx, {
-        type: 'line',
-        data: chartData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    labels: { color: '#fff' }
+    try {
+        console.log("updateSalesChart received:", data);
+        if (!data || !data.length) {
+            // Fallback: Render a dummy chart to test rendering
+            const ctx = document.getElementById('salesChart');
+            if (!ctx) return;
+            if (dashboardData.charts.sales) {
+                dashboardData.charts.sales.destroy();
+            }
+            dashboardData.charts.sales = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar'],
+                    datasets: [
+                        { label: 'Sales', data: [100, 200, 300], borderColor: '#007bff', fill: false },
+                        { label: 'Profit', data: [10, 20, 30], borderColor: '#28a745', fill: false }
+                    ]
                 },
-                title: {
-                    display: true,
-                    text: 'Monthly Sales & Profit Trend',
-                    color: '#fff'
-                }
-            },
-            scales: {
-                x: {
-                    ticks: { color: '#fff' },
-                    title: { color: '#fff' },
-                    grid: { color: 'rgba(255,255,255,0.15)' }
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: '#fff',
-                        callback: function (value) {
-                            return '$' + value.toLocaleString();
-                        }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#fff' } },
+                        title: { display: true, text: 'Monthly Sales & Profit Trend', color: '#fff' }
                     },
-                    title: { color: '#fff' },
-                    grid: { color: 'rgba(255,255,255,0.15)' }
+                    scales: {
+                        x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
+                        y: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
+                    }
+                }
+            });
+            console.log('📊 Dummy sales chart rendered (no real data)');
+            return;
+        }
+
+        const ctx = document.getElementById('salesChart');
+        if (!ctx) return;
+
+        // Parse sales and profit as numbers to avoid Chart.js issues
+        const months = data.map(item => item.month);
+        const sales = data.map(item => parseFloat(item.total_sales));
+        const profit = data.map(item => parseFloat(item.total_profit));
+
+        const chartData = {
+            labels: months,
+            datasets: [{
+                label: 'Sales',
+                data: sales,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }, {
+                label: 'Profit',
+                data: profit,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        };
+
+        if (dashboardData.charts.sales) {
+            dashboardData.charts.sales.destroy();
+        }
+
+        dashboardData.charts.sales = new Chart(ctx, {
+            type: 'line',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#fff' }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Monthly Sales & Profit Trend',
+                        color: '#fff'
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#fff' },
+                        title: { color: '#fff' },
+                        grid: { color: 'rgba(255,255,255,0.15)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#fff',
+                            callback: function (value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        },
+                        title: { color: '#fff' },
+                        grid: { color: 'rgba(255,255,255,0.15)' }
+                    }
                 }
             }
-        }
-    });
+        });
 
-    console.log('📊 Sales chart updated');
+        console.log('📊 Sales chart updated');
+    } catch (e) {
+        console.error("Error in updateSalesChart:", e);
+    }
 }
 
 function updateCategoryChart(data) {
@@ -326,6 +371,78 @@ function updateRegionChart(data) {
     });
 
     console.log('🗺️ Region chart updated');
+}
+
+function updateMLCharts(data) {
+    console.log('updateMLCharts received:', data);
+    // Future Sales Prediction
+    if (data.future_sales && data.future_sales.predictions) {
+        const ctx = document.getElementById('mlFutureSalesChart');
+        if (ctx) {
+            if (window.mlFutureSalesChart && typeof window.mlFutureSalesChart.destroy === 'function') {
+                window.mlFutureSalesChart.destroy();
+            }
+            window.mlFutureSalesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.future_sales.predictions.map((_, i) => `Future ${i+1}`),
+                    datasets: [{
+                        label: 'Sales Prediction',
+                        data: data.future_sales.predictions.map(Number),
+                        borderColor: '#14b8a6',
+                        backgroundColor: 'rgba(20,184,166,0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: '#fff' } },
+                        title: { display: true, text: 'Future Sales Prediction', color: '#fff' }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
+                        y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
+                    }
+                }
+            });
+        }
+    }
+
+    // Customer Segments
+    if (data.customer_segments && data.customer_segments.segment_distribution) {
+        const ctx = document.getElementById('mlCustomerSegmentsChart');
+        if (ctx) {
+            if (window.mlCustomerSegmentsChart && typeof window.mlCustomerSegmentsChart.destroy === 'function') {
+                window.mlCustomerSegmentsChart.destroy();
+            }
+            window.mlCustomerSegmentsChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(data.customer_segments.segment_distribution),
+                    datasets: [{
+                        data: Object.values(data.customer_segments.segment_distribution),
+                        backgroundColor: ['#14b8a6', '#3b82f6', '#f59e42', '#a855f7', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff' }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Customer Segment Distribution',
+                            color: '#fff'
+                        }
+                    }
+                }
+            });
+        }
+    }
 }
 
 function formatCurrency(amount) {

@@ -44,13 +44,13 @@
             environment: 'production'
         });
         // Service Worker registration (relative path)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').then(function (reg) {
-                console.log('✅ Service Worker registered', reg);
-            }).catch(function (err) {
-                console.error('❌ Service Worker registration failed:', err);
-            });
-        }
+        // if ('serviceWorker' in navigator) {
+        //     navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        //         console.log('\u2705 Service Worker registered', reg);
+        //     }).catch(function (err) {
+        //         console.error('\u274c Service Worker registration failed:', err);
+        //     });
+        // }
     </script>
     <style>
         body {
@@ -138,13 +138,25 @@
             </div>
             <!-- Charts Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700" style="height: 400px; max-width: 100%;">
+                    <span class="text-sm font-semibold text-teal-400 mb-2">Monthly Sales & Profit</span>
+                    <canvas id="salesChart" style="max-width: 100%;"></canvas>
+                </div>
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700" style="height: 400px; max-width: 100%;">
+                    <span class="text-sm font-semibold text-teal-400 mb-2">Sales by Category</span>
+                    <canvas id="categoryChart" style="max-width: 100%;"></canvas>
+                </div>
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700" style="height: 400px; max-width: 100%;">
+                    <span class="text-sm font-semibold text-teal-400 mb-2">Sales by Region</span>
+                    <canvas id="regionChart" style="max-width: 100%;"></canvas>
+                </div>
                 <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
                     <span class="text-sm font-semibold text-teal-400 mb-2">Future Sales Prediction</span>
                     <canvas id="mlFutureSalesChart" style="max-width: 100%;"></canvas>
                 </div>
-                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
-                    <span class="text-sm font-semibold text-teal-400 mb-2">Customer Segments</span>
-                    <canvas id="mlCustomerSegmentsChart" style="max-width: 100%;"></canvas>
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700 flex flex-col items-center justify-center">
+                    <span class="text-sm font-semibold text-teal-400 mb-2 text-center">Customer Segments</span>
+                    <canvas id="mlCustomerSegmentsChart" style="max-width: 320px; height: 260px; display: block; margin: 0 auto;"></canvas>
                 </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">

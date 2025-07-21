@@ -19,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-require_once dirname(__DIR__, 3) . '/config/database.php';
-require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../../../config/database.php';
+require_once __DIR__ . '../../../middleware/AuthMiddleware.php';
 
 AuthMiddleware::check();
 

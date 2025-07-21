@@ -84,28 +84,13 @@
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
-    <!-- Chart.js Dummy Data -->
+    <script src="../js/dashboard.js"></script>
     <script>
-        new Chart(document.getElementById('monthlySalesChart'), {
-            type: 'line',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [
-                    { label: 'Sales', data: [8000, 9000, 9500, 11000, 12000, 13000], borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,0.1)', fill: true },
-                    { label: 'Profit', data: [2000, 2200, 2100, 2500, 2700, 3000], borderColor: '#facc15', backgroundColor: 'rgba(250,204,21,0.1)', fill: true }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-        });
-        new Chart(document.getElementById('categorySalesChart'), {
-            type: 'bar',
-            data: {
-                labels: ['Electronics', 'Clothing', 'Home', 'Books'],
-                datasets: [
-                    { label: 'Sales', data: [32000, 18000, 12000, 8000], backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171'] }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { display: false } } }
+        document.addEventListener('DOMContentLoaded', async function () {
+            const monthly = await fetchAPI('sales/monthly');
+            renderLineChart('monthlySalesChart', monthly.data, { x: 'month', y: ['total_sales', 'total_profit'], labels: ['Sales', 'Profit'] });
+            const category = await fetchAPI('sales/by-category');
+            renderBarChart('categorySalesChart', category.data, { x: 'category_name', y: 'total_sales', label: 'Sales' });
         });
     </script>
 </body>

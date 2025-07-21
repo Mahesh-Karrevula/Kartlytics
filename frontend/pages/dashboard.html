@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/@heroicons/vue@2.0.16/24/solid/index.js"></script>
+  <script src="../js/dashboard.js"></script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
@@ -77,6 +78,16 @@
       document.getElementById('summary-box').innerHTML = `<div class="animate-pulse bg-gray-800 rounded-2xl h-16 mb-8"></div>`;
     }
     showSkeletons();
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function () {
+      const stats = await fetchAPI('stats/summary');
+      renderKPIs(stats.data, 'kpi-cards');
+      const monthly = await fetchAPI('sales/monthly');
+      renderLineChart('monthlySalesChart', monthly.data, { x: 'month', y: ['total_sales', 'total_profit'], labels: ['Sales', 'Profit'] });
+      const region = await fetchAPI('sales/by-region');
+      renderBarChart('regionSalesChart', region.data, { x: 'region_name', y: 'total_sales', label: 'Sales' });
+    });
   </script>
 </body>
 

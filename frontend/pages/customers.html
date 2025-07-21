@@ -141,16 +141,12 @@
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
     <!-- Chart.js Dummy Data -->
+    <script src="../js/dashboard.js"></script>
     <script>
-        new Chart(document.getElementById('customerSegmentsChart'), {
-            type: 'pie',
-            data: {
-                labels: ['High Value', 'At Risk', 'New/Occasional'],
-                datasets: [
-                    { data: [320, 540, 1480], backgroundColor: ['#14b8a6', '#f87171', '#facc15'] }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        document.addEventListener('DOMContentLoaded', async function () {
+            const insights = await fetchAPI('customers/insights');
+            renderKPIs({ total_customers: insights.data.total_customers }, 'kpi-cards');
+            renderPieChart('customerSegmentsChart', insights.data.segments, { x: 'segment_name', y: 'count' });
         });
     </script>
 </body>

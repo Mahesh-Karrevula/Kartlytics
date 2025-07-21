@@ -84,27 +84,12 @@
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
-    <!-- Chart.js Dummy Data -->
+    <script src="../js/dashboard.js"></script>
     <script>
-        new Chart(document.getElementById('profitTrendsChart'), {
-            type: 'line',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [
-                    { label: 'Profit', data: [12000, 15000, 18000, 16000, 20000, 22000], borderColor: '#14b8a6', backgroundColor: '#14b8a6', tension: 0.4 }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { display: false } } }
-        });
-        new Chart(document.getElementById('profitMarginChart'), {
-            type: 'bar',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [
-                    { label: 'Margin', data: [23, 24, 25, 24, 26, 27], backgroundColor: '#22d3ee' }
-                ]
-            },
-            options: { responsive: true, plugins: { legend: { display: false } } }
+        document.addEventListener('DOMContentLoaded', async function () {
+            const monthly = await fetchAPI('sales/monthly');
+            renderLineChart('profitTrendsChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Profit' });
+            renderBarChart('profitMarginChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Margin' });
         });
     </script>
 </body>

@@ -79,6 +79,14 @@
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            const ml = await fetchAPI('predictions/predicted-sales');
+            renderLineChart('salesPredictionsChart', ml.data.future_sales.predictions, { x: 'month', y: 'sales', label: 'Sales Prediction' });
+            renderPieChart('customerSegmentationChart', ml.data.customer_segments.segment_distribution, { x: 'segment', y: 'count' });
+        });
+    </script>
 </body>
 
 </html>

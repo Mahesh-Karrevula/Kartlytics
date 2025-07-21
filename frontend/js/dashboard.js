@@ -45,12 +45,12 @@ async function loadDashboardData() {
             fetchAPI('products/top'),
             fetchAPI('sales/by-region')
         ]);
-// Update dashboard with loaded data
-updateDashboardStats(statsData.data);
-updateSalesChart(salesData.data);
-updateCategoryChart(categoryData.data);
-updateProductTable(productData.data);
-updateRegionChart(regionData.data);
+        // Update dashboard with loaded data
+        updateDashboardStats(statsData.data);
+        updateSalesChart(salesData.data);
+        updateCategoryChart(categoryData.data);
+        updateProductTable(productData.data);
+        updateRegionChart(regionData.data);
 
         hideLoadingState();
 
@@ -698,6 +698,42 @@ function initializeDataTables() {
             ]
         });
     }
+}
+
+function renderKPIs(data, containerId) {
+    const container = document.getElementById(containerId);
+    if (!container || !data) return;
+    let html = '';
+    if (data.total_sales !== undefined) html += `<div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-teal-400 bg-gray-800/70 shadow-lg"><div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total Sales</span><i class="fas fa-dollar-sign text-teal-400"></i></div><span class="text-3xl font-bold">${formatCurrency(data.total_sales)}</span></div>`;
+    if (data.total_orders !== undefined) html += `<div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-blue-500 bg-gray-800/70 shadow-lg"><div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total Orders</span><i class="fas fa-shopping-bag text-blue-500"></i></div><span class="text-3xl font-bold">${formatNumber(data.total_orders)}</span></div>`;
+    if (data.total_customers !== undefined) html += `<div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-purple-500 bg-gray-800/70 shadow-lg"><div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total Customers</span><i class="fas fa-users text-purple-500"></i></div><span class="text-3xl font-bold">${formatNumber(data.total_customers)}</span></div>`;
+    if (data.profit_margin !== undefined) html += `<div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-orange-500 bg-gray-800/70 shadow-lg"><div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-400">Profit Margin</span><i class="fas fa-percent text-orange-500"></i></div><span class="text-3xl font-bold">${formatPercentage(data.profit_margin)}</span></div>`;
+    if (data.total_customers && !data.total_sales && !data.total_orders && !data.profit_margin) html += `<div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-teal-400 bg-gray-800/70 shadow-lg"><div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total Customers</span><i class="fas fa-users text-teal-400"></i></div><span class="text-3xl font-bold">${formatNumber(data.total_customers)}</span></div>`;
+    container.innerHTML = html;
+}
+function renderLineChart(canvasId, data, opts) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx || !data) return;
+    let labels = data.map(d => d[opts.x]);
+    let datasets = Array.isArray(opts.y) ? opts.y.map((y, i) => ({ label: opts.labels ? opts.labels[i] : y, data: data.map(d => d[y]), borderColor: ['#14b8a6', '#facc15', '#f87171', '#22d3ee'][i % 4], backgroundColor: 'rgba(20,184,166,0.1)', fill: true, tension: 0.4 })) : [{ label: opts.label || opts.y, data: data.map(d => d[opts.y]), borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,0.1)', fill: true, tension: 0.4 }];
+    if (ctx._chart) ctx._chart.destroy();
+    ctx._chart = new Chart(ctx, { type: 'line', data: { labels, datasets }, options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: false } } } });
+}
+function renderBarChart(canvasId, data, opts) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx || !data) return;
+    let labels = data.map(d => d[opts.x]);
+    let dataset = { label: opts.label || opts.y, data: data.map(d => d[opts.y]), backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171', '#a3e635', '#f472b6'], borderWidth: 1 };
+    if (ctx._chart) ctx._chart.destroy();
+    ctx._chart = new Chart(ctx, { type: 'bar', data: { labels, datasets: [dataset] }, options: { responsive: true, plugins: { legend: { display: false }, title: { display: false } } } });
+}
+function renderPieChart(canvasId, data, opts) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx || !data) return;
+    let labels = Array.isArray(data) ? data.map(d => d[opts.x]) : Object.keys(data);
+    let values = Array.isArray(data) ? data.map(d => d[opts.y]) : Object.values(data);
+    if (ctx._chart) ctx._chart.destroy();
+    ctx._chart = new Chart(ctx, { type: 'pie', data: { labels, datasets: [{ data: values, backgroundColor: ['#14b8a6', '#f87171', '#facc15', '#22d3ee', '#a3e635', '#f472b6'] }] }, options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: false } } } });
 }
 
 window.dashboard = {

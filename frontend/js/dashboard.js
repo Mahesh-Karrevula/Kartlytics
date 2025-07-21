@@ -502,14 +502,6 @@ function setupEventListeners() {
     if (refreshBtn) {
         refreshBtn.addEventListener('click', loadDashboardData);
     }
-
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = this.getAttribute('href').substring(1);
-            navigateToSection(target);
-        });
-    });
 }
 
 function setupNavigation() {

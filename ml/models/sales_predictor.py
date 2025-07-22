@@ -234,26 +234,38 @@ class ECommerceMLPipeline:
         return model
         
     def model_5_product_recommendation(self):
-        """Model 5: Product Recommendation Engine (stub)"""
+        """Model 5: Product Recommendation Engine (updated for dashboard)"""
         print("\n" + "="*50)
-        print("MODEL 5: PRODUCT RECOMMENDATION ENGINE (STUB)")
+        print("MODEL 5: PRODUCT RECOMMENDATION ENGINE (DASHBOARD FORMAT)")
         print("="*50)
-        top_products = self.df.groupby('Product Name')['Sales'].sum().sort_values(ascending=False).head(5)
-        recommendations = top_products.index.tolist()
-        self.results['product_recommendations'] = recommendations
+        top_products = self.df.groupby('Product Name')['Sales'].sum().sort_values(ascending=False)
+        recommendations = top_products.head(5).index.tolist()
+        trending = top_products.tail(5).index.tolist() if len(top_products) > 5 else []
+        self.results['product_recommendations'] = {
+            'recommendations': recommendations,
+            'trending': trending
+        }
         with open('../data/ml_results/product_recommendations.json', 'w') as f:
-            json.dump({'recommendations': recommendations}, f, indent=2)
+            json.dump({'recommendations': recommendations, 'trending': trending}, f, indent=2)
 
     def model_6_anomaly_detection(self):
-        """Model 6: Anomaly Detection (stub)"""
+        """Model 6: Anomaly Detection (updated for dashboard)"""
         print("\n" + "="*50)
-        print("MODEL 6: ANOMALY DETECTION (STUB)")
+        print("MODEL 6: ANOMALY DETECTION (DASHBOARD FORMAT)")
         print("="*50)
         monthly_sales = self.monthly_sales.groupby(['Order Year', 'Order Month'])['Sales'].sum().reset_index()
         mean = monthly_sales['Sales'].mean()
         std = monthly_sales['Sales'].std()
         anomalies = monthly_sales[(monthly_sales['Sales'] > mean + 2*std) | (monthly_sales['Sales'] < mean - 2*std)]
-        anomaly_list = anomalies.to_dict(orient='records')
+        anomaly_list = []
+        for _, row in anomalies.iterrows():
+            severity = 'High' if abs(row['Sales'] - mean) > 2*std else 'Medium'
+            anomaly_list.append({
+                'Severity': severity,
+                'Type': 'Sales Anomaly',
+                'Category': 'Revenue',
+                'Date': f"{int(row['Order Year'])}-{int(row['Order Month']):02d}-01"
+            })
         self.results['anomalies'] = anomaly_list
         with open('../data/ml_results/anomalies.json', 'w') as f:
             json.dump({'anomalies': anomaly_list}, f, indent=2)

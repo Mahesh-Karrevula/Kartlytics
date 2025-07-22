@@ -22,7 +22,186 @@ document.addEventListener('DOMContentLoaded', function () {
     setupEventListeners();
 
     loadDashboardData();
+
+    // Fetch and render recent sales activity feed
+    loadRecentSalesFeed();
+
+    // Fetch and render traffic source pie chart
+    loadTrafficSourceChart();
+
+    // Fetch and render dashboard alerts panel
+    loadDashboardAlertsPanel();
+
+    // Fetch and render ML insight widgets
+    loadMLInsightWidgets();
 });
+
+async function loadRecentSalesFeed() {
+    try {
+        const response = await fetchAPI('sales/recent-orders');
+        if (!response || !response.data) throw new Error('No recent sales data');
+        renderRecentSalesFeed(response.data);
+    } catch (error) {
+        console.error('Failed to load recent sales feed:', error);
+        const tbody = document.querySelector('#recent-sales-feed tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-red-400">Failed to load recent sales.</td></tr>';
+    }
+}
+
+function renderRecentSalesFeed(orders) {
+    const tbody = document.querySelector('#recent-sales-feed tbody');
+    if (!tbody) return;
+    if (!orders || orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-gray-400">No recent sales found.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = orders.map(order => `
+        <tr>
+            <td class="py-2 px-4">${order.order_id}</td>
+            <td class="py-2 px-4">${formatDate(order.order_date)}</td>
+            <td class="py-2 px-4">${order.customer_name}</td>
+            <td class="py-2 px-4">${formatCurrency(order.order_total)}</td>
+        </tr>
+    `).join('');
+}
+
+async function loadTrafficSourceChart() {
+    try {
+        const response = await fetchAPI('traffic/sources');
+        if (!response || !response.data) throw new Error('No traffic source data');
+        renderTrafficSourceChart(response.data);
+    } catch (error) {
+        console.error('Failed to load traffic source data:', error);
+        const ctx = document.getElementById('trafficSourceChart');
+        if (ctx) {
+            ctx.parentNode.innerHTML += '<div class="text-red-400">Failed to load traffic source data.</div>';
+        }
+    }
+}
+
+function renderTrafficSourceChart(data) {
+    const ctx = document.getElementById('trafficSourceChart');
+    if (!ctx) return;
+    const labels = Object.keys(data);
+    const values = Object.values(data);
+    if (window.trafficSourceChart && typeof window.trafficSourceChart.destroy === 'function') {
+        window.trafficSourceChart.destroy();
+    }
+    window.trafficSourceChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    '#14b8a6', '#6366f1', '#f59e42', '#f43f5e', '#a3e635', '#fbbf24', '#38bdf8'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: { color: '#fff' }
+                },
+                title: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+async function loadDashboardAlertsPanel() {
+    try {
+        const response = await fetchAPI('predictions/predicted-sales');
+        const anomalies = response && response.data && response.data.anomalies && response.data.anomalies.anomalies ? response.data.anomalies.anomalies : [];
+        renderDashboardAlertsPanel(anomalies);
+    } catch (error) {
+        console.error('Failed to load dashboard alerts:', error);
+        const panel = document.getElementById('dashboard-alerts-panel');
+        if (panel) panel.innerHTML = '<div class="text-red-400">Failed to load alerts.</div>';
+    }
+}
+
+function renderDashboardAlertsPanel(anomalies) {
+    const panel = document.getElementById('dashboard-alerts-panel');
+    if (!panel) return;
+    if (!anomalies || anomalies.length === 0) {
+        panel.innerHTML = '<div class="text-gray-400">No recent alerts.</div>';
+        return;
+    }
+    panel.innerHTML = anomalies.slice(0, 3).map(a => {
+        const color = a.Severity === 'High' ? 'red' : a.Severity === 'Medium' ? 'yellow' : 'blue';
+        return `<div class="flex items-center gap-3 mb-2 p-2 rounded border-l-4 border-${color}-500 bg-gray-900/60">
+            <i class="fas fa-exclamation-triangle text-${color}-400"></i>
+            <div>
+                <span class="font-semibold text-${color}-400">${a.Severity}</span>
+                <span class="ml-2 text-gray-200">${a.Type} - ${a.Category}</span><br>
+                <span class="text-xs text-gray-400">${a.Date}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function loadMLInsightWidgets() {
+    try {
+        const response = await fetchAPI('predictions/predicted-sales');
+        const data = response && response.data ? response.data : {};
+        renderMLInsightWidgets(data);
+    } catch (error) {
+        console.error('Failed to load ML insight widgets:', error);
+        const el = document.getElementById('ml-insight-widgets');
+        if (el) el.innerHTML = '<div class="text-red-400">Failed to load ML insights.</div>';
+    }
+}
+
+function renderMLInsightWidgets(data) {
+    const el = document.getElementById('ml-insight-widgets');
+    if (!el) return;
+    // Next month's predicted sales
+    let nextMonthPrediction = '-';
+    if (data.future_sales && Array.isArray(data.future_sales.predictions) && data.future_sales.predictions.length > 0) {
+        nextMonthPrediction = formatCurrency(data.future_sales.predictions[0]);
+    }
+    // Most probable customer segment
+    let topSegment = '-';
+    if (data.customer_segments && data.customer_segments.segment_distribution) {
+        const segments = data.customer_segments.segment_distribution;
+        const top = Object.entries(segments).sort((a, b) => b[1] - a[1])[0];
+        if (top) topSegment = `${top[0]} (${top[1]})`;
+    }
+    // Top recommended product
+    let topProduct = '-';
+    if (data.product_recommendations && Array.isArray(data.product_recommendations.recommendations) && data.product_recommendations.recommendations.length > 0) {
+        topProduct = data.product_recommendations.recommendations[0];
+    }
+    el.innerHTML = `
+        <div class="flex flex-col md:flex-row gap-6">
+            <div class="flex-1 bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
+                <span class="text-sm text-fuchsia-400 font-semibold mb-1">Next Month's Predicted Sales</span>
+                <span class="text-2xl font-bold text-fuchsia-200">${nextMonthPrediction}</span>
+            </div>
+            <div class="flex-1 bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
+                <span class="text-sm text-fuchsia-400 font-semibold mb-1">Top Customer Segment</span>
+                <span class="text-2xl font-bold text-fuchsia-200">${topSegment}</span>
+            </div>
+            <div class="flex-1 bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
+                <span class="text-sm text-fuchsia-400 font-semibold mb-1">Top Recommended Product</span>
+                <span class="text-2xl font-bold text-fuchsia-200">${topProduct}</span>
+            </div>
+        </div>
+    `;
+}
+
+function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleString();
+}
 
 function initializeDashboard() {
     console.log('📊 Initializing dashboard components...');
@@ -114,12 +293,14 @@ function updateDashboardStats(data) {
     document.getElementById('total-orders').textContent = formatNumber(data.total_orders || 0);
     document.getElementById('total-customers').textContent = formatNumber(data.total_customers || 0);
     document.getElementById('profit-margin').textContent = formatPercentage(data.profit_margin || 0);
+    document.getElementById('conversion-rate').textContent = formatPercentage(data.conversion_rate || 0);
+    document.getElementById('avg-order-value').textContent = formatCurrency(data.avg_order_value || 0);
 
     dashboardData.stats = data;
 
     console.log('📈 Dashboard stats updated');
     console.log("updateDashboardStats received:", data);
-    console.log("Raw values:", data.total_sales, data.total_orders, data.total_customers, data.profit_margin);
+    console.log("Raw values:", data.total_sales, data.total_orders, data.total_customers, data.profit_margin, data.conversion_rate);
 }
 
 function updateSalesChart(data) {

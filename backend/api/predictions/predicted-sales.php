@@ -80,11 +80,13 @@ try {
     }
     
     // Load product recommendations
+    $product_recommendations_file = __DIR__ . '/../../../data/ml_results/product_recommendations.json';
     if (file_exists($product_recommendations_file)) {
         $recommendations_data = json_decode(file_get_contents($product_recommendations_file), true);
         $response['data']['product_recommendations'] = $recommendations_data;
     }
     // Load anomalies
+    $anomalies_file = __DIR__ . '/../../../data/ml_results/anomalies.json';
     if (file_exists($anomalies_file)) {
         $anomalies_data = json_decode(file_get_contents($anomalies_file), true);
         $response['data']['anomalies'] = $anomalies_data;
@@ -177,7 +179,9 @@ try {
             ],
             'recent_sales' => isset($response['data']['recent_sales']) ? $response['data']['recent_sales'] : [],
             'top_categories' => isset($response['data']['top_categories']) ? $response['data']['top_categories'] : [],
-            'regional_performance' => isset($response['data']['regional_performance']) ? $response['data']['regional_performance'] : []
+            'regional_performance' => isset($response['data']['regional_performance']) ? $response['data']['regional_performance'] : [],
+            'product_recommendations' => isset($response['data']['product_recommendations']) ? $response['data']['product_recommendations'] : [],
+            'anomalies' => isset($response['data']['anomalies']) ? $response['data']['anomalies'] : []
         ],
         'metadata' => [
             'generated_at' => date('Y-m-d H:i:s'),

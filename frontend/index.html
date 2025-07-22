@@ -113,7 +113,7 @@
         <!-- Main Content -->
         <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
             <!-- Stat Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
                 <div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-teal-400 bg-gray-800/70 shadow-lg">
                     <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total
                             Sales</span><i class="fas fa-dollar-sign text-teal-400"></i></div>
@@ -134,6 +134,63 @@
                             class="text-sm text-gray-400 font-medium">Profit Margin</span><i
                             class="fas fa-percent text-orange-500"></i></div>
                     <span class="text-3xl font-bold" id="profit-margin"></span>
+                </div>
+                <div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-pink-500 bg-gray-800/70 shadow-lg">
+                    <div class="flex items-center justify-between"><span
+                            class="text-sm text-gray-400 font-medium">Conversion Rate</span><i
+                            class="fas fa-random text-pink-500"></i></div>
+                    <span class="text-3xl font-bold" id="conversion-rate"></span>
+                </div>
+                <div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-lime-500 bg-gray-800/70 shadow-lg">
+                    <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Avg.
+                            Order Value</span><i class="fas fa-receipt text-lime-500"></i></div>
+                    <span class="text-3xl font-bold" id="avg-order-value"></span>
+                </div>
+            </div>
+            <!-- Real-time Sales Activity Feed Card -->
+            <div class="rounded-2xl p-6 mb-8 border-l-4 border-green-400 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-bolt text-green-400 text-xl"></i>
+                    <span class="font-semibold text-lg text-green-300">Recent Sales Activity</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-left" id="recent-sales-feed">
+                        <thead class="text-green-400">
+                            <tr>
+                                <th class="py-2 px-4">Order ID</th>
+                                <th class="py-2 px-4">Date</th>
+                                <th class="py-2 px-4">Customer</th>
+                                <th class="py-2 px-4">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Alerts/Notifications Panel Card -->
+            <div class="rounded-2xl p-6 mb-8 border-l-4 border-orange-400 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-bell text-orange-400 text-xl"></i>
+                    <span class="font-semibold text-lg text-orange-300">Alerts & Notifications</span>
+                </div>
+                <div id="dashboard-alerts-panel">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="mt-4 text-right">
+                    <a href="pages/alerts.html" class="text-orange-400 hover:underline font-medium">View All Alerts
+                        &rarr;</a>
+                </div>
+            </div>
+            <!-- ML Insight Widgets Card -->
+            <div class="rounded-2xl p-6 mb-8 border-l-4 border-fuchsia-400 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-brain text-fuchsia-400 text-xl"></i>
+                    <span class="font-semibold text-lg text-fuchsia-300">ML Insight Highlights</span>
+                </div>
+                <div id="ml-insight-widgets">
+                    <!-- Populated by JS -->
                 </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -162,46 +219,11 @@
                     <canvas id="mlCustomerSegmentsChart"
                         style="max-width: 320px; height: 260px; display: block; margin: 0 auto;"></canvas>
                 </div>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
-                    <span class="text-sm font-semibold text-teal-400 mb-2">Model Performance</span>
-                    <div id="mlModelPerformance" class="text-center text-gray-300 mt-4"></div>
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-cyan-400 flex flex-col items-center justify-center"
+                    style="height: 400px; max-width: 100%;">
+                    <span class="text-sm font-semibold text-cyan-400 mb-2 text-center">Traffic Source Breakdown</span>
+                    <canvas id="trafficSourceChart" style="max-width: 220px; max-height: 180px;"></canvas>
                 </div>
-                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
-                    <span class="text-sm font-semibold text-teal-400 mb-2">Product Recommendations</span>
-                    <div id="mlProductRecommendations" class="text-gray-100"></div>
-                </div>
-                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
-                    <span class="text-sm font-semibold text-orange-400 mb-2">Anomaly Alerts</span>
-                    <div id="mlAnomalies" class="text-gray-100"></div>
-                </div>
-            </div>
-            <div id="customerInsightsSection" class="glass-card rounded-2xl p-6 mb-8">
-                <div class="flex items-center gap-3 mb-6"><i class="fas fa-users text-accent text-xl"></i><span
-                        class="font-semibold text-lg">Customer Insights</span></div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <span class="text-sm font-semibold text-accent mb-2 block">Total Customers</span>
-                        <div id="customerTotal" class="text-2xl font-bold text-gray-200 mb-4"></div>
-                        <span class="text-sm font-semibold text-accent mb-2 block">Segment Distribution</span>
-                        <div id="customerSegments" class="text-gray-200"></div>
-                    </div>
-                    <div>
-                        <span class="text-sm font-semibold text-accent mb-2 block">Top Customers by Sales</span>
-                        <div id="customerTop" class="text-gray-200 mb-4"></div>
-                        <span class="text-sm font-semibold text-accent mb-2 block">Regional Distribution</span>
-                        <div id="customerRegions" class="text-gray-200"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="flex flex-wrap gap-4 mb-8">
-                <button onclick="dashboard.exportDashboardToPDF()"
-                    class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-file-pdf"></i>Export PDF</button>
-                <button onclick="dashboard.exportDashboardToCSV()"
-                    class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-file-csv"></i>Export CSV</button>
             </div>
         </main>
     </div>

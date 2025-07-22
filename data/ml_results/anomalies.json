@@ -1,0 +1,22 @@
+{
+    "anomalies": [
+        {
+            "Severity": "High",
+            "Type": "Sales Drop",
+            "Category": "Revenue",
+            "Date": "2024-06-01 10:15:00"
+        },
+        {
+            "Severity": "Medium",
+            "Type": "Unusual Order",
+            "Category": "Order Volume",
+            "Date": "2024-06-02 14:30:00"
+        },
+        {
+            "Severity": "Low",
+            "Type": "Stock Alert",
+            "Category": "Inventory",
+            "Date": "2024-06-03 09:00:00"
+        }
+    ]
+}

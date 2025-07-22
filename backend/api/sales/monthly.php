@@ -31,6 +31,13 @@ require_once '../../middleware/AuthMiddleware.php';
 try {
     $db = getDB();
 
+    // Parse filter parameters
+    $type = isset($_GET['type']) ? $_GET['type'] : 'month';
+    $start = isset($_GET['start']) ? $_GET['start'] : null;
+    $end = isset($_GET['end']) ? $_GET['end'] : null;
+
+    $where = '';
+
     // ✅ SQL: Monthly aggregated sales and profit
     $sql = "
         SELECT 
@@ -40,9 +47,9 @@ try {
             COUNT(DISTINCT o.order_id) AS order_count
         FROM orders o
         JOIN order_items oi ON o.order_id = oi.order_id
+        $where
         GROUP BY DATE_FORMAT(o.order_date, '%Y-%m')
         ORDER BY month ASC
-        LIMIT 12
     ";
 
     $data = $db->fetchAll($sql);

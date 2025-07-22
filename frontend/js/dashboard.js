@@ -288,19 +288,22 @@ async function fetchAPI(endpoint, options = {}) {
 
 function updateDashboardStats(data) {
     if (!data) return;
-
-    document.getElementById('total-sales').textContent = formatCurrency(data.total_sales || 0);
-    document.getElementById('total-orders').textContent = formatNumber(data.total_orders || 0);
-    document.getElementById('total-customers').textContent = formatNumber(data.total_customers || 0);
-    document.getElementById('profit-margin').textContent = formatPercentage(data.profit_margin || 0);
-    document.getElementById('conversion-rate').textContent = formatPercentage(data.conversion_rate || 0);
-    document.getElementById('avg-order-value').textContent = formatCurrency(data.avg_order_value || 0);
-
+    const elTotalSales = document.getElementById('total-sales');
+    if (elTotalSales) elTotalSales.textContent = formatCurrency(data.total_sales || 0);
+    const elTotalOrders = document.getElementById('total-orders');
+    if (elTotalOrders) elTotalOrders.textContent = formatNumber(data.total_orders || 0);
+    const elTotalCustomers = document.getElementById('total-customers');
+    if (elTotalCustomers) elTotalCustomers.textContent = formatNumber(data.total_customers || 0);
+    const elProfitMargin = document.getElementById('profit-margin');
+    if (elProfitMargin) elProfitMargin.textContent = formatPercentage(data.profit_margin || 0);
+    const elConversionRate = document.getElementById('conversion-rate');
+    if (elConversionRate) elConversionRate.textContent = formatPercentage(data.conversion_rate || 0);
+    const elAvgOrderValue = document.getElementById('avg-order-value');
+    if (elAvgOrderValue) elAvgOrderValue.textContent = formatCurrency(data.avg_order_value || 0);
     dashboardData.stats = data;
-
     console.log('📈 Dashboard stats updated');
     console.log("updateDashboardStats received:", data);
-    console.log("Raw values:", data.total_sales, data.total_orders, data.total_customers, data.profit_margin, data.conversion_rate);
+    console.log("Raw values:", data.total_sales, data.total_orders, data.total_customers, data.profit_margin, data.conversion_rate, data.avg_order_value);
 }
 
 function updateSalesChart(data) {
@@ -1005,17 +1008,110 @@ function renderLineChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);
     if (!ctx || !data) return;
     let labels = data.map(d => d[opts.x]);
-    let datasets = Array.isArray(opts.y) ? opts.y.map((y, i) => ({ label: opts.labels ? opts.labels[i] : y, data: data.map(d => d[y]), borderColor: ['#14b8a6', '#facc15', '#f87171', '#22d3ee'][i % 4], backgroundColor: 'rgba(20,184,166,0.1)', fill: true, tension: 0.4 })) : [{ label: opts.label || opts.y, data: data.map(d => d[opts.y]), borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,0.1)', fill: true, tension: 0.4 }];
+    // Dynamically set canvas width for horizontal scrolling
+    ctx.width = Math.max(1200, labels.length * 60); // 60px per month, adjust as needed
+    let datasets = Array.isArray(opts.y)
+        ? opts.y.map((y, i) => ({
+            label: opts.labels ? opts.labels[i] : y,
+            data: data.map(d => d[y]),
+            borderColor: ['#14b8a6', '#facc15', '#f87171', '#22d3ee'][i % 4],
+            backgroundColor: 'rgba(20,184,166,0.15)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#fff',
+            pointRadius: 4
+        }))
+        : [{
+            label: opts.label || opts.y,
+            data: data.map(d => d[opts.y]),
+            borderColor: '#14b8a6',
+            backgroundColor: 'rgba(20,184,166,0.15)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#fff',
+            pointRadius: 4
+        }];
     if (ctx._chart) ctx._chart.destroy();
-    ctx._chart = new Chart(ctx, { type: 'line', data: { labels, datasets }, options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: false } } } });
+    ctx._chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#fff' } },
+                title: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#fff' },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
+                },
+                y: {
+                    ticks: { color: '#fff' },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
+                }
+            },
+            backgroundColor: 'transparent'
+        }
+    });
 }
 function renderBarChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);
-    if (!ctx || !data) return;
+    if (!ctx) return;
+    // Fallback message if data is empty
+    if (!data || data.length === 0) {
+        if (ctx.parentNode && !ctx.parentNode.querySelector('.no-data-msg')) {
+            ctx.style.display = 'none';
+            const msg = document.createElement('div');
+            msg.className = 'no-data-msg text-center text-gray-400 py-8';
+            msg.textContent = 'No data available.';
+            ctx.parentNode.appendChild(msg);
+        }
+        return;
+    } else {
+        ctx.style.display = '';
+        const oldMsg = ctx.parentNode && ctx.parentNode.querySelector('.no-data-msg');
+        if (oldMsg) oldMsg.remove();
+    }
+    console.log('Rendering bar chart for', canvasId, 'with data:', data);
     let labels = data.map(d => d[opts.x]);
-    let dataset = { label: opts.label || opts.y, data: data.map(d => d[opts.y]), backgroundColor: ['#14b8a6', '#22d3ee', '#facc15', '#f87171', '#a3e635', '#f472b6'], borderWidth: 1 };
+    let dataset = {
+        label: opts.label || opts.y,
+        data: data.map(d => d[opts.y]),
+        backgroundColor: [
+            '#14b8a6', '#22d3ee', '#facc15', '#f87171', '#a3e635', '#f472b6', '#fbbf24', '#38bdf8', '#f43f5e', '#a3e635'
+        ],
+        borderWidth: 1
+    };
     if (ctx._chart) ctx._chart.destroy();
-    ctx._chart = new Chart(ctx, { type: 'bar', data: { labels, datasets: [dataset] }, options: { responsive: true, plugins: { legend: { display: false }, title: { display: false } } } });
+    ctx._chart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [dataset] },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false, labels: { color: '#fff' } },
+                title: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#fff' },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
+                },
+                y: {
+                    ticks: { color: '#fff' },
+                    title: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.15)' }
+                }
+            },
+            backgroundColor: 'transparent'
+        }
+    });
 }
 function renderPieChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);

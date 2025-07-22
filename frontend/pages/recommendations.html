@@ -60,27 +60,38 @@
             <h1 class="text-2xl font-bold text-teal-400">Product Recommendation Engine</h1>
             <span class="text-sm text-gray-400">Personalized product suggestions</span>
         </div>
-        <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"></div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-gift text-teal-400 text-xl"></i>
                     <span class="font-semibold text-lg">Top Recommendations</span>
                 </div>
-                <canvas id="recommendationsChart" class="w-full h-80"></canvas>
+                <ul id="recommendationsList" class="list-disc list-inside text-gray-200"></ul>
             </div>
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-star text-teal-400 text-xl"></i>
                     <span class="font-semibold text-lg">Trending Products</span>
                 </div>
-                <canvas id="trendingProductsChart" class="w-full h-80"></canvas>
+                <ul id="trendingProductsList" class="list-disc list-inside text-gray-200"></ul>
             </div>
         </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            const ml = await fetchAPI('predictions/predicted-sales');
+            const recs = ml.data.product_recommendations && ml.data.product_recommendations.recommendations ? ml.data.product_recommendations.recommendations : [];
+            const trending = ml.data.product_recommendations && ml.data.product_recommendations.trending ? ml.data.product_recommendations.trending : [];
+            const recList = document.getElementById('recommendationsList');
+            const trendingList = document.getElementById('trendingProductsList');
+            recList.innerHTML = recs.length ? recs.map(p => `<li>${p}</li>`).join('') : '<li>No recommendations available.</li>';
+            trendingList.innerHTML = trending.length ? trending.map(p => `<li>${p}</li>`).join('') : '<li>No trending products available.</li>';
+        });
+    </script>
 </body>
 
 </html>

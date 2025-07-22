@@ -57,71 +57,16 @@
         });
     </script>
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-        <!-- Section Header -->
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <h1 class="text-2xl font-bold text-teal-400">Anomaly & Alert Center</h1>
             <span class="text-sm text-gray-400">Real-time detection of odd behavior</span>
         </div>
-        <!-- Alert Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-xl">
-                <strong>Sudden Sales Drop:</strong> Electronics, 2024-06-15
-            </div>
-            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-xl">
-                <strong>Unexpected Profit Spike:</strong> Home, 2024-06-18
-            </div>
-            <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-800 p-4 rounded-xl">
-                <strong>Unusual Returns:</strong> Clothing, 2024-06-20
-            </div>
-        </div>
-        <!-- Export Buttons -->
-        <div class="flex flex-wrap gap-4 mb-8">
-            <button
-                class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                    class="fas fa-file-pdf"></i>Export PDF</button>
-            <button
-                class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                    class="fas fa-file-csv"></i>Export CSV</button>
-        </div>
-        <!-- Anomaly Table -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
+        <div id="anomaly-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"></div>
+        <div id="anomaly-table-container" class="glass-card rounded-2xl p-6 mb-8 hidden">
             <div class="flex items-center gap-3 mb-4"><i
                     class="fas fa-exclamation-triangle text-orange-400 text-xl"></i><span
                     class="font-semibold text-lg">Anomaly Table</span></div>
-            <table class="min-w-full text-left text-sm">
-                <thead class="text-orange-400">
-                    <tr>
-                        <th class="py-2 px-4">Date</th>
-                        <th class="py-2 px-4">Category</th>
-                        <th class="py-2 px-4">Region</th>
-                        <th class="py-2 px-4">Type</th>
-                        <th class="py-2 px-4">Severity</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b border-gray-700">
-                        <td class="py-2 px-4">2024-06-15</td>
-                        <td class="py-2 px-4">Electronics</td>
-                        <td class="py-2 px-4">North</td>
-                        <td class="py-2 px-4">Sales Drop</td>
-                        <td class="py-2 px-4 text-red-400 font-semibold">High</td>
-                    </tr>
-                    <tr class="border-b border-gray-700">
-                        <td class="py-2 px-4">2024-06-18</td>
-                        <td class="py-2 px-4">Home</td>
-                        <td class="py-2 px-4">West</td>
-                        <td class="py-2 px-4">Profit Spike</td>
-                        <td class="py-2 px-4 text-yellow-400 font-semibold">Medium</td>
-                    </tr>
-                    <tr>
-                        <td class="py-2 px-4">2024-06-20</td>
-                        <td class="py-2 px-4">Clothing</td>
-                        <td class="py-2 px-4">South</td>
-                        <td class="py-2 px-4">Unusual Returns</td>
-                        <td class="py-2 px-4 text-blue-400 font-semibold">Low</td>
-                    </tr>
-                </tbody>
-            </table>
+            <table id="anomaly-table" class="min-w-full text-left text-sm"></table>
         </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
@@ -131,8 +76,33 @@
     <script>
         document.addEventListener('DOMContentLoaded', async function () {
             const ml = await fetchAPI('predictions/predicted-sales');
-            if (ml.data.anomalies && ml.data.anomalies.anomalies) {
-                // Render anomalies in table or cards
+            const anomalies = ml.data.anomalies && ml.data.anomalies.anomalies ? ml.data.anomalies.anomalies : [];
+            const cards = document.getElementById('anomaly-cards');
+            const tableContainer = document.getElementById('anomaly-table-container');
+            const table = document.getElementById('anomaly-table');
+            cards.innerHTML = '';
+            if (anomalies.length > 0) {
+                anomalies.slice(0, 3).forEach(a => {
+                    const color = a.Severity === 'High' ? 'red' : a.Severity === 'Medium' ? 'yellow' : 'blue';
+                    const card = document.createElement('div');
+                    card.className = `bg-${color}-100 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-xl`;
+                    card.innerHTML = `<strong>${a.Type}:</strong> ${a.Category}, ${a.Date}`;
+                    cards.appendChild(card);
+                });
+                tableContainer.classList.remove('hidden');
+                let html = '<thead class="text-orange-400"><tr>';
+                Object.keys(anomalies[0]).forEach(k => { html += `<th class='py-2 px-4'>${k}</th>`; });
+                html += '</tr></thead><tbody>';
+                anomalies.forEach(a => {
+                    html += '<tr class="border-b border-gray-700">';
+                    Object.values(a).forEach(v => { html += `<td class='py-2 px-4'>${v}</td>`; });
+                    html += '</tr>';
+                });
+                html += '</tbody>';
+                table.innerHTML = html;
+            } else {
+                cards.innerHTML = '<div class="text-gray-400">No anomalies detected.</div>';
+                tableContainer.classList.add('hidden');
             }
         });
     </script>

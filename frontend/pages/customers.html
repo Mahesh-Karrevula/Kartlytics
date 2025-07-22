@@ -56,7 +56,6 @@
         });
     </script>
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-        <!-- Section Header -->
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <h1 class="text-2xl font-bold text-teal-400">Customer Insights</h1>
             <div class="flex gap-2 items-center">
@@ -68,9 +67,7 @@
                     class="rounded px-2 py-1 border border-gray-700 bg-gray-800 text-gray-100">
             </div>
         </div>
-        <!-- KPI Cards -->
         <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"></div>
-        <!-- Customer Segmentation & Churn -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
@@ -78,14 +75,6 @@
                     <span class="font-semibold text-lg">Customer Segments</span>
                 </div>
                 <canvas id="customerSegmentsChart" class="w-full h-80"></canvas>
-                <div class="mt-4">
-                    <span class="text-sm font-semibold text-teal-400 mb-2 block">Cluster Descriptions</span>
-                    <ul class="list-disc list-inside text-gray-300">
-                        <li>Cluster 1: High Value (Avg. Sales: ₹12,000, 320 customers)</li>
-                        <li>Cluster 2: At Risk (Avg. Sales: ₹2,100, 540 customers)</li>
-                        <li>Cluster 3: New/Occasional (Avg. Sales: ₹800, 1,480 customers)</li>
-                    </ul>
-                </div>
             </div>
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
@@ -95,52 +84,10 @@
                 <canvas id="customerLTVChart" class="w-full h-80"></canvas>
             </div>
         </div>
-        <!-- RFM Segmentation Table -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-table text-accent text-xl"></i><span
-                    class="font-semibold text-lg">RFM Segmentation</span></div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
-                    <thead class="text-accent">
-                        <tr>
-                            <th class="py-2 px-4">Customer</th>
-                            <th class="py-2 px-4">Recency</th>
-                            <th class="py-2 px-4">Frequency</th>
-                            <th class="py-2 px-4">Monetary</th>
-                            <th class="py-2 px-4">Segment</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b border-gray-700">
-                            <td class="py-2 px-4">Amit Sharma</td>
-                            <td class="py-2 px-4">5 days</td>
-                            <td class="py-2 px-4">12</td>
-                            <td class="py-2 px-4">₹15,000</td>
-                            <td class="py-2 px-4 text-green-400 font-semibold">Champion</td>
-                        </tr>
-                        <tr class="border-b border-gray-700">
-                            <td class="py-2 px-4">Priya Singh</td>
-                            <td class="py-2 px-4">30 days</td>
-                            <td class="py-2 px-4">4</td>
-                            <td class="py-2 px-4">₹2,500</td>
-                            <td class="py-2 px-4 text-yellow-400 font-semibold">Potential</td>
-                        </tr>
-                        <tr>
-                            <td class="py-2 px-4">Rahul Verma</td>
-                            <td class="py-2 px-4">60 days</td>
-                            <td class="py-2 px-4">2</td>
-                            <td class="py-2 px-4">₹800</td>
-                            <td class="py-2 px-4 text-red-400 font-semibold">At Risk</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
-    <!-- Chart.js Dummy Data -->
     <script src="../js/dashboard.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async function () {

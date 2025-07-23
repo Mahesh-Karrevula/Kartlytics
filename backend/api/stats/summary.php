@@ -80,15 +80,18 @@ function getDashboardStats() {
     $stats = [];
     
     // Get total sales
-    $salesQuery = "
-        SELECT 
-            SUM(oi.sales) as total_sales,
-            SUM(oi.profit) as total_profit,
-            COUNT(DISTINCT o.order_id) as total_orders,
-            COUNT(DISTINCT o.customer_id) as total_customers
-        FROM order_items oi
-        JOIN orders o ON oi.order_id = o.order_id
-    ";
+   $salesQuery = "
+    SELECT 
+        SUM(oi.sales) AS total_sales,
+        SUM(oi.profit) AS total_profit,
+        SUM(oi.sales - oi.profit) AS total_cogs,
+        COUNT(DISTINCT o.order_id) AS total_orders,
+        COUNT(DISTINCT o.customer_id) AS total_customers
+    FROM order_items oi
+    JOIN orders o ON oi.order_id = o.order_id
+";
+
+    
     
     $salesData = dbQueryOne($salesQuery);
     
@@ -97,6 +100,9 @@ function getDashboardStats() {
         $stats['total_profit'] = (float) $salesData['total_profit'];
         $stats['total_orders'] = (int) $salesData['total_orders'];
         $stats['total_customers'] = (int) $salesData['total_customers'];
+        $stats['total_cogs'] = (float) $salesData['total_cogs'];
+        $stats['gross_profit'] = $stats['total_sales'] - $stats['total_cogs'];
+
         
         // Calculate profit margin
         if ($stats['total_sales'] > 0) {

@@ -61,38 +61,76 @@
             <h1 class="text-2xl font-bold text-teal-400">Profit Analysis</h1>
             <span class="text-sm text-gray-400">Analyze profitability and margins</span>
         </div>
-        <!-- Charts -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Profit Analysis Charts Grid (3 columns, 2 rows) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Gross vs Net Profit Chart -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
-                    <i class="fas fa-chart-bar text-teal-400 text-xl"></i>
-                    <span class="font-semibold text-lg">Profit Trends</span>
+                    <i class="fas fa-balance-scale text-yellow-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Gross vs Net Profit</span>
                 </div>
-                <canvas id="profitTrendsChart" class="w-full h-80"></canvas>
+                <canvas id="grossNetProfitChart" class="w-full h-72"></canvas>
             </div>
+            <!-- Profit Margin Chart (only here) -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-percentage text-teal-400 text-xl"></i>
                     <span class="font-semibold text-lg">Profit Margin</span>
                 </div>
-                <canvas id="profitMarginChart" class="w-full h-80"></canvas>
+                <canvas id="profitMarginChart" class="w-full h-72"></canvas>
+            </div>
+            <!-- Profit by Product Category -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-boxes text-green-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profit by Product Category</span>
+                </div>
+                <canvas id="profitByCategoryChart" class="w-full h-44"></canvas>
+            </div>
+            <!-- Profit by Region -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-globe-americas text-blue-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profit by Region</span>
+                </div>
+                <canvas id="profitByRegionChart" class="w-full h-44"></canvas>
+            </div>
+            <!-- Profit by Customer Segment -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-users text-fuchsia-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profit by Customer Segment</span>
+                </div>
+                <canvas id="profitBySegmentChart" class="w-full h-44"></canvas>
+            </div>
+            <!-- Cost Breakdown Chart -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-chart-pie text-orange-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Cost Breakdown</span>
+                </div>
+                <canvas id="costBreakdownChart" class="w-full h-44"></canvas>
             </div>
         </div>
-        <!-- ML Profit Prediction Chart -->
-        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
-            <div class="flex items-center gap-3 mb-2">
-                <i class="fas fa-robot text-fuchsia-400 text-xl"></i>
-                <span class="font-semibold text-lg">ML Profit Prediction (Next 6 Months)</span>
+        <!-- ML Charts Row (2 columns) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- ML Profit Prediction Chart -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-robot text-fuchsia-400 text-xl"></i>
+                    <span class="font-semibold text-lg">ML Profit Prediction (Next 6 Months)</span>
+                </div>
+                <canvas id="mlProfitPredictionChart" class="w-full h-56"></canvas>
             </div>
-            <canvas id="mlProfitPredictionChart" class="w-full h-80"></canvas>
-        </div>
-        <!-- Cost Breakdown Chart -->
-        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
-            <div class="flex items-center gap-3 mb-2">
-                <i class="fas fa-chart-pie text-orange-400 text-xl"></i>
-                <span class="font-semibold text-lg">Cost Breakdown</span>
+            <!-- ML Profitability Classification -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-layer-group text-amber-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profitability Classification (High/Medium/Low Margin
+                        Categories)</span>
+                </div>
+                <canvas id="profitabilityClassificationChart" class="w-full h-56"></canvas>
             </div>
-            <canvas id="costBreakdownChart" class="w-full h-80"></canvas>
         </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
@@ -102,8 +140,25 @@
     <script>
         document.addEventListener('DOMContentLoaded', async function () {
             const monthly = await fetchAPI('sales/monthly');
-            renderLineChart('profitTrendsChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Profit' });
+            // Remove Profit Trends chart rendering
+            // renderLineChart('profitTrendsChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Profit' });
             renderBarChart('profitMarginChart', monthly.data, { x: 'month', y: 'profit_margin', label: 'Profit Margin (%)' });
+            // Gross vs Net Profit Chart
+            renderLineChart('grossNetProfitChart', monthly.data, { x: 'month', y: ['total_profit', 'total_sales'], labels: ['Net Profit', 'Gross Sales'] });
+            // Profit by Product Category
+            const category = await fetchAPI('sales/by-category');
+            renderBarChart('profitByCategoryChart', category.data, { x: 'category', y: 'total_profit', label: 'Profit' });
+            // Profit by Region
+            const region = await fetchAPI('sales/by-region');
+            renderBarChart('profitByRegionChart', region.data, { x: 'region', y: 'total_profit', label: 'Profit' });
+            // Profit by Customer Segment
+            const customerInsights = await fetchAPI('customers/insights');
+            // If customerInsights.data.segments and monthly.data are available, aggregate profit by segment
+            if (customerInsights.data && Array.isArray(customerInsights.data.segments) && Array.isArray(monthly.data)) {
+                // This is a placeholder: in a real scenario, you would join/aggregate profit by segment from backend
+                // Here, we just show customer count by segment as a bar chart for demo
+                renderBarChart('profitBySegmentChart', customerInsights.data.segments, { x: 'segment', y: 'count', label: 'Customer Count (proxy for profit)' });
+            }
             // ML Profit Prediction
             const ml = await fetchAPI('predictions/predicted-sales');
             const profitPred = ml.data && ml.data.future_profit && ml.data.future_profit.predictions ? ml.data.future_profit.predictions : [];
@@ -135,6 +190,44 @@
                         }
                     }
                 });
+            }
+            // ML Profitability Classification
+            if (ml.data && ml.data.top_categories) {
+                // Classify categories by margin
+                const marginData = { High: 0, Medium: 0, Low: 0 };
+                ml.data.top_categories.forEach(cat => {
+                    let margin = 0;
+                    if (cat.total_sales > 0) margin = cat.total_profit / cat.total_sales;
+                    if (margin >= 0.2) marginData.High++;
+                    else if (margin >= 0.1) marginData.Medium++;
+                    else marginData.Low++;
+                });
+                const classCtx = document.getElementById('profitabilityClassificationChart');
+                if (classCtx) {
+                    if (classCtx._chart) classCtx._chart.destroy();
+                    classCtx._chart = new Chart(classCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['High Margin', 'Medium Margin', 'Low Margin'],
+                            datasets: [{
+                                label: 'Number of Categories',
+                                data: [marginData.High, marginData.Medium, marginData.Low],
+                                backgroundColor: ['#22c55e', '#facc15', '#f87171']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { display: false, labels: { color: '#fff' } },
+                                title: { display: true, text: 'Category Margin Classification', color: '#fff' }
+                            },
+                            scales: {
+                                x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
+                                y: { beginAtZero: true, ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
+                            }
+                        }
+                    });
+                }
             }
             // Cost Breakdown
             try {

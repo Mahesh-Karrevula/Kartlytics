@@ -164,11 +164,24 @@ try {
         ]
     ];
     
+    $future_profit_file = __DIR__ . '/../../../data/ml_results/future_profit_predictions.json';
+    // Load future profit predictions
+    $future_profit_predictions = [5000, 6000, 7000, 8000, 9000]; // default dummy
+    if (file_exists($future_profit_file)) {
+        $profit_data = json_decode(file_get_contents($future_profit_file), true);
+        if (isset($profit_data['predictions'])) {
+            $future_profit_predictions = $profit_data['predictions'];
+        }
+    }
+    
     echo json_encode([
         'success' => true,
         'data' => [
             'future_sales' => [
                 'predictions' => $future_sales_predictions
+            ],
+            'future_profit' => [
+                'predictions' => $future_profit_predictions
             ],
             'customer_segments' => isset($response['data']['customer_segments']) ? $response['data']['customer_segments'] : [
                 'segment_distribution' => [

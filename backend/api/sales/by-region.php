@@ -24,32 +24,49 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 require_once '../../../config/database.php'; // ✅ FIXED: semicolon added here
+require_once('../../../utils/csv_utils.php');
 
 try {
-    $db = getDB();
+    // Read all-time, processed data from CSV
+    $csv_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
+    $rows = readCSV($csv_path);
 
-    // Query sales grouped by region and country
-    $sql = "
-        SELECT 
-            r.region_name,
-            c.country_name,
-            SUM(oi.sales) AS total_sales,
-            SUM(oi.profit) AS total_profit,
-            COUNT(DISTINCT o.order_id) AS order_count,
-            COUNT(DISTINCT o.customer_id) AS customer_count
-        FROM order_items oi
-        JOIN orders o ON oi.order_id = o.order_id
-        JOIN customers cu ON o.customer_id = cu.customer_id
-        JOIN cities ci ON cu.city_id = ci.city_id
-        JOIN states s ON ci.state_id = s.state_id
-        JOIN regions r ON s.region_id = r.region_id
-        JOIN countries c ON s.country_id = c.country_id
-        GROUP BY r.region_id, r.region_name, c.country_name
-        ORDER BY total_sales DESC
-    ";
-
-    $data = $db->fetchAll($sql);
-
+    // Aggregate by region for all-time
+    $region_data = [];
+    foreach ($rows as $row) {
+        $region = $row['Region'];
+        if (!isset($region_data[$region])) {
+            $region_data[$region] = [
+                'region' => $region,
+                'total_sales' => 0,
+                'total_profit' => 0,
+                'total_cost' => 0,
+                'order_count' => 0,
+                'item_count' => 0,
+                'profit_margin' => 0,
+                'margin_class' => null
+            ];
+        }
+        $region_data[$region]['total_sales'] += (float)$row['Sales'];
+        $region_data[$region]['total_profit'] += (float)$row['Profit'];
+        $region_data[$region]['total_cost'] += (float)$row['Cost'];
+        $region_data[$region]['order_count'] += (int)$row['Order ID'];
+        $region_data[$region]['item_count'] += (int)$row['Quantity'];
+    }
+    // Calculate margin and class for each region
+    foreach ($region_data as &$reg) {
+        $reg['profit_margin'] = $reg['total_sales'] > 0 ? $reg['total_profit'] / $reg['total_sales'] : 0;
+        if ($reg['profit_margin'] >= 0.2) {
+            $reg['margin_class'] = 'High';
+        } elseif ($reg['profit_margin'] >= 0.1) {
+            $reg['margin_class'] = 'Medium';
+        } else {
+            $reg['margin_class'] = 'Low';
+        }
+    }
+    unset($reg);
+    // Re-index for output
+    $data = array_values($region_data);
     echo json_encode([
         'success' => true,
         'data' => $data,

@@ -420,31 +420,22 @@ function updateSalesChart(data) {
 
 function updateCategoryChart(data) {
     if (!data || !data.length) return;
-
     const ctx = document.getElementById('categoryChart');
     if (!ctx) return;
-
     const chartData = {
-        labels: data.map(item => item.category_name),
+        labels: data.map(item => item.category),
         datasets: [{
             data: data.map(item => item.total_sales),
             backgroundColor: [
-                '#007bff',
-                '#28a745',
-                '#ffc107',
-                '#dc3545',
-                '#6c757d',
-                '#17a2b8'
+                '#007bff', '#28a745', '#ffc107', '#dc3545', '#6c757d', '#17a2b8'
             ],
             borderWidth: 2,
             borderColor: '#fff'
         }]
     };
-
     if (dashboardData.charts.category) {
         dashboardData.charts.category.destroy();
     }
-
     dashboardData.charts.category = new Chart(ctx, {
         type: 'doughnut',
         data: chartData,
@@ -460,44 +451,49 @@ function updateCategoryChart(data) {
                     display: true,
                     text: 'Sales Distribution by Category',
                     color: '#fff'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            const i = context.dataIndex;
+                            const item = data[i];
+                            return `${item.category}: $${parseFloat(item.total_sales).toLocaleString()} | Margin: ${(item.profit_margin * 100).toFixed(1)}% | Class: ${item.margin_class}`;
+                        }
+                    }
                 }
             }
         }
     });
-
     console.log('🥧 Category chart updated');
 }
 
 function updateProductTable(data) {
     if (!data || !data.length) return;
-
     const tbody = document.querySelector('#topProductsTable tbody');
     if (!tbody) return;
-
     tbody.innerHTML = '';
-
     data.forEach(product => {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${product.product_name}</td>
-            <td>${product.category_name}</td>
+            <td>${product.category}</td>
             <td>${formatCurrency(product.total_sales)}</td>
             <td>${formatCurrency(product.total_profit)}</td>
+            <td>${formatCurrency(product.total_cost)}</td>
+            <td>${(product.profit_margin * 100).toFixed(1)}%</td>
+            <td><span class="badge badge-${product.margin_class.toLowerCase()}">${product.margin_class}</span></td>
         `;
         tbody.appendChild(row);
     });
-
     console.log('📋 Product table updated');
 }
 
 function updateRegionChart(data) {
     if (!data || !data.length) return;
-
     const ctx = document.getElementById('regionChart');
     if (!ctx) return;
-
     const chartData = {
-        labels: data.map(item => item.region_name),
+        labels: data.map(item => item.region),
         datasets: [{
             label: 'Sales',
             data: data.map(item => item.total_sales),
@@ -511,11 +507,9 @@ function updateRegionChart(data) {
             borderColor: '#fff'
         }]
     };
-
     if (dashboardData.charts.region) {
         dashboardData.charts.region.destroy();
     }
-
     dashboardData.charts.region = new Chart(ctx, {
         type: 'bar',
         data: chartData,
@@ -531,6 +525,15 @@ function updateRegionChart(data) {
                     display: true,
                     text: 'Sales by Region',
                     color: '#fff'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            const i = context.dataIndex;
+                            const item = data[i];
+                            return `${item.region}: $${parseFloat(item.total_sales).toLocaleString()} | Margin: ${(item.profit_margin * 100).toFixed(1)}% | Class: ${item.margin_class}`;
+                        }
+                    }
                 }
             },
             scales: {
@@ -553,7 +556,6 @@ function updateRegionChart(data) {
             }
         }
     });
-
     console.log('🗺️ Region chart updated');
 }
 
@@ -751,19 +753,19 @@ async function loadCustomerInsights() {
         const elSegments = document.getElementById('customerSegments');
         if (elSegments && data.segments) {
             elSegments.innerHTML = '<ul class="list-disc list-inside">' +
-                data.segments.map(s => `<li>${s.segment_name}: ${formatNumber(s.count)}</li>`).join('') +
+                data.segments.map(s => `<li>${s.segment}: ${formatNumber(s.count)}</li>`).join('') +
                 '</ul>';
         }
         const elTop = document.getElementById('customerTop');
         if (elTop && data.top_customers) {
             elTop.innerHTML = '<ol class="list-decimal list-inside">' +
-                data.top_customers.map(c => `<li>${c.customer_name} ($${parseFloat(c.total_sales).toLocaleString()})</li>`).join('') +
+                data.top_customers.map(c => `<li>${c.customer_id} ($${parseFloat(c.total_sales).toLocaleString()}) <span class='badge badge-${c.margin_class ? c.margin_class.toLowerCase() : 'low'}'>${c.margin_class || ''}</span> <span class='text-xs text-gray-400'>(Recency: ${c.recency})</span></li>`).join('') +
                 '</ol>';
         }
         const elRegions = document.getElementById('customerRegions');
         if (elRegions && data.regions) {
             elRegions.innerHTML = '<ul class="list-disc list-inside">' +
-                data.regions.map(r => `<li>${r.region_name}: ${formatNumber(r.customer_count)}</li>`).join('') +
+                data.regions.map(r => `<li>${r.region}: ${formatNumber(r.customer_count)}</li>`).join('') +
                 '</ul>';
         }
     } catch (error) {

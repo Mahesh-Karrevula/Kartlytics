@@ -23,37 +23,50 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-require_once dirname(__DIR__, 3) . '/config/database.php';
-
-require_once '../../middleware/AuthMiddleware.php';
-//AuthMiddleware::check();
+require_once dirname(__DIR__, 3) . '/utils/csv_utils.php';
 
 try {
-    $db = getDB();
+    // Read all-time, processed data from CSV
+    $csv_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
+    $rows = readCSV($csv_path);
 
-    // Parse filter parameters
-    $type = isset($_GET['type']) ? $_GET['type'] : 'month';
-    $start = isset($_GET['start']) ? $_GET['start'] : null;
-    $end = isset($_GET['end']) ? $_GET['end'] : null;
-
-    $where = '';
-
-    // ✅ SQL: Monthly aggregated sales and profit
-    $sql = "
-        SELECT 
-            DATE_FORMAT(o.order_date, '%Y-%m') AS month,
-            SUM(oi.sales) AS total_sales,
-            SUM(oi.profit) AS total_profit,
-            COUNT(DISTINCT o.order_id) AS order_count
-        FROM orders o
-        JOIN order_items oi ON o.order_id = oi.order_id
-        $where
-        GROUP BY DATE_FORMAT(o.order_date, '%Y-%m')
-        ORDER BY month ASC
-    ";
-
-    $data = $db->fetchAll($sql);
-
+    // Aggregate by month (YYYY-MM)
+    $monthly_data = [];
+    foreach ($rows as $row) {
+        $month = $row['Order Year'] . '-' . str_pad($row['Order Month'], 2, '0', STR_PAD_LEFT);
+        if (!isset($monthly_data[$month])) {
+            $monthly_data[$month] = [
+                'month' => $month,
+                'total_sales' => 0,
+                'total_profit' => 0,
+                'total_cost' => 0,
+                'order_count' => 0,
+                'item_count' => 0,
+                'profit_margin' => 0,
+                'margin_class' => null
+            ];
+        }
+        $monthly_data[$month]['total_sales'] += (float)$row['Sales'];
+        $monthly_data[$month]['total_profit'] += (float)$row['Profit'];
+        $monthly_data[$month]['total_cost'] += (float)$row['Cost'];
+        $monthly_data[$month]['order_count'] += (int)$row['Order ID'];
+        $monthly_data[$month]['item_count'] += (int)$row['Quantity'];
+    }
+    // Calculate margin and class for each month
+    foreach ($monthly_data as &$m) {
+        $m['profit_margin'] = $m['total_sales'] > 0 ? $m['total_profit'] / $m['total_sales'] : 0;
+        if ($m['profit_margin'] >= 0.2) {
+            $m['margin_class'] = 'High';
+        } elseif ($m['profit_margin'] >= 0.1) {
+            $m['margin_class'] = 'Medium';
+        } else {
+            $m['margin_class'] = 'Low';
+        }
+    }
+    unset($m);
+    // Sort by month ascending
+    ksort($monthly_data);
+    $data = array_values($monthly_data);
     echo json_encode([
         'success' => true,
         'data' => $data,

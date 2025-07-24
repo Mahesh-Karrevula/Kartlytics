@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // INCLUDES
 // =====================================================
 
-require_once '../../../config/database.php';
+require_once '../../../utils/csv_utils.php';
 
 
 // =====================================================
@@ -44,11 +44,64 @@ require_once '../../../config/database.php';
 // =====================================================
 
 try {
-    // Get dashboard summary statistics
-    $stats = getDashboardStats();
-    
-    // Return success response
-    http_response_code(200);
+    // Read summary stats from processed file
+    $summary_path = __DIR__ . '/../../../data/processed/summary_stats.json';
+    $monthly_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
+    $customer_path = __DIR__ . '/../../../data/processed/customer_features.csv';
+    $summary = json_decode(file_get_contents($summary_path), true);
+    $monthly = readCSV($monthly_path);
+    $customers = readCSV($customer_path);
+
+    // Top category by sales
+    $category_sales = [];
+    foreach ($monthly as $row) {
+        $cat = $row['Category'];
+        if (!isset($category_sales[$cat])) $category_sales[$cat] = 0;
+        $category_sales[$cat] += (float)$row['Sales'];
+    }
+    arsort($category_sales);
+    $top_category = key($category_sales);
+    $top_category_sales = current($category_sales);
+
+    // Segment distribution
+    $segments = [];
+    foreach ($customers as $row) {
+        $seg = $row['Segment'];
+        if (!isset($segments[$seg])) $segments[$seg] = 0;
+        $segments[$seg]++;
+    }
+    $segment_data = [];
+    foreach ($segments as $seg => $count) {
+        $segment_data[] = ['segment' => $seg, 'customer_count' => $count];
+    }
+
+    // Regional performance
+    $region_sales = [];
+    foreach ($monthly as $row) {
+        $reg = $row['Region'];
+        if (!isset($region_sales[$reg])) $region_sales[$reg] = 0;
+        $region_sales[$reg] += (float)$row['Sales'];
+    }
+    arsort($region_sales);
+    $regional_performance = [];
+    foreach ($region_sales as $reg => $sales) {
+        $regional_performance[] = ['region' => $reg, 'total_sales' => $sales];
+    }
+
+    // Compose response
+    $stats = [
+        'total_sales' => $summary['total_sales'],
+        'total_profit' => $summary['total_profit'],
+        'total_orders' => $summary['total_orders'],
+        'total_customers' => $summary['total_customers'],
+        'profit_margin' => $summary['total_sales'] > 0 ? round($summary['total_profit'] / $summary['total_sales'] * 100, 2) : 0,
+        'top_category' => $top_category,
+        'top_category_sales' => $top_category_sales,
+        'customer_segments' => $segment_data,
+        'regional_performance' => $regional_performance,
+        'last_updated' => date('Y-m-d H:i:s'),
+        'data_source' => 'processed_files'
+    ];
     echo json_encode([
         'success' => true,
         'data' => $stats,
@@ -104,6 +157,8 @@ function getDashboardStats() {
         } else {
             $stats['profit_margin'] = 0;
         }
+        // Add mock conversion rate (in percent)
+        $stats['conversion_rate'] = 2.5;
     } else {
         // Default values if no data
         $stats = [
@@ -111,7 +166,8 @@ function getDashboardStats() {
             'total_profit' => 0,
             'total_orders' => 0,
             'total_customers' => 0,
-            'profit_margin' => 0
+            'profit_margin' => 0,
+            'conversion_rate' => 2.5
         ];
     }
     

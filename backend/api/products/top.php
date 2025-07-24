@@ -24,34 +24,58 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 require_once dirname(__DIR__, 3) . '/config/database.php';
 require_once '../../middleware/AuthMiddleware.php';
+require_once dirname(__DIR__, 3) . '/utils/csv_utils.php';
 //AuthMiddleware::check();
 
 // TODO: Add authentication/authorization here
 
 try {
-    $db = getDB();
+    // Read all-time, processed data from CSV
+    $csv_path = __DIR__ . '/../../../data/processed/cleaned_superstore.csv';
+    $rows = readCSV($csv_path);
 
-    $sql = "
-        SELECT 
-            p.product_name,
-            pc.category_name,
-            psc.subcategory_name,
-            SUM(oi.sales) AS total_sales,
-            SUM(oi.profit) AS total_profit,
-            COUNT(DISTINCT oi.order_id) AS order_count,
-            SUM(oi.quantity) AS total_quantity,
-            ROUND((SUM(oi.profit) / NULLIF(SUM(oi.sales), 0)) * 100, 2) AS profit_margin
-        FROM order_items oi
-        JOIN products p ON oi.product_id = p.product_id
-        JOIN product_subcategories psc ON p.subcategory_id = psc.subcategory_id
-        JOIN product_categories pc ON psc.category_id = pc.category_id
-        GROUP BY p.product_id, p.product_name, pc.category_name, psc.subcategory_name
-        ORDER BY total_sales DESC
-        LIMIT 10
-    ";
+    $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 10;
 
-    $data = $db->fetchAll($sql);
-
+    // Aggregate by product
+    $product_data = [];
+    foreach ($rows as $row) {
+        $key = $row['Product ID'];
+        if (!isset($product_data[$key])) {
+            $product_data[$key] = [
+                'product_id' => $row['Product ID'],
+                'product_name' => $row['Product Name'],
+                'category' => $row['Category'],
+                'subcategory' => $row['Sub-Category'],
+                'total_sales' => 0,
+                'total_profit' => 0,
+                'total_cost' => 0,
+                'order_count' => 0,
+                'total_quantity' => 0,
+                'profit_margin' => 0,
+                'margin_class' => null
+            ];
+        }
+        $product_data[$key]['total_sales'] += (float)$row['Sales'];
+        $product_data[$key]['total_profit'] += (float)$row['Profit'];
+        $product_data[$key]['total_cost'] += ((float)$row['Sales'] - (float)$row['Profit']);
+        $product_data[$key]['order_count'] += 1; // Each row is an order item
+        $product_data[$key]['total_quantity'] += (int)$row['Quantity'];
+    }
+    // Calculate margin and class for each product
+    foreach ($product_data as &$p) {
+        $p['profit_margin'] = $p['total_sales'] > 0 ? $p['total_profit'] / $p['total_sales'] : 0;
+        if ($p['profit_margin'] >= 0.2) {
+            $p['margin_class'] = 'High';
+        } elseif ($p['profit_margin'] >= 0.1) {
+            $p['margin_class'] = 'Medium';
+        } else {
+            $p['margin_class'] = 'Low';
+        }
+    }
+    unset($p);
+    // Sort by total_sales desc
+    usort($product_data, function($a, $b) { return $b['total_sales'] <=> $a['total_sales']; });
+    $data = array_slice(array_values($product_data), 0, $limit);
     echo json_encode([
         'success' => true,
         'data' => $data,

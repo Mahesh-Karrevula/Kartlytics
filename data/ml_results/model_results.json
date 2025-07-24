@@ -35,12 +35,12 @@
         -0.16448162196840163
       ],
       [
-        -0.671476552404163,
-        -0.867991779196012,
+        -0.6714765524041629,
+        -0.8679917791960122,
         -0.4014186832220117
       ],
       [
-        2.5703139608345906,
+        2.570313960834591,
         0.9421945434637314,
         2.229085512319665
       ],
@@ -110,6 +110,48 @@
       "Sales": -0.1670228338781641,
       "Discount": -4.382460046350535,
       "Quantity": 0.08731562677996989
+    }
+  },
+  "product_recommendations": {
+    "recommendations": [
+      "Canon imageCLASS 2200 Advanced Copier",
+      "Fellowes PB500 Electric Punch Plastic Comb Binding Machine with Manual Bind",
+      "Cisco TelePresence System EX90 Videoconferencing Unit",
+      "HON 5400 Series Task Chairs for Big and Tall",
+      "GBC DocuBind TL300 Electric Binding System"
+    ],
+    "trending": [
+      "Avery Hi-Liter Pen Style Six-Color Fluorescent Set",
+      "Grip Seal Envelopes",
+      "Xerox 20",
+      "Avery 5",
+      "Eureka Disposable Bags for Sanitaire Vibra Groomer I Upright Vac"
+    ]
+  },
+  "anomalies": [
+    {
+      "Severity": "High",
+      "Type": "Sales Anomaly",
+      "Category": "Revenue",
+      "Date": "2017-11-01"
+    }
+  ],
+  "future_profit_prediction": {
+    "mse": 7070393.889570015,
+    "r2": 0.25730462676842025,
+    "future_predictions": [
+      7869.838355347393,
+      7917.27829724368,
+      7682.47832383014,
+      7729.918265726427,
+      7495.118292312886,
+      7542.558234209173
+    ],
+    "feature_importance": {
+      "Month_Num": 47.439941896286925,
+      "Season": -282.23991530982744,
+      "Quantity": 5.580017390187379,
+      "Order ID": 0.038411456799431365
     }
   }
 }

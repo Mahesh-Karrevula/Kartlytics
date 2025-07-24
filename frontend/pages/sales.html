@@ -95,6 +95,10 @@
                         <tr>
                             <th class="px-2 py-1 text-left">State</th>
                             <th class="px-2 py-1 text-left">Sales</th>
+                            <th class="px-2 py-1 text-left">Profit</th>
+                            <th class="px-2 py-1 text-left">Cost</th>
+                            <th class="px-2 py-1 text-left">Margin</th>
+                            <th class="px-2 py-1 text-left">Margin Class</th>
                         </tr>
                     </thead>
                     <tbody id="stateSalesTable"></tbody>
@@ -156,7 +160,7 @@
             try {
                 // Sales by category
                 const category = await fetchAPI('sales/by-category');
-                renderBarChart('categorySalesChart', category.data, { x: 'category_name', y: 'total_sales', label: 'Sales' });
+                renderBarChart('categorySalesChart', category.data, { x: 'category', y: 'total_sales', label: 'Sales' });
             } catch (e) {
                 console.error('Error rendering category sales chart:', e);
             }
@@ -188,8 +192,12 @@
             salesData.forEach(row => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="px-2 py-1">${row.state_name || row.state_code}</td>
+                    <td class="px-2 py-1">${row.state}</td>
                     <td class="px-2 py-1">$${parseFloat(row.total_sales).toLocaleString()}</td>
+                    <td class="px-2 py-1">$${parseFloat(row.total_profit).toLocaleString()}</td>
+                    <td class="px-2 py-1">$${parseFloat(row.total_cost).toLocaleString()}</td>
+                    <td class="px-2 py-1">${(row.profit_margin * 100).toFixed(1)}%</td>
+                    <td class="px-2 py-1"><span class="badge badge-${row.margin_class.toLowerCase()}">${row.margin_class}</span></td>
                 `;
                 tbody.appendChild(tr);
             });

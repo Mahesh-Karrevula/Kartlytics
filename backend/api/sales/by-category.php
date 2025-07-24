@@ -23,36 +23,54 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-require_once('../../../config/database.php');
+require_once('../../../utils/csv_utils.php');
 
 try {
-    $db = getDB();
+    // Read all-time, processed data from CSV
+    $csv_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
+    $rows = readCSV($csv_path);
 
-    // ✅ Corrected SQL: join through subcategories to reach categories
-    $sql = "
-        SELECT 
-            pc.category_name,
-            SUM(oi.sales) as total_sales,
-            SUM(oi.profit) as total_profit,
-            COUNT(DISTINCT o.order_id) as order_count,
-            COUNT(oi.order_item_id) as item_count
-        FROM order_items oi
-        JOIN products p ON oi.product_id = p.product_id
-        JOIN product_subcategories psc ON p.subcategory_id = psc.subcategory_id
-        JOIN product_categories pc ON psc.category_id = pc.category_id
-        JOIN orders o ON oi.order_id = o.order_id
-        GROUP BY pc.category_id, pc.category_name
-        ORDER BY total_sales DESC
-    ";
-
-    $data = $db->fetchAll($sql);
-
+    // Aggregate by category for all-time
+    $category_data = [];
+    foreach ($rows as $row) {
+        $cat = $row['Category'];
+        if (!isset($category_data[$cat])) {
+            $category_data[$cat] = [
+                'category' => $cat,
+                'total_sales' => 0,
+                'total_profit' => 0,
+                'total_cost' => 0,
+                'order_count' => 0,
+                'item_count' => 0,
+                'profit_margin' => 0,
+                'margin_class' => null
+            ];
+        }
+        $category_data[$cat]['total_sales'] += (float)$row['Sales'];
+        $category_data[$cat]['total_profit'] += (float)$row['Profit'];
+        $category_data[$cat]['total_cost'] += (float)$row['Cost'];
+        $category_data[$cat]['order_count'] += (int)$row['Order ID'];
+        $category_data[$cat]['item_count'] += (int)$row['Quantity'];
+    }
+    // Calculate margin and class for each category
+    foreach ($category_data as &$cat) {
+        $cat['profit_margin'] = $cat['total_sales'] > 0 ? $cat['total_profit'] / $cat['total_sales'] : 0;
+        if ($cat['profit_margin'] >= 0.2) {
+            $cat['margin_class'] = 'High';
+        } elseif ($cat['profit_margin'] >= 0.1) {
+            $cat['margin_class'] = 'Medium';
+        } else {
+            $cat['margin_class'] = 'Low';
+        }
+    }
+    unset($cat);
+    // Re-index for output
+    $data = array_values($category_data);
     $response = [
         'success' => true,
         'data' => $data,
         'count' => count($data)
     ];
-
     echo json_encode($response);
 
 } catch (Exception $e) {

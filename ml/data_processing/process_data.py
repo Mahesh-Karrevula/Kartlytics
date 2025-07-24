@@ -4,6 +4,15 @@ from datetime import datetime
 import json
 import os
 
+# Add classify_margin function at module level for reuse
+def classify_margin(margin):
+    if margin >= 0.2:
+        return 'High'
+    elif margin >= 0.1:
+        return 'Medium'
+    else:
+        return 'Low'
+
 def load_and_clean_data():
     """
     Load and clean the superstore dataset
@@ -60,6 +69,13 @@ def create_monthly_sales_data(df):
         'Customer ID': 'nunique'
     }).reset_index()
     
+    # Add Cost column
+    monthly_sales['Cost'] = monthly_sales['Sales'] - monthly_sales['Profit']
+    # Add Profit Margin (%)
+    monthly_sales['Profit_Margin'] = monthly_sales.apply(lambda row: row['Profit'] / row['Sales'] if row['Sales'] != 0 else 0, axis=1)
+    # Add Margin Classification
+    monthly_sales['Margin_Class'] = monthly_sales['Profit_Margin'].apply(classify_margin)
+    
     # Fix: Rename columns for pd.to_datetime
     monthly_sales['Date'] = pd.to_datetime(
         monthly_sales.rename(columns={'Order Year': 'year', 'Order Month': 'month'})[['year', 'month']].assign(day=1)
@@ -81,14 +97,23 @@ def create_customer_features(df):
         'Quantity': ['sum', 'mean'],
         'Order ID': 'nunique',
         'Region': lambda x: x.mode()[0] if len(x.mode()) > 0 else 'Unknown',
-        'Segment': lambda x: x.mode()[0] if len(x.mode()) > 0 else 'Unknown'
+        'Segment': lambda x: x.mode()[0] if len(x.mode()) > 0 else 'Unknown',
+        'Order Date': ['max']
     }).reset_index()
     
     # Flatten column names
     customer_features.columns = ['Customer ID', 'Total_Sales', 'Avg_Sales', 'Order_Count', 
                                 'Total_Profit', 'Avg_Profit', 'Total_Quantity', 'Avg_Quantity',
-                                'Unique_Orders', 'Region', 'Segment']
-    
+                                'Unique_Orders', 'Region', 'Segment', 'Last_Order_Date']
+    # Add Total Cost
+    customer_features['Total_Cost'] = customer_features['Total_Sales'] - customer_features['Total_Profit']
+    # Add Profit Margin (%)
+    customer_features['Profit_Margin'] = customer_features.apply(lambda row: row['Total_Profit'] / row['Total_Sales'] if row['Total_Sales'] != 0 else 0, axis=1)
+    # Add Margin Classification
+    customer_features['Margin_Class'] = customer_features['Profit_Margin'].apply(classify_margin)
+    # Add Recency (days since last purchase)
+    max_date = df['Order Date'].max()
+    customer_features['Recency'] = customer_features['Last_Order_Date'].apply(lambda x: (max_date - x).days)
     print(f"Customer features shape: {customer_features.shape}")
     return customer_features
 

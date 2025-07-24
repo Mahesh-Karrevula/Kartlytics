@@ -78,6 +78,22 @@
                 <canvas id="profitMarginChart" class="w-full h-80"></canvas>
             </div>
         </div>
+        <!-- ML Profit Prediction Chart -->
+        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
+            <div class="flex items-center gap-3 mb-2">
+                <i class="fas fa-robot text-fuchsia-400 text-xl"></i>
+                <span class="font-semibold text-lg">ML Profit Prediction (Next 6 Months)</span>
+            </div>
+            <canvas id="mlProfitPredictionChart" class="w-full h-80"></canvas>
+        </div>
+        <!-- Cost Breakdown Chart -->
+        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
+            <div class="flex items-center gap-3 mb-2">
+                <i class="fas fa-chart-pie text-orange-400 text-xl"></i>
+                <span class="font-semibold text-lg">Cost Breakdown</span>
+            </div>
+            <canvas id="costBreakdownChart" class="w-full h-80"></canvas>
+        </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
@@ -87,7 +103,69 @@
         document.addEventListener('DOMContentLoaded', async function () {
             const monthly = await fetchAPI('sales/monthly');
             renderLineChart('profitTrendsChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Profit' });
-            renderBarChart('profitMarginChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Margin' });
+            renderBarChart('profitMarginChart', monthly.data, { x: 'month', y: 'profit_margin', label: 'Profit Margin (%)' });
+            // ML Profit Prediction
+            const ml = await fetchAPI('predictions/predicted-sales');
+            const profitPred = ml.data && ml.data.future_profit && ml.data.future_profit.predictions ? ml.data.future_profit.predictions : [];
+            const ctx = document.getElementById('mlProfitPredictionChart');
+            if (ctx && profitPred.length) {
+                if (ctx._chart) ctx._chart.destroy();
+                ctx._chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: profitPred.map((_, i) => `Future ${i + 1}`),
+                        datasets: [{
+                            label: 'Predicted Profit',
+                            data: profitPred,
+                            borderColor: '#a21caf',
+                            backgroundColor: 'rgba(162,28,175,0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { labels: { color: '#fff' } },
+                            title: { display: true, text: 'ML Profit Prediction', color: '#fff' }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
+                            y: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
+                        }
+                    }
+                });
+            }
+            // Cost Breakdown
+            try {
+                const totalSales = Array.isArray(monthly.data) ? monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_sales) || 0), 0) : 0;
+                const totalProfit = Array.isArray(monthly.data) ? monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_profit) || 0), 0) : 0;
+                const totalCost = Array.isArray(monthly.data) ? monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_cost) || 0), 0) : 0;
+                const costCtx = document.getElementById('costBreakdownChart');
+                if (costCtx && (totalCost > 0 || totalProfit > 0)) {
+                    if (costCtx._chart) costCtx._chart.destroy();
+                    costCtx._chart = new Chart(costCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Cost', 'Profit'],
+                            datasets: [{
+                                data: [totalCost, totalProfit],
+                                backgroundColor: ['#f59e42', '#14b8a6'],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: '#fff' } },
+                                title: { display: true, text: 'Cost vs Profit Breakdown', color: '#fff' }
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Cost breakdown chart error:', e);
+            }
         });
     </script>
 </body>

@@ -19,30 +19,66 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-require_once __DIR__ . '/../../../config/database.php';
-require_once __DIR__ . '../../../middleware/AuthMiddleware.php';
-
-AuthMiddleware::check();
-
-
+require_once __DIR__ . '/../../../utils/csv_utils.php';
+// Remove database and AuthMiddleware usage for this endpoint
 
 try {
-    $db = getDB();
+    // Read all-time, processed data from CSV
+    $csv_path = __DIR__ . '/../../../data/processed/customer_features.csv';
+    $rows = readCSV($csv_path);
+
     // Total customers
-    $total_customers = $db->fetchOne('SELECT COUNT(*) as total FROM customers')['total'];
+    $total_customers = count($rows);
+
     // Segment distribution
-    $segments = $db->fetchAll('SELECT cs.segment_name, COUNT(*) as count FROM customers c JOIN customer_segments cs ON c.segment_id = cs.segment_id GROUP BY cs.segment_id, cs.segment_name');
+    $segments = [];
+    foreach ($rows as $row) {
+        $seg = $row['Segment'];
+        if (!isset($segments[$seg])) {
+            $segments[$seg] = 0;
+        }
+        $segments[$seg]++;
+    }
+    $segment_data = [];
+    foreach ($segments as $seg => $count) {
+        $segment_data[] = ['segment' => $seg, 'count' => $count];
+    }
+
     // Top customers by sales
-    $top_customers = $db->fetchAll('SELECT c.customer_id, c.customer_name, SUM(oi.sales) as total_sales FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_id, c.customer_name ORDER BY total_sales DESC LIMIT 10');
+    usort($rows, function($a, $b) { return (float)$b['Total_Sales'] <=> (float)$a['Total_Sales']; });
+    $top_customers = array_slice($rows, 0, 10);
+    $top_customers_out = [];
+    foreach ($top_customers as $row) {
+        $top_customers_out[] = [
+            'customer_id' => $row['Customer ID'],
+            'total_sales' => (float)$row['Total_Sales'],
+            'total_profit' => (float)$row['Total_Profit'],
+            'recency' => isset($row['Recency']) ? (int)$row['Recency'] : null,
+            'margin_class' => isset($row['Margin_Class']) ? $row['Margin_Class'] : null
+        ];
+    }
+
     // Regional distribution
-    $regions = $db->fetchAll('SELECT r.region_name, COUNT(DISTINCT c.customer_id) as customer_count FROM customers c JOIN cities ci ON c.city_id = ci.city_id JOIN states s ON ci.state_id = s.state_id JOIN regions r ON s.region_id = r.region_id GROUP BY r.region_id, r.region_name');
+    $regions = [];
+    foreach ($rows as $row) {
+        $reg = $row['Region'];
+        if (!isset($regions[$reg])) {
+            $regions[$reg] = 0;
+        }
+        $regions[$reg]++;
+    }
+    $region_data = [];
+    foreach ($regions as $reg => $count) {
+        $region_data[] = ['region' => $reg, 'customer_count' => $count];
+    }
+
     echo json_encode([
         'success' => true,
         'data' => [
             'total_customers' => $total_customers,
-            'segments' => $segments,
-            'top_customers' => $top_customers,
-            'regions' => $regions
+            'segments' => $segment_data,
+            'top_customers' => $top_customers_out,
+            'regions' => $region_data
         ]
     ]);
 } catch (Exception $e) {

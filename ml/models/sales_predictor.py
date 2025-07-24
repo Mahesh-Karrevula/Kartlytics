@@ -24,10 +24,10 @@ class ECommerceMLPipeline:
     def load_data(self):
         """Load processed data"""
         print("Loading processed data...")
-        
-        self.df = pd.read_csv('../data/processed/cleaned_superstore.csv')
-        self.monthly_sales = pd.read_csv('../data/processed/monthly_sales.csv')
-        self.customer_features = pd.read_csv('../data/processed/customer_features.csv')
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
+        self.df = pd.read_csv(os.path.join(base_dir, 'data/processed/cleaned_superstore.csv'))
+        self.monthly_sales = pd.read_csv(os.path.join(base_dir, 'data/processed/monthly_sales.csv'))
+        self.customer_features = pd.read_csv(os.path.join(base_dir, 'data/processed/customer_features.csv'))
         
         print(f"Main dataset: {self.df.shape}")
         print(f"Monthly sales: {self.monthly_sales.shape}")
@@ -245,7 +245,9 @@ class ECommerceMLPipeline:
             'recommendations': recommendations,
             'trending': trending
         }
-        with open('../data/ml_results/product_recommendations.json', 'w') as f:
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
+        os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
+        with open(os.path.join(base_dir, 'data/ml_results/product_recommendations.json'), 'w') as f:
             json.dump({'recommendations': recommendations, 'trending': trending}, f, indent=2)
 
     def model_6_anomaly_detection(self):
@@ -267,21 +269,74 @@ class ECommerceMLPipeline:
                 'Date': f"{int(row['Order Year'])}-{int(row['Order Month']):02d}-01"
             })
         self.results['anomalies'] = anomaly_list
-        with open('../data/ml_results/anomalies.json', 'w') as f:
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
+        os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
+        with open(os.path.join(base_dir, 'data/ml_results/anomalies.json'), 'w') as f:
             json.dump({'anomalies': anomaly_list}, f, indent=2)
+
+    def model_7_future_profit_prediction(self):
+        """Model 7: Future Profit Prediction using Linear Regression (monthly)"""
+        print("\n" + "="*50)
+        print("MODEL 7: FUTURE PROFIT PREDICTION")
+        print("="*50)
+        monthly_data = self.monthly_sales.groupby(['Order Year', 'Order Month']).agg({
+            'Profit': 'sum',
+            'Quantity': 'sum',
+            'Order ID': 'nunique'
+        }).reset_index()
+        monthly_data['Date'] = pd.to_datetime(monthly_data['Order Year'].astype(str) + '-' + 
+                                            monthly_data['Order Month'].astype(str).str.zfill(2) + '-01')
+        monthly_data = monthly_data.sort_values('Date')
+        monthly_data['Month_Num'] = range(len(monthly_data))
+        monthly_data['Season'] = monthly_data['Order Month'].map({
+            12: 1, 1: 1, 2: 1,  
+            3: 2, 4: 2, 5: 2,   
+            6: 3, 7: 3, 8: 3,   
+            9: 4, 10: 4, 11: 4  
+        })
+        X = monthly_data[['Month_Num', 'Season', 'Quantity', 'Order ID']]
+        y = monthly_data['Profit']
+        from sklearn.linear_model import LinearRegression
+        from sklearn.model_selection import train_test_split
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        model = LinearRegression()
+        model.fit(X_train, y_train)
+        y_pred = model.predict(X_test)
+        from sklearn.metrics import mean_squared_error, r2_score
+        mse = mean_squared_error(y_test, y_pred)
+        r2 = r2_score(y_test, y_pred)
+        last_month = monthly_data['Month_Num'].max()
+        future_months = pd.DataFrame({
+            'Month_Num': range(last_month + 1, last_month + 7),
+            'Season': [1, 1, 2, 2, 3, 3],  
+            'Quantity': [monthly_data['Quantity'].mean()] * 6,
+            'Order ID': [monthly_data['Order ID'].mean()] * 6
+        })
+        future_profit = model.predict(future_months)
+        self.models['future_profit_prediction'] = model
+        self.results['future_profit_prediction'] = {
+            'mse': mse,
+            'r2': r2,
+            'future_predictions': future_profit.tolist(),
+            'feature_importance': dict(zip(X.columns, model.coef_))
+        }
+        print(f"R² Score: {r2:.4f}")
+        print(f"MSE: {mse:.2f}")
+        print(f"Future 6 months profit predictions: {future_profit}")
+        return model, future_profit
 
     def save_results(self):
         """Save all model results and predictions"""
         print("\n" + "="*50)
         print("SAVING RESULTS")
         print("="*50)
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
+        os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
         
-        os.makedirs('../data/ml_results', exist_ok=True)
-        
-        with open('../data/ml_results/model_results.json', 'w') as f:
+        with open(os.path.join(base_dir, 'data/ml_results/model_results.json'), 'w') as f:
             json.dump(self.results, f, indent=2)
         
-        self.customer_features.to_csv('../data/ml_results/customer_segments.csv', index=False)
+        self.customer_features.to_csv(os.path.join(base_dir, 'data/ml_results/customer_segments.csv'), index=False)
         
         future_predictions = {
             'predictions': self.results['sales_prediction']['future_predictions'],
@@ -292,8 +347,21 @@ class ECommerceMLPipeline:
             }
         }
         
-        with open('../data/ml_results/future_sales_predictions.json', 'w') as f:
+        with open(os.path.join(base_dir, 'data/ml_results/future_sales_predictions.json'), 'w') as f:
             json.dump(future_predictions, f, indent=2)
+        
+        # Save future profit predictions
+        if 'future_profit_prediction' in self.results:
+            future_profit_predictions = {
+                'predictions': self.results['future_profit_prediction']['future_predictions'],
+                'generated_date': datetime.now().isoformat(),
+                'model_performance': {
+                    'r2': self.results['future_profit_prediction']['r2'],
+                    'mse': self.results['future_profit_prediction']['mse']
+                }
+            }
+            with open(os.path.join(base_dir, 'data/ml_results/future_profit_predictions.json'), 'w') as f:
+                json.dump(future_profit_predictions, f, indent=2)
         
         sample_data = self.df[['Sales', 'Discount', 'Quantity']].head(100)
         sample_scaled = self.scalers['profitability_classification'].transform(sample_data)
@@ -308,7 +376,7 @@ class ECommerceMLPipeline:
             'Probability_Profitable': sample_probabilities
         })
         
-        sample_results.to_csv('../data/ml_results/profitability_predictions.csv', index=False)
+        sample_results.to_csv(os.path.join(base_dir, 'data/ml_results/profitability_predictions.csv'), index=False)
         
         print("Results saved successfully!")
         
@@ -317,8 +385,8 @@ class ECommerceMLPipeline:
         print("\n" + "="*50)
         print("GENERATING PLOTS")
         print("="*50)
-        
-        os.makedirs('../data/ml_results/plots', exist_ok=True)
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
+        os.makedirs(os.path.join(base_dir, 'data/ml_results/plots'), exist_ok=True)
         
         plt.style.use('seaborn-v0_8')
         
@@ -341,7 +409,7 @@ class ECommerceMLPipeline:
         plt.legend()
         plt.xticks(rotation=45)
         plt.tight_layout()
-        plt.savefig('../data/ml_results/plots/sales_prediction.png', dpi=300, bbox_inches='tight')
+        plt.savefig(os.path.join(base_dir, 'data/ml_results/plots/sales_prediction.png'), dpi=300, bbox_inches='tight')
         plt.close()
         
         plt.figure(figsize=(10, 8))
@@ -354,7 +422,7 @@ class ECommerceMLPipeline:
         plt.title('Customer Segmentation')
         plt.colorbar(scatter)
         plt.tight_layout()
-        plt.savefig('../data/ml_results/plots/customer_segmentation.png', dpi=300, bbox_inches='tight')
+        plt.savefig(os.path.join(base_dir, 'data/ml_results/plots/customer_segmentation.png'), dpi=300, bbox_inches='tight')
         plt.close()
         
         plt.figure(figsize=(10, 6))
@@ -370,7 +438,7 @@ class ECommerceMLPipeline:
         plt.ylabel('Predicted Profit ($)')
         plt.title('Profit Prediction: Actual vs Predicted')
         plt.tight_layout()
-        plt.savefig('../data/ml_results/plots/profit_prediction.png', dpi=300, bbox_inches='tight')
+        plt.savefig(os.path.join(base_dir, 'data/ml_results/plots/profit_prediction.png'), dpi=300, bbox_inches='tight')
         plt.close()
         
         print("Plots generated successfully!")
@@ -389,6 +457,7 @@ class ECommerceMLPipeline:
         self.model_4_profitability_classification()
         self.model_5_product_recommendation()
         self.model_6_anomaly_detection()
+        self.model_7_future_profit_prediction()
         
         self.save_results()
         self.generate_plots()

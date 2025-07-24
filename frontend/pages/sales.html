@@ -82,14 +82,24 @@
                 <canvas id="categorySalesChart" class="w-full h-80"></canvas>
             </div>
         </div>
-        <!-- US State Sales Heatmap -->
+        <!-- US State Sales Table -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
             <div class="flex items-center gap-3 mb-2">
                 <i class="fas fa-map-marked-alt text-blue-400 text-xl"></i>
-                <span class="font-semibold text-lg">US State Sales Heatmap</span>
+                <span class="font-semibold text-lg">US State Sales (Table)</span>
             </div>
-            <span class="text-xs text-gray-400 mb-2">Sales by US state (hover for details)</span>
-            <canvas id="stateSalesMap" class="w-full h-96"></canvas>
+            <span class="text-xs text-gray-400 mb-2">Sales by US state</span>
+            <div style="overflow-x:auto;">
+                <table class="min-w-full text-sm text-gray-200">
+                    <thead>
+                        <tr>
+                            <th class="px-2 py-1 text-left">State</th>
+                            <th class="px-2 py-1 text-left">Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stateSalesTable"></tbody>
+                </table>
+            </div>
         </div>
         <!-- Top & Bottom Products by Sales (Text Lists) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -115,7 +125,8 @@
                 <span class="font-semibold text-lg">ML Sales Forecast</span>
             </div>
             <span class="text-xs text-gray-400 mb-2">Historical and predicted future sales (ML)</span>
-            <canvas id="mlSalesForecastChart" class="w-full h-96"></canvas>
+            <canvas id="mlSalesForecastChart" class="w-full h-96"
+                style="max-height:400px;width:100%;height:auto;"></canvas>
         </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
@@ -135,75 +146,64 @@
         });
 
         async function fetchAndRenderAllSalesCharts() {
-            // Monthly sales
-            const monthly = await fetchAPI('sales/monthly');
-            renderLineChart('monthlySalesChart', monthly.data, { x: 'month', y: ['total_sales', 'total_profit'], labels: ['Sales', 'Profit'] });
-            // Sales by category
-            const category = await fetchAPI('sales/by-category');
-            renderBarChart('categorySalesChart', category.data, { x: 'category_name', y: 'total_sales', label: 'Sales' });
-            // State sales heatmap
-            await fetchAndRenderStateSalesMap();
-            // Top/bottom products
-            await fetchAndRenderTopBottomProducts();
-            // ML sales forecast
-            await fetchAndRenderMLSalesForecast();
+            try {
+                // Monthly sales
+                const monthly = await fetchAPI('sales/monthly');
+                renderLineChart('monthlySalesChart', monthly.data, { x: 'month', y: ['total_sales', 'total_profit'], labels: ['Sales', 'Profit'] });
+            } catch (e) {
+                console.error('Error rendering monthly sales chart:', e);
+            }
+            try {
+                // Sales by category
+                const category = await fetchAPI('sales/by-category');
+                renderBarChart('categorySalesChart', category.data, { x: 'category_name', y: 'total_sales', label: 'Sales' });
+            } catch (e) {
+                console.error('Error rendering category sales chart:', e);
+            }
+            try {
+                // State sales table
+                await renderStateSalesTable();
+            } catch (e) {
+                console.error('Error rendering state sales table:', e);
+            }
+            try {
+                // Top/bottom products
+                await fetchAndRenderTopBottomProducts();
+            } catch (e) {
+                console.error('Error rendering top/bottom products:', e);
+            }
+            try {
+                // ML sales forecast
+                await fetchAndRenderMLSalesForecast();
+            } catch (e) {
+                console.error('Error rendering ML sales forecast:', e);
+            }
         }
 
-        async function fetchAndRenderStateSalesMap() {
-            const usTopo = await fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(r => r.json());
-            const states = ChartGeo.topojson.feature(usTopo, usTopo.objects.states).features;
+        async function renderStateSalesTable() {
             const response = await fetchAPI('sales/by-state');
             const salesData = response.data || [];
-            const salesByState = {};
+            const tbody = document.getElementById('stateSalesTable');
+            tbody.innerHTML = '';
             salesData.forEach(row => {
-                salesByState[row.state_code] = parseFloat(row.total_sales);
-            });
-            const ctx = document.getElementById('stateSalesMap');
-            if (window.stateSalesMapChart && typeof window.stateSalesMapChart.destroy === 'function') {
-                window.stateSalesMapChart.destroy();
-            }
-            window.stateSalesMapChart = new Chart(ctx, {
-                type: 'choropleth',
-                data: {
-                    labels: states.map(f => f.properties.name),
-                    datasets: [{
-                        label: 'Sales by State',
-                        outline: states,
-                        data: states.map(f => ({
-                            feature: f,
-                            value: salesByState[f.properties.code] || 0
-                        }))
-                    }]
-                },
-                options: {
-                    showOutline: true,
-                    showGraticule: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => `${ctx.chart.data.labels[ctx.dataIndex]}: $${ctx.raw.value.toLocaleString()}`
-                            }
-                        }
-                    },
-                    scales: {
-                        xy: { projection: 'albersUsa' },
-                        color: {
-                            quantize: 5,
-                            legend: { position: 'bottom-right', align: 'bottom' },
-                            interpolate: t => Chart.helpers.color('teal').alpha(0.2 + 0.8 * t).rgbString()
-                        }
-                    }
-                }
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-2 py-1">${row.state_name || row.state_code}</td>
+                    <td class="px-2 py-1">$${parseFloat(row.total_sales).toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
             });
         }
 
         async function fetchAndRenderTopBottomProducts() {
             const topProductsList = document.getElementById('topProductsList');
             const bottomProductsList = document.getElementById('bottomProductsList');
+            console.log('Top Products List Element:', topProductsList);
+            console.log('Bottom Products List Element:', bottomProductsList);
             try {
                 // Top 5 products
                 const topRes = await fetchAPI('products/top?direction=desc&limit=5');
+                console.log('Top products API response:', topRes);
                 const topData = topRes.data || [];
                 topProductsList.innerHTML = '';
                 if (!topData.length) {
@@ -227,6 +227,7 @@
             try {
                 // Bottom 5 products
                 const bottomRes = await fetchAPI('products/top?direction=asc&limit=5');
+                console.log('Bottom products API response:', bottomRes);
                 const bottomData = bottomRes.data || [];
                 bottomProductsList.innerHTML = '';
                 if (!bottomData.length) {
@@ -250,55 +251,62 @@
         }
 
         async function fetchAndRenderMLSalesForecast() {
-            const monthly = await fetchAPI('sales/monthly');
-            const histLabels = (monthly.data || []).map(d => d.month);
-            const histSales = (monthly.data || []).map(d => parseFloat(d.total_sales));
-            const mlRes = await fetchAPI('predictions/predicted-sales');
-            const futureSales = (mlRes.data && mlRes.data.future_sales && mlRes.data.future_sales.predictions) ? mlRes.data.future_sales.predictions.map(Number) : [];
-            const futureLabels = futureSales.map((_, i) => `Future ${i + 1}`);
-            const ctx = document.getElementById('mlSalesForecastChart');
-            if (window.mlSalesForecastChart && typeof window.mlSalesForecastChart.destroy === 'function') {
-                window.mlSalesForecastChart.destroy();
-            }
-            window.mlSalesForecastChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: [...histLabels, ...futureLabels],
-                    datasets: [
-                        {
-                            label: 'Historical Sales',
-                            data: [...histSales, ...Array(futureSales.length).fill(null)],
-                            borderColor: '#14b8a6',
-                            backgroundColor: 'rgba(20,184,166,0.1)',
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.4
-                        },
-                        {
-                            label: 'Predicted Sales (ML)',
-                            data: [...Array(histSales.length).fill(null), ...futureSales],
-                            borderColor: '#a21caf',
-                            backgroundColor: 'rgba(162,28,175,0.1)',
-                            borderWidth: 2,
-                            fill: true,
-                            borderDash: [6, 6],
-                            tension: 0.4
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#fff' } },
-                        title: { display: true, text: 'ML Sales Forecast', color: '#fff' }
-                    },
-                    scales: {
-                        x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
-                        y: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
-                    }
+            try {
+                const monthly = await fetchAPI('sales/monthly');
+                const histLabels = (monthly.data || []).map(d => d.month);
+                const histSales = (monthly.data || []).map(d => parseFloat(d.total_sales));
+                const mlRes = await fetchAPI('predictions/predicted-sales');
+                console.log('ML forecast API response:', mlRes);
+                const futureSales = (mlRes.data && mlRes.data.future_sales && mlRes.data.future_sales.predictions) ? mlRes.data.future_sales.predictions.map(Number) : [];
+                const futureLabels = futureSales.map((_, i) => `Future ${i + 1}`);
+                const ctx = document.getElementById('mlSalesForecastChart');
+                if (window.mlSalesForecastChart && typeof window.mlSalesForecastChart.destroy === 'function') {
+                    window.mlSalesForecastChart.destroy();
                 }
-            });
+                window.mlSalesForecastChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [...histLabels, ...futureLabels],
+                        datasets: [
+                            {
+                                label: 'Historical Sales',
+                                data: [...histSales, ...Array(futureSales.length).fill(null)],
+                                borderColor: '#14b8a6',
+                                backgroundColor: 'rgba(20,184,166,0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Predicted Sales (ML)',
+                                data: [...Array(histSales.length).fill(null), ...futureSales],
+                                borderColor: '#a21caf',
+                                backgroundColor: 'rgba(162,28,175,0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                borderDash: [6, 6],
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#fff' } },
+                            title: { display: true, text: 'ML Sales Forecast', color: '#fff' }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
+                            y: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Error rendering ML sales forecast:', e);
+                const ctx = document.getElementById('mlSalesForecastChart');
+                if (ctx) ctx.parentNode.innerHTML += '<div class="text-red-400">Failed to load ML forecast chart.</div>';
+            }
         }
     </script>
 </body>

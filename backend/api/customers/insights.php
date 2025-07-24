@@ -54,7 +54,9 @@ try {
             'total_sales' => (float)$row['Total_Sales'],
             'total_profit' => (float)$row['Total_Profit'],
             'recency' => isset($row['Recency']) ? (int)$row['Recency'] : null,
-            'margin_class' => isset($row['Margin_Class']) ? $row['Margin_Class'] : null
+            'margin_class' => isset($row['Margin_Class']) ? $row['Margin_Class'] : null,
+            'clv' => isset($row['CLV']) ? (float)$row['CLV'] : null,
+            'order_count' => isset($row['Order_Count']) ? (int)$row['Order_Count'] : null
         ];
     }
 

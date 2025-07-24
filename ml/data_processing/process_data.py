@@ -114,6 +114,8 @@ def create_customer_features(df):
     # Add Recency (days since last purchase)
     max_date = df['Order Date'].max()
     customer_features['Recency'] = customer_features['Last_Order_Date'].apply(lambda x: (max_date - x).days)
+    # Add Customer Lifetime Value (CLV)
+    customer_features['CLV'] = customer_features['Avg_Sales'] * customer_features['Order_Count']
     print(f"Customer features shape: {customer_features.shape}")
     return customer_features
 

@@ -34,6 +34,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Fetch and render ML insight widgets
     loadMLInsightWidgets();
+
+    // If on customers.html, enhance with new features
+    if (window.location.pathname.includes('customers.html')) {
+        enhanceCustomerInsightsPage();
+    }
 });
 
 async function loadRecentSalesFeed() {
@@ -1142,4 +1147,118 @@ window.addEventListener('error', function (event) {
 });
 window.addEventListener('unhandledrejection', function (event) {
     if (window.Sentry) Sentry.captureException(event.reason || event);
-}); 
+});
+
+// --- CUSTOMER INSIGHTS PAGE ENHANCEMENTS ---
+async function enhanceCustomerInsightsPage() {
+    // Fetch cluster labels from model_results.json
+    let clusterLabels = [];
+    try {
+        const resp = await fetch('../../data/ml_results/model_results.json');
+        if (resp.ok) {
+            const modelData = await resp.json();
+            if (modelData.customer_segmentation && Array.isArray(modelData.customer_segmentation.cluster_labels)) {
+                clusterLabels = modelData.customer_segmentation.cluster_labels;
+            }
+        }
+    } catch (e) { console.warn('Could not load cluster labels:', e); }
+
+    // Render cluster legend
+    const legendEl = document.getElementById('cluster-legend');
+    if (legendEl && clusterLabels.length) {
+        const colors = ['#14b8a6', '#3b82f6', '#f59e42', '#a855f7', '#ef4444', '#6366f1'];
+        legendEl.innerHTML = clusterLabels.map((label, i) =>
+            `<span class="flex items-center gap-2"><span class="inline-block w-4 h-4 rounded-full" style="background:${colors[i % colors.length]}"></span>${label}</span>`
+        ).join(' ');
+    }
+
+    // Fetch customer insights for churn/top customers
+    let insights = null;
+    try {
+        insights = await fetchAPI('customers/insights');
+    } catch (e) { console.warn('Could not load customer insights:', e); }
+
+    // --- Top Customers Table ---
+    if (insights && insights.data && insights.data.top_customers) {
+        const tbody = document.getElementById('top-customers-tbody');
+        if (tbody) {
+            tbody.innerHTML = insights.data.top_customers.map(c => `
+                <tr>
+                    <td class="px-4 py-2">${c.customer_id}</td>
+                    <td class="px-4 py-2">${formatCurrency(c.total_sales)}</td>
+                    <td class="px-4 py-2">${formatCurrency(c.total_profit)}</td>
+                    <td class="px-4 py-2">${c.recency ?? ''}</td>
+                    <td class="px-4 py-2">${c.margin_class ?? ''}</td>
+                </tr>
+            `).join('');
+        }
+        // Export CSV
+        const exportBtn = document.getElementById('export-top-customers');
+        if (exportBtn) {
+            exportBtn.onclick = function () {
+                exportToCSV(insights.data.top_customers, 'top_customers.csv');
+            };
+        }
+    }
+
+    // --- Churn Risk Table ---
+    // Use recency as a proxy: high recency = high churn risk
+    if (insights && insights.data && insights.data.top_customers) {
+        const tbody = document.getElementById('churn-risk-tbody');
+        if (tbody) {
+            // Sort by recency descending (most days since last order = highest risk)
+            const sorted = [...insights.data.top_customers].sort((a, b) => (b.recency ?? 0) - (a.recency ?? 0));
+            tbody.innerHTML = sorted.map(c => {
+                let risk = 'Low';
+                if (c.recency >= 180) risk = 'High';
+                else if (c.recency >= 90) risk = 'Medium';
+                return `<tr>
+                    <td class="px-4 py-2">${c.customer_id}</td>
+                    <td class="px-4 py-2">${c.recency ?? ''}</td>
+                    <td class="px-4 py-2">${c.order_count ?? ''}</td>
+                    <td class="px-4 py-2">${formatCurrency(c.total_sales)}</td>
+                    <td class="px-4 py-2">${risk}</td>
+                </tr>`;
+            }).join('');
+        }
+    }
+
+    // --- Placeholder for CLV/Churn Data Integration ---
+    // Future: fetch and display CLV/churn risk if available in API/CSV
+
+    // --- Top Customers Table ---
+    if (insights && insights.data && insights.data.top_customers) {
+        // Render CLV chart
+        const clvCtx = document.getElementById('customerLTVChart');
+        if (clvCtx) {
+            const clvData = insights.data.top_customers.map(c => ({
+                customer_id: c.customer_id,
+                clv: c.clv ?? 0
+            }));
+            if (clvCtx._chart) clvCtx._chart.destroy();
+            clvCtx._chart = new Chart(clvCtx, {
+                type: 'bar',
+                data: {
+                    labels: clvData.map(d => d.customer_id),
+                    datasets: [{
+                        label: 'Customer Lifetime Value',
+                        data: clvData.map(d => d.clv),
+                        backgroundColor: '#6366f1',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Top Customers by Lifetime Value', color: '#fff' }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Customer ID', color: '#fff' }, ticks: { color: '#fff' } },
+                        y: { title: { display: true, text: 'CLV ($)', color: '#fff' }, ticks: { color: '#fff' } }
+                    }
+                }
+            });
+        }
+    }
+} 

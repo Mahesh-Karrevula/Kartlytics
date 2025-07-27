@@ -35,6 +35,7 @@ try {
     $rows = readCSV($csv_path);
 
     $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 10;
+    $direction = isset($_GET['direction']) && strtolower($_GET['direction']) === 'asc' ? 'asc' : 'desc';
 
     // Aggregate by product
     $product_data = [];
@@ -73,8 +74,12 @@ try {
         }
     }
     unset($p);
-    // Sort by total_sales desc
-    usort($product_data, function($a, $b) { return $b['total_sales'] <=> $a['total_sales']; });
+    // Sort by total_sales desc or asc based on direction
+    if ($direction === 'asc') {
+        usort($product_data, function($a, $b) { return $a['total_sales'] <=> $b['total_sales']; });
+    } else {
+        usort($product_data, function($a, $b) { return $b['total_sales'] <=> $a['total_sales']; });
+    }
     $data = array_slice(array_values($product_data), 0, $limit);
     echo json_encode([
         'success' => true,

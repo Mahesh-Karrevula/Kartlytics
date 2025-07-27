@@ -100,7 +100,10 @@ try {
         'customer_segments' => $segment_data,
         'regional_performance' => $regional_performance,
         'last_updated' => date('Y-m-d H:i:s'),
-        'data_source' => 'processed_files'
+        'data_source' => 'processed_files',
+        // Add avg_order_value and conversion_rate
+        'avg_order_value' => ($summary['total_orders'] > 0) ? round($summary['total_sales'] / $summary['total_orders'], 2) : 0,
+        'conversion_rate' => 2.5 // Placeholder, update if you have real data
     ];
     echo json_encode([
         'success' => true,

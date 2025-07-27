@@ -29,7 +29,7 @@ Cleans raw sales data, handles missing values, extracts date features, and aggre
 ### ML Pipeline Overview
 
 - Sales Prediction: Linear Regression. Chosen for trend-based forecasting with limited features and interpretability.
-- Profit Prediction: Multiple Linear Regression. Chosen for feature importance and robustness for tabular business data.
+- Profit Prediction: XGBoost Regression. Chosen for handling non-linear relationships and complex feature interactions in profit prediction.
 - Customer Segmentation: K-Means Clustering. Chosen for efficient unsupervised segmentation on numerical features.
 - Profitability Classification: Logistic Regression. Chosen for binary classification and probability estimates.
 - Product Recommendation: Currently recommends top 5 products by sales. Advanced methods planned.

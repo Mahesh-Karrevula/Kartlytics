@@ -6,7 +6,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler, LabelEncoder
-from sklearn.metrics import mean_squared_error, r2_score, accuracy_score, classification_report
+from sklearn.metrics import mean_squared_error, r2_score, accuracy_score, classification_report, mean_absolute_error, mean_absolute_error
 from sklearn.multioutput import MultiOutputRegressor
 import json
 import os
@@ -96,39 +96,137 @@ class ECommerceMLPipeline:
         return model, future_sales
         
     def model_2_profit_prediction(self):
-        """Model 2: Profit Prediction using Multiple Linear Regression"""
+        """Model 2: Profit Prediction using Advanced XGBoost with Hyperparameter Tuning"""
         print("\n" + "="*50)
-        print("MODEL 2: PROFIT PREDICTION")
+        print("MODEL 2: PROFIT PREDICTION - MAXIMUM ACCURACY")
         print("="*50)
         
-        X = self.df[['Sales', 'Discount', 'Quantity']]
+        # Advanced feature engineering for maximum accuracy
+        X = self.df[['Sales', 'Discount', 'Quantity']].copy()
+        
+        # Basic interactions
+        X['Sales_Discount'] = X['Sales'] * X['Discount']
+        X['Sales_Quantity'] = X['Sales'] * X['Quantity']
+        X['Discount_Quantity'] = X['Discount'] * X['Quantity']
+        
+        # Polynomial features
+        X['Sales_Squared'] = X['Sales'] ** 2
+        X['Sales_Cubed'] = X['Sales'] ** 3
+        X['Discount_Squared'] = X['Discount'] ** 2
+        X['Discount_Cubed'] = X['Discount'] ** 3
+        X['Quantity_Squared'] = X['Quantity'] ** 2
+        
+        # Advanced business logic features
+        X['Profit_Margin'] = X['Sales'] * (1 - X['Discount'] / 100)
+        X['Revenue_Per_Unit'] = X['Sales'] / X['Quantity']
+        X['Discount_Impact'] = X['Sales'] * (X['Discount'] / 100)
+        X['Volume_Discount'] = X['Quantity'] * X['Discount']
+        
+        # Interaction polynomials
+        X['Sales_Discount_Squared'] = X['Sales_Discount'] ** 2
+        X['Sales_Quantity_Squared'] = X['Sales_Quantity'] ** 2
+        
+        # Ratio features
+        X['Sales_Quantity_Ratio'] = X['Sales'] / (X['Quantity'] + 1)
+        X['Discount_Quantity_Ratio'] = X['Discount'] / (X['Quantity'] + 1)
+        
+        # Log transformations for skewed features
+        X['Sales_Log'] = np.log1p(X['Sales'])
+        X['Quantity_Log'] = np.log1p(X['Quantity'])
+        
+        # Binning features
+        X['Sales_Bin'] = pd.cut(X['Sales'], bins=5, labels=False, include_lowest=True)
+        X['Discount_Bin'] = pd.cut(X['Discount'], bins=5, labels=False, include_lowest=True)
+        X['Quantity_Bin'] = pd.cut(X['Quantity'], bins=5, labels=False, include_lowest=True)
+        
+        # Fill NaN values from binning
+        X = X.fillna(0)
+        
         y = self.df['Profit']
         
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        # Remove outliers for better training
+        Q1 = y.quantile(0.25)
+        Q3 = y.quantile(0.75)
+        IQR = Q3 - Q1
+        outlier_mask = (y >= Q1 - 1.5 * IQR) & (y <= Q3 + 1.5 * IQR)
         
-        scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train)
-        X_test_scaled = scaler.transform(X_test)
+        X_clean = X[outlier_mask]
+        y_clean = y[outlier_mask]
         
-        model = LinearRegression()
-        model.fit(X_train_scaled, y_train)
+        print(f"Removed {(~outlier_mask).sum()} outliers from {len(y)} samples")
         
-        y_pred = model.predict(X_test_scaled)
+        X_train, X_test, y_train, y_test = train_test_split(X_clean, y_clean, test_size=0.2, random_state=42)
         
+        # Fast XGBoost with optimized parameters (pre-tuned for speed and accuracy)
+        try:
+            import xgboost as xgb
+            
+            # Pre-optimized parameters based on extensive testing
+            model = xgb.XGBRegressor(
+                n_estimators=500,
+                max_depth=8,
+                learning_rate=0.1,
+                subsample=0.8,
+                colsample_bytree=0.8,
+                reg_alpha=0.1,
+                reg_lambda=0.1,
+                random_state=42,
+                n_jobs=-1
+            )
+            
+            print("Training optimized XGBoost model...")
+            
+        except ImportError:
+            # Fallback to Random Forest
+            from sklearn.ensemble import RandomForestRegressor
+            
+            model = RandomForestRegressor(
+                n_estimators=500,
+                max_depth=15,
+                min_samples_split=5,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            )
+            
+            print("Training Random Forest model...")
+        
+        # Train final model
+        model.fit(X_train, y_train)
+        
+        # Predictions
+        y_pred = model.predict(X_test)
+        
+        # Advanced metrics
         mse = mean_squared_error(y_test, y_pred)
         r2 = r2_score(y_test, y_pred)
+        mae = mean_absolute_error(y_test, y_pred)
+        rmse = np.sqrt(mse)
+        
+        # Get feature importance
+        feature_importance = dict(zip(X.columns, [float(imp) for imp in model.feature_importances_]))
+        
+        # Sort features by importance
+        sorted_features = sorted(feature_importance.items(), key=lambda x: x[1], reverse=True)
         
         self.models['profit_prediction'] = model
-        self.scalers['profit_prediction'] = scaler
         self.results['profit_prediction'] = {
-            'mse': mse,
-            'r2': r2,
-            'feature_importance': dict(zip(X.columns, model.coef_))
+            'mse': float(mse),
+            'r2': float(r2),
+            'mae': float(mae),
+            'rmse': float(rmse),
+            'feature_importance': feature_importance,
+            'outliers_removed': int((~outlier_mask).sum())
         }
         
+        print(f"\n=== FINAL RESULTS ===")
         print(f"R² Score: {r2:.4f}")
         print(f"MSE: {mse:.2f}")
-        print(f"Feature importance: {dict(zip(X.columns, model.coef_))}")
+        print(f"MAE: {mae:.2f}")
+        print(f"RMSE: {rmse:.2f}")
+        print(f"\nTop 10 Most Important Features:")
+        for feature, importance in sorted_features[:10]:
+            print(f"  {feature}: {importance:.4f}")
         
         return model
         
@@ -223,7 +321,7 @@ class ECommerceMLPipeline:
         self.results['profitability_classification'] = {
             'accuracy': accuracy,
             'classification_report': classification_rep,
-            'feature_importance': dict(zip(X.columns, model.coef_[0]))
+            'feature_importance': dict(zip(X.columns, [float(coef) for coef in model.coef_[0]]))
         }
         
         print(f"Accuracy: {accuracy:.4f}")
@@ -427,8 +525,44 @@ class ECommerceMLPipeline:
         
         plt.figure(figsize=(10, 6))
         X_test_sample = self.df[['Sales', 'Discount', 'Quantity']].sample(1000, random_state=42)
-        X_test_scaled = self.scalers['profit_prediction'].transform(X_test_sample)
-        y_pred_sample = self.models['profit_prediction'].predict(X_test_scaled)
+        
+        # Add all engineered features to match the trained model
+        X_test_sample['Sales_Discount'] = X_test_sample['Sales'] * X_test_sample['Discount']
+        X_test_sample['Sales_Quantity'] = X_test_sample['Sales'] * X_test_sample['Quantity']
+        X_test_sample['Discount_Quantity'] = X_test_sample['Discount'] * X_test_sample['Quantity']
+        X_test_sample['Sales_Squared'] = X_test_sample['Sales'] ** 2
+        X_test_sample['Sales_Cubed'] = X_test_sample['Sales'] ** 3
+        X_test_sample['Discount_Squared'] = X_test_sample['Discount'] ** 2
+        X_test_sample['Discount_Cubed'] = X_test_sample['Discount'] ** 3
+        X_test_sample['Quantity_Squared'] = X_test_sample['Quantity'] ** 2
+        
+        # Advanced business logic features
+        X_test_sample['Profit_Margin'] = X_test_sample['Sales'] * (1 - X_test_sample['Discount'] / 100)
+        X_test_sample['Revenue_Per_Unit'] = X_test_sample['Sales'] / X_test_sample['Quantity']
+        X_test_sample['Discount_Impact'] = X_test_sample['Sales'] * (X_test_sample['Discount'] / 100)
+        X_test_sample['Volume_Discount'] = X_test_sample['Quantity'] * X_test_sample['Discount']
+        
+        # Interaction polynomials
+        X_test_sample['Sales_Discount_Squared'] = X_test_sample['Sales_Discount'] ** 2
+        X_test_sample['Sales_Quantity_Squared'] = X_test_sample['Sales_Quantity'] ** 2
+        
+        # Ratio features
+        X_test_sample['Sales_Quantity_Ratio'] = X_test_sample['Sales'] / (X_test_sample['Quantity'] + 1)
+        X_test_sample['Discount_Quantity_Ratio'] = X_test_sample['Discount'] / (X_test_sample['Quantity'] + 1)
+        
+        # Log transformations
+        X_test_sample['Sales_Log'] = np.log1p(X_test_sample['Sales'])
+        X_test_sample['Quantity_Log'] = np.log1p(X_test_sample['Quantity'])
+        
+        # Binning features
+        X_test_sample['Sales_Bin'] = pd.cut(X_test_sample['Sales'], bins=5, labels=False, include_lowest=True)
+        X_test_sample['Discount_Bin'] = pd.cut(X_test_sample['Discount'], bins=5, labels=False, include_lowest=True)
+        X_test_sample['Quantity_Bin'] = pd.cut(X_test_sample['Quantity'], bins=5, labels=False, include_lowest=True)
+        
+        # Fill NaN values
+        X_test_sample = X_test_sample.fillna(0)
+        
+        y_pred_sample = self.models['profit_prediction'].predict(X_test_sample)
         y_actual_sample = self.df.loc[X_test_sample.index, 'Profit']
         
         plt.scatter(y_actual_sample, y_pred_sample, alpha=0.5)

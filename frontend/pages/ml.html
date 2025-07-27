@@ -150,48 +150,6 @@
             </div>
         </div>
 
-        <!-- 5. Model Training Controls -->
-        <div class="mb-6">
-            <div class="flex items-center gap-3 mb-4">
-                <i class="fas fa-cogs text-teal-400 text-xl"></i>
-                <h2 class="text-xl font-semibold">Model Training Controls</h2>
-            </div>
-            <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="text-center">
-                        <button id="retrain-sales"
-                            class="w-full bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg transition-colors">
-                            <i class="fas fa-sync-alt mr-2"></i>Retrain Sales Model
-                        </button>
-                    </div>
-                    <div class="text-center">
-                        <button id="retrain-profit"
-                            class="w-full bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg transition-colors">
-                            <i class="fas fa-sync-alt mr-2"></i>Retrain Profit Model
-                        </button>
-                    </div>
-                    <div class="text-center">
-                        <button id="retrain-segmentation"
-                            class="w-full bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg transition-colors">
-                            <i class="fas fa-sync-alt mr-2"></i>Retrain Segmentation
-                        </button>
-                    </div>
-                    <div class="text-center">
-                        <button id="retrain-classification"
-                            class="w-full bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg transition-colors">
-                            <i class="fas fa-sync-alt mr-2"></i>Retrain Classification
-                        </button>
-                    </div>
-                </div>
-                <div id="training-status" class="mt-4 text-center hidden">
-                    <div class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg">
-                        <i class="fas fa-spinner fa-spin"></i>
-                        <span>Training in progress...</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- 6. Model Details Modal -->
         <div id="model-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
             <div class="flex items-center justify-center min-h-screen p-4">
@@ -681,53 +639,6 @@
                     document.getElementById('model-modal').classList.add('hidden');
                 }
             });
-
-            // Retrain buttons
-            document.getElementById('retrain-sales').addEventListener('click', () => retrainModel('sales_prediction'));
-            document.getElementById('retrain-profit').addEventListener('click', () => retrainModel('profit_prediction'));
-            document.getElementById('retrain-segmentation').addEventListener('click', () => retrainModel('customer_segmentation'));
-            document.getElementById('retrain-classification').addEventListener('click', () => retrainModel('profitability_classification'));
-        }
-
-        async function retrainModel(modelId) {
-            const button = document.getElementById(`retrain-${modelId.split('_')[0]}`);
-            const statusDiv = document.getElementById('training-status');
-
-            try {
-                // Show training status
-                button.disabled = true;
-                button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Training...';
-                statusDiv.classList.remove('hidden');
-
-                // Call retrain API
-                const response = await fetch(`${API_BASE_URL}ml/models/${modelId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${API_KEY}`
-                    },
-                    body: JSON.stringify({ action: 'retrain' })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    showMessage('Model retrained successfully!', 'success');
-                    // Reload the panel to get updated data
-                    await loadMLPanel();
-                } else {
-                    throw new Error(result.error);
-                }
-
-            } catch (error) {
-                console.error('Failed to retrain model:', error);
-                showErrorMessage('Failed to retrain model');
-            } finally {
-                // Reset button and hide status
-                button.disabled = false;
-                button.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>Retrain ' + modelId.split('_')[0].charAt(0).toUpperCase() + modelId.split('_')[0].slice(1) + ' Model';
-                statusDiv.classList.add('hidden');
-            }
         }
 
         // Interactive Input Form Functions

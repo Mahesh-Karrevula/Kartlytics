@@ -68,11 +68,8 @@ function predictSales($model, $features) {
     // Apply model performance scaling
     $basePrediction = $prediction * ($model['r2'] ?? 0.5) * 50000;
     
-    // Add some realistic variation based on the model's MSE
-    $variation = sqrt($model['mse'] ?? 1000000) * (rand(-10, 10) / 100);
-    
     return [
-        'prediction' => max(0, $basePrediction + $variation),
+        'prediction' => max(0, $basePrediction),
         'confidence' => $model['r2'] ?? 0.5,
         'metrics' => [
             'r2' => $model['r2'] ?? 0,
@@ -110,11 +107,8 @@ function predictProfit($model, $features) {
     // Apply model performance scaling
     $basePrediction = $prediction * ($model['r2'] ?? 0.5) * 1000;
     
-    // Add realistic variation
-    $variation = sqrt($model['mse'] ?? 100) * (rand(-5, 5) / 100);
-    
     return [
-        'prediction' => max(0, $basePrediction + $variation),
+        'prediction' => max(0, $basePrediction),
         'confidence' => $model['r2'] ?? 0.5,
         'metrics' => [
             'r2' => $model['r2'] ?? 0,

@@ -67,17 +67,25 @@
                     class="rounded px-2 py-1 border border-gray-700 bg-gray-800 text-gray-100">
             </div>
         </div>
+
+        <!-- Enhanced KPI Cards -->
         <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Customer Lifetime Value -->
-            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fas fa-chart-bar text-teal-400 text-xl"></i>
-                    <span class="font-semibold text-lg">Customer Lifetime Value</span>
-                </div>
-                <canvas id="customerLTVChart" class="w-full h-56"></canvas>
+
+        <!-- Customer Insights Summary -->
+        <div
+            class="rounded-2xl p-6 bg-gradient-to-r from-teal-900/30 to-blue-900/30 border border-teal-500/20 shadow-lg mb-8">
+            <div class="flex items-center gap-3 mb-4">
+                <i class="fas fa-lightbulb text-yellow-400 text-xl"></i>
+                <span class="font-semibold text-lg text-teal-300">Key Customer Insights</span>
             </div>
-            <!-- RFM Analysis Chart -->
+            <div id="insights-summary" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- First Row: RFM Analysis and Customer Lifetime Value -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Enhanced RFM Analysis Chart -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-layer-group text-orange-400 text-xl"></i>
@@ -85,6 +93,19 @@
                 </div>
                 <canvas id="rfmChart" class="w-full h-56"></canvas>
             </div>
+
+            <!-- Customer Lifetime Value by Segment -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-chart-bar text-teal-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Customer Lifetime Value by Segment</span>
+                </div>
+                <canvas id="customerLTVChart" class="w-full h-56"></canvas>
+            </div>
+        </div>
+
+        <!-- Second Row: New vs Returning and ML Clusters -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <!-- New vs Returning Customers Chart -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
@@ -93,32 +114,93 @@
                 </div>
                 <canvas id="newReturningChart" class="w-full h-56"></canvas>
             </div>
-            <!-- Customer Segmentation Cluster Plot & Legend -->
+
+            <!-- ML Cluster Analysis -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-project-diagram text-green-400 text-xl"></i>
-                    <span class="font-semibold text-lg">Segmentation Cluster Plot</span>
+                    <span class="font-semibold text-lg">ML Customer Segments</span>
                 </div>
-                <img src="../../data/ml_results/plots/customer_segmentation.png" alt="Customer Segmentation Plot"
-                    class="w-full max-w-2xl mx-auto rounded-lg border border-gray-700 bg-gray-900" />
-                <div id="cluster-legend" class="flex flex-wrap gap-4 mt-4"></div>
+                <canvas id="clusterChart" class="w-full h-56"></canvas>
             </div>
         </div>
-        <!-- Churn Risk Detection -->
+
+        <!-- Third Row: Regional Distribution and RFM Segments -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Regional Distribution -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-map-marker-alt text-purple-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Regional Distribution</span>
+                </div>
+                <canvas id="regionalChart" class="w-full h-56"></canvas>
+            </div>
+
+            <!-- RFM Segment Distribution -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-chart-pie text-yellow-400 text-xl"></i>
+                    <span class="font-semibold text-lg">RFM Segment Distribution</span>
+                </div>
+                <canvas id="rfmSegmentChart" class="w-full h-56"></canvas>
+            </div>
+        </div>
+
+        <!-- Fourth Row: Customer Profitability Analysis -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Profitability by Segment -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-chart-line text-emerald-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Profitability by Segment</span>
+                </div>
+                <canvas id="profitabilityChart" class="w-full h-56"></canvas>
+            </div>
+
+            <!-- Customer Value Distribution -->
+            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-coins text-amber-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Customer Value Distribution</span>
+                </div>
+                <canvas id="valueDistributionChart" class="w-full h-56"></canvas>
+            </div>
+        </div>
+
+        <!-- Customer Segmentation Cluster Plot -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
             <div class="flex items-center gap-3 mb-2">
-                <i class="fas fa-user-slash text-red-400 text-xl"></i>
-                <span class="font-semibold text-lg">Churn Risk Detection</span>
+                <i class="fas fa-project-diagram text-green-400 text-xl"></i>
+                <span class="font-semibold text-lg">Customer Segmentation Visualization</span>
             </div>
-            <div id="churn-risk-table-container">
+            <img src="../../data/ml_results/plots/customer_segmentation.png" alt="Customer Segmentation Plot"
+                class="w-full max-w-4xl mx-auto rounded-lg border border-gray-700 bg-gray-900" />
+            <div id="cluster-legend" class="flex flex-wrap gap-4 mt-4 justify-center"></div>
+        </div>
+
+        <!-- Enhanced Churn Risk Detection -->
+        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-user-slash text-red-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Churn Risk Detection</span>
+                </div>
+                <button id="export-churn-risk"
+                    class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded shadow transition-all">
+                    <i class="fas fa-file-csv mr-2"></i>Export CSV
+                </button>
+            </div>
+            <div class="overflow-x-auto">
                 <table id="churn-risk-table" class="min-w-full text-sm text-left">
                     <thead class="bg-gray-700 text-gray-200">
                         <tr>
                             <th class="px-4 py-2">Customer ID</th>
-                            <th class="px-4 py-2">Recency</th>
+                            <th class="px-4 py-2">Recency (Days)</th>
                             <th class="px-4 py-2">Order Count</th>
                             <th class="px-4 py-2">Total Sales</th>
-                            <th class="px-4 py-2">Churn Risk</th>
+                            <th class="px-4 py-2">Total Profit</th>
+                            <th class="px-4 py-2">RFM Score</th>
+                            <th class="px-4 py-2">Risk Level</th>
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="churn-risk-tbody">
@@ -127,14 +209,18 @@
                 </table>
             </div>
         </div>
-        <!-- Top Customers List + Export -->
+
+        <!-- Enhanced Top Customers List -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
-            <div class="flex items-center gap-3 mb-2">
-                <i class="fas fa-crown text-yellow-400 text-xl"></i>
-                <span class="font-semibold text-lg">Top Customers</span>
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-crown text-yellow-400 text-xl"></i>
+                    <span class="font-semibold text-lg">Top Customers</span>
+                </div>
                 <button id="export-top-customers"
-                    class="ml-auto px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded shadow transition-all"><i
-                        class="fas fa-file-csv mr-2"></i>Export CSV</button>
+                    class="px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded shadow transition-all">
+                    <i class="fas fa-file-csv mr-2"></i>Export CSV
+                </button>
             </div>
             <div class="overflow-x-auto">
                 <table id="top-customers-table" class="min-w-full text-sm text-left">
@@ -143,8 +229,11 @@
                             <th class="px-4 py-2">Customer ID</th>
                             <th class="px-4 py-2">Total Sales</th>
                             <th class="px-4 py-2">Total Profit</th>
+                            <th class="px-4 py-2">CLV</th>
                             <th class="px-4 py-2">Recency</th>
-                            <th class="px-4 py-2">Margin Class</th>
+                            <th class="px-4 py-2">RFM Score</th>
+                            <th class="px-4 py-2">Segment</th>
+                            <th class="px-4 py-2">Cluster</th>
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="top-customers-tbody">
@@ -153,84 +242,44 @@
                 </table>
             </div>
         </div>
-        <!-- Placeholder for CLV and Churn Risk Data Integration -->
-        <div id="clv-churn-placeholders" class="hidden"></div>
+
+        <!-- RFM Analysis Table -->
+        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-table text-indigo-400 text-xl"></i>
+                    <span class="font-semibold text-lg">RFM Analysis Details</span>
+                </div>
+                <button id="export-rfm-table"
+                    class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded shadow transition-all">
+                    <i class="fas fa-file-csv mr-2"></i>Export CSV
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="rfm-table" class="min-w-full text-sm text-left">
+                    <thead class="bg-gray-700 text-gray-200">
+                        <tr>
+                            <th class="px-4 py-2">Customer ID</th>
+                            <th class="px-4 py-2">Recency</th>
+                            <th class="px-4 py-2">Frequency</th>
+                            <th class="px-4 py-2">Monetary</th>
+                            <th class="px-4 py-2">RFM Score</th>
+                            <th class="px-4 py-2">RFM Segment</th>
+                            <th class="px-4 py-2">CLV</th>
+                            <th class="px-4 py-2">Region</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-gray-800 text-gray-100" id="rfm-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
-    <script src="../js/dashboard.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', async function () {
-            const insights = await fetchAPI('customers/insights');
-            renderKPIs({ total_customers: insights.data.total_customers }, 'kpi-cards');
-            // RFM Analysis
-            if (insights.data.top_customers && insights.data.top_customers.length) {
-                const rfmData = insights.data.top_customers.map(c => ({
-                    recency: c.recency,
-                    frequency: c.order_count || 1,
-                    monetary: c.total_sales || 1,
-                    customer_id: c.customer_id
-                }));
-                const rfmCtx = document.getElementById('rfmChart');
-                if (rfmCtx) {
-                    if (rfmCtx._chart) rfmCtx._chart.destroy();
-                    rfmCtx._chart = new Chart(rfmCtx, {
-                        type: 'scatter',
-                        data: {
-                            datasets: [{
-                                label: 'Customers',
-                                data: rfmData.map(d => ({ x: d.frequency, y: d.monetary, r: Math.max(3, 15 - d.recency / 10) })),
-                                backgroundColor: '#14b8a6',
-                                pointRadius: rfmData.map(d => Math.max(3, 15 - d.recency / 10)),
-                                pointHoverRadius: 8
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { display: false },
-                                title: { display: true, text: 'RFM (Frequency vs Monetary, size=Recency)', color: '#fff' }
-                            },
-                            scales: {
-                                x: { title: { display: true, text: 'Frequency (Orders)', color: '#fff' }, ticks: { color: '#fff' } },
-                                y: { title: { display: true, text: 'Monetary (Total Sales)', color: '#fff' }, ticks: { color: '#fff' } }
-                            }
-                        }
-                    });
-                }
-            }
-            // New vs Returning Customers (simulate with available data)
-            if (insights.data.top_customers && insights.data.top_customers.length) {
-                // Simulate: treat top 20% as new, rest as returning (for demo)
-                const total = insights.data.top_customers.length;
-                const newCount = Math.ceil(total * 0.2);
-                const returningCount = total - newCount;
-                const newReturningCtx = document.getElementById('newReturningChart');
-                if (newReturningCtx) {
-                    if (newReturningCtx._chart) newReturningCtx._chart.destroy();
-                    newReturningCtx._chart = new Chart(newReturningCtx, {
-                        type: 'doughnut',
-                        data: {
-                            labels: ['New', 'Returning'],
-                            datasets: [{
-                                data: [newCount, returningCount],
-                                backgroundColor: ['#38bdf8', '#6366f1'],
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'bottom', labels: { color: '#fff' } },
-                                title: { display: true, text: 'New vs Returning Customers (Demo)', color: '#fff' }
-                            }
-                        }
-                    });
-                }
-            }
-        });
-    </script>
+    <script src="../js/customers.js"></script>
 </body>
 
 </html>

@@ -502,8 +502,42 @@
             }
         }
 
-        function renderSampleDataWithFallback(inputContainer, outputContainer) {
-            // Use real data from sales prediction model if available
+        async function renderSampleDataWithFallback(inputContainer, outputContainer) {
+            try {
+                // Get real prediction using the fast API
+                const response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model_id: 'sales_prediction',
+                        features: {
+                            'Month_Num': 12,
+                            'Season': 'Winter',
+                            'Quantity': 5,
+                            'Order ID': 'CA-2017-123456'
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        const realData = {
+                            input_features: result.data.input_features,
+                            output: result.data.prediction,
+                            confidence: result.data.confidence
+                        };
+                        renderSampleData(realData, inputContainer, outputContainer);
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to get real sample data:', error);
+            }
+
+            // Fallback to model-based data if API fails
             const salesModel = currentModels.find(m => m.id === 'sales_prediction');
             if (salesModel) {
                 const realData = {
@@ -820,67 +854,40 @@
                     };
                 }
 
-                // Calculate prediction based on model type and feature importance
-                let prediction = calculatePrediction(model, inputData);
+                // Use the fast prediction API
+                const response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model_id: modelId,
+                        features: inputData
+                    })
+                });
 
-                // Display results
-                displayPredictionResults(resultsContainer, model, inputData, prediction);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Prediction failed');
+                }
+
+                // Display results using real prediction data
+                displayPredictionResults(resultsContainer, model, inputData, result.data);
 
             } catch (error) {
                 console.error('Failed to get prediction:', error);
-                showErrorMessage('Failed to calculate prediction');
+                showErrorMessage('Failed to get prediction: ' + error.message);
             }
         }
 
-        function calculatePrediction(model, inputData) {
-            if (!model.feature_importance) {
-                return { prediction: 0, confidence: 0.5 };
-            }
 
-            let prediction = 0;
-            let totalWeight = 0;
 
-            // Calculate weighted prediction based on feature importance
-            Object.entries(model.feature_importance).forEach(([feature, importance]) => {
-                if (inputData[feature] !== undefined) {
-                    // Normalize input value and apply feature importance
-                    let normalizedValue = inputData[feature];
-
-                    // Apply different scaling for different features
-                    if (feature.includes('Sales') || feature.includes('Profit')) {
-                        normalizedValue = inputData[feature] / 1000; // Scale down large values
-                    } else if (feature === 'Discount') {
-                        normalizedValue = inputData[feature] / 100; // Convert percentage to decimal
-                    } else if (feature === 'Quantity') {
-                        normalizedValue = inputData[feature] / 10; // Scale down quantity
-                    } else if (feature === 'Month_Num') {
-                        normalizedValue = inputData[feature] / 12; // Normalize to 0-1
-                    }
-
-                    prediction += normalizedValue * importance;
-                    totalWeight += Math.abs(importance);
-                }
-            });
-
-            // Apply model-specific adjustments
-            if (model.type === 'regression') {
-                // For regression, use R² as base multiplier
-                prediction = prediction * (model.metrics.r2 || 0.5) * 1000;
-            } else if (model.type === 'classification') {
-                // For classification, convert to probability
-                prediction = Math.max(0, Math.min(1, prediction / totalWeight));
-            } else if (model.type === 'clustering') {
-                // For clustering, determine cluster based on input similarity
-                prediction = Math.floor(Math.abs(prediction) % 4); // 4 clusters
-            }
-
-            return {
-                prediction: prediction,
-                confidence: model.metrics.r2 || model.metrics.accuracy || 0.5
-            };
-        }
-
-        function displayPredictionResults(resultsContainer, model, inputData, prediction) {
+        function displayPredictionResults(resultsContainer, model, inputData, predictionData) {
             if (!resultsContainer) return;
 
             let resultHTML = `
@@ -907,15 +914,19 @@
                 resultHTML += `
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">Predicted Value:</span>
-                        <span class="text-lg font-bold text-teal-400">$${prediction.prediction.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                        <span class="text-lg font-bold text-teal-400">$${predictionData.prediction.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">Confidence:</span>
-                        <span class="text-sm font-mono text-green-400">${(prediction.confidence * 100).toFixed(1)}%</span>
+                        <span class="text-sm font-mono text-green-400">${(predictionData.confidence * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300">Model R²:</span>
+                        <span class="text-sm font-mono text-blue-400">${(predictionData.model_metrics.r2 * 100).toFixed(1)}%</span>
                     </div>
                 `;
             } else if (model.type === 'classification') {
-                const isProfitable = prediction.prediction > 0.5;
+                const isProfitable = predictionData.is_profitable || predictionData.prediction > 0.5;
                 resultHTML += `
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">Classification:</span>
@@ -923,19 +934,26 @@
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">Probability:</span>
-                        <span class="text-sm font-mono text-blue-400">${(prediction.prediction * 100).toFixed(1)}%</span>
+                        <span class="text-sm font-mono text-blue-400">${(predictionData.prediction * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300">Model Accuracy:</span>
+                        <span class="text-sm font-mono text-green-400">${(predictionData.model_metrics.accuracy * 100).toFixed(1)}%</span>
                     </div>
                 `;
             } else if (model.type === 'clustering') {
-                const clusters = ['Low-Value Frequent', 'Low-Value Occasional', 'High-Value Frequent', 'Low-Value Occasional'];
                 resultHTML += `
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">Customer Segment:</span>
-                        <span class="text-lg font-bold text-purple-400">${clusters[prediction.prediction]}</span>
+                        <span class="text-lg font-bold text-purple-400">${predictionData.segment_name || 'Unknown'}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">Segment ID:</span>
-                        <span class="text-sm font-mono text-purple-400">${prediction.prediction}</span>
+                        <span class="text-sm font-mono text-purple-400">${predictionData.prediction}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300">Confidence:</span>
+                        <span class="text-sm font-mono text-green-400">${(predictionData.confidence * 100).toFixed(1)}%</span>
                     </div>
                 `;
             }

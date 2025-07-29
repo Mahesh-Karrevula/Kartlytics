@@ -58,16 +58,23 @@ async function fetchAndRenderKPICards() {
         const json = await res.json();
         if (!json.success) throw new Error(json.error || 'Failed to load KPIs');
         const d = json.data;
+
+        // Calculate profit metrics
+        const totalProfit = d.total_profit; // Total profit
+        const avgProfitPerOrder = d.avg_profit_per_order ? d.avg_profit_per_order.toFixed(2) : '0.00';
+
         const cards = [
-            { label: 'Gross Profit', value: d.total_profit, icon: 'fa-coins', color: 'orange-400' },
-            { label: 'Net Profit', value: d.total_profit, icon: 'fa-money-bill-wave', color: 'green-400' },
+            { label: 'Total Profit', value: '$' + totalProfit.toLocaleString(), icon: 'fa-coins', color: 'green-400' },
             { label: 'Profit Margin', value: d.profit_margin + '%', icon: 'fa-percent', color: 'yellow-400' },
-            { label: 'Avg. Profit/Order', value: d.avg_profit_per_order, icon: 'fa-receipt', color: 'cyan-400' }
+            { label: 'Avg. Profit/Order', value: '$' + avgProfitPerOrder, icon: 'fa-receipt', color: 'cyan-400' },
+            { label: 'Total Orders', value: d.total_orders.toLocaleString(), icon: 'fa-shopping-cart', color: 'blue-400' }
         ];
         cards.forEach(card => {
+            const noteHtml = card.note ? `<div class="text-xs text-gray-500 mt-1">${card.note}</div>` : '';
             kpiDiv.innerHTML += `<div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-${card.color} bg-gray-800/70 shadow-lg">
                 <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">${card.label}</span><i class="fas ${card.icon} text-${card.color}"></i></div>
                 <span class="text-3xl font-bold">${card.value}</span>
+                ${noteHtml}
             </div>`;
         });
     } catch (e) {

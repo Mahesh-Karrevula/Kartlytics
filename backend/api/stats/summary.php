@@ -95,6 +95,7 @@ try {
         'total_orders' => $summary['total_orders'],
         'total_customers' => $summary['total_customers'],
         'profit_margin' => $summary['total_sales'] > 0 ? round($summary['total_profit'] / $summary['total_sales'] * 100, 2) : 0,
+        'avg_profit_per_order' => ($summary['total_orders'] > 0) ? round($summary['total_profit'] / $summary['total_orders'], 2) : 0,
         'top_category' => $top_category,
         'top_category_sales' => $top_category_sales,
         'customer_segments' => $segment_data,

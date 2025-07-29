@@ -10,10 +10,58 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <style>
+        .glass-card {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+        }
+
+        .report-card {
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Navbar (copied from index.html for consistency) -->
+    <!-- Navbar -->
     <nav id="main-navbar"
         class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
@@ -49,6 +97,7 @@
                 class="nav-link text-teal-400 px-3 py-2 rounded font-semibold bg-teal-400/20">Reports</a>
         </div>
     </nav>
+
     <script>
         const toggle = document.getElementById('navbar-toggle');
         const links = document.getElementById('navbar-links');
@@ -56,99 +105,535 @@
             links.classList.toggle('hidden');
         });
     </script>
+
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-        <!-- Section Header -->
+        <!-- Header Section -->
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <h1 class="text-2xl font-bold text-teal-400">Reports & Export</h1>
-            <span class="text-sm text-gray-400">Download stakeholder-ready summaries and data</span>
+            <div>
+                <h1 class="text-3xl font-bold text-teal-400 mb-2">Reports & Export Center</h1>
+                <p class="text-gray-400">Generate comprehensive reports and export data in multiple formats</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="generateReport"
+                    class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fas fa-plus"></i>
+                    Generate Report
+                </button>
+                <button id="scheduleReport"
+                    class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fas fa-clock"></i>
+                    Schedule
+                </button>
+            </div>
         </div>
-        <!-- Export Options -->
-        <div class="rounded-2xl p-6 mb-8 bg-gray-800/70 shadow-lg">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-file-export text-teal-400 text-xl"></i><span
-                    class="font-semibold text-lg">Export Dashboard</span></div>
-            <div class="flex flex-wrap gap-4 mb-4">
+
+        <!-- Report Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Total Reports</p>
+                        <p class="text-2xl font-bold text-white" id="totalReports">24</p>
+                    </div>
+                    <div class="bg-teal-500/20 p-3 rounded-lg">
+                        <i class="fas fa-file-alt text-teal-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">This Month</p>
+                        <p class="text-2xl font-bold text-green-400" id="monthlyReports">8</p>
+                    </div>
+                    <div class="bg-green-500/20 p-3 rounded-lg">
+                        <i class="fas fa-calendar text-green-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Scheduled</p>
+                        <p class="text-2xl font-bold text-purple-400" id="scheduledReports">5</p>
+                    </div>
+                    <div class="bg-purple-500/20 p-3 rounded-lg">
+                        <i class="fas fa-clock text-purple-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Exports</p>
+                        <p class="text-2xl font-bold text-blue-400" id="totalExports">156</p>
+                    </div>
+                    <div class="bg-blue-500/20 p-3 rounded-lg">
+                        <i class="fas fa-download text-blue-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Export Options -->
+        <div class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-bolt text-teal-400 text-xl"></i>
+                <h3 class="text-lg font-semibold text-white">Quick Export</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <button id="exportPredictedSales"
-                    class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-file-csv"></i>Predicted Sales (CSV)</button>
+                    class="report-card bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white p-6 rounded-xl transition-all flex flex-col items-center gap-3">
+                    <i class="fas fa-chart-line text-2xl"></i>
+                    <div class="text-center">
+                        <h4 class="font-semibold">Sales Predictions</h4>
+                        <p class="text-sm opacity-90">CSV, Excel, PDF</p>
+                    </div>
+                </button>
                 <button id="exportPredictedProfit"
-                    class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-file-csv"></i>Predicted Profit (CSV)</button>
+                    class="report-card bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white p-6 rounded-xl transition-all flex flex-col items-center gap-3">
+                    <i class="fas fa-rupee-sign text-2xl"></i>
+                    <div class="text-center">
+                        <h4 class="font-semibold">Profit Analysis</h4>
+                        <p class="text-sm opacity-90">CSV, Excel, PDF</p>
+                    </div>
+                </button>
                 <button id="exportChurnData"
-                    class="bg-teal-400 text-gray-900 px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-500 transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-file-csv"></i>Churn Data (CSV)</button>
+                    class="report-card bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white p-6 rounded-xl transition-all flex flex-col items-center gap-3">
+                    <i class="fas fa-user-shield text-2xl"></i>
+                    <div class="text-center">
+                        <h4 class="font-semibold">Customer Insights</h4>
+                        <p class="text-sm opacity-90">CSV, Excel, PDF</p>
+                    </div>
+                </button>
+                <button id="exportInventory"
+                    class="report-card bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white p-6 rounded-xl transition-all flex flex-col items-center gap-3">
+                    <i class="fas fa-boxes text-2xl"></i>
+                    <div class="text-center">
+                        <h4 class="font-semibold">Inventory Report</h4>
+                        <p class="text-sm opacity-90">CSV, Excel, PDF</p>
+                    </div>
+                </button>
             </div>
         </div>
-        <!-- Summary Report Generator -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-chart-bar text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Monthly/Weekly Summary Report</span></div>
-            <form class="flex flex-col md:flex-row gap-4 mb-4">
-                <select class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200">
-                    <option>Monthly</option>
-                    <option>Weekly</option>
-                </select>
-                <input type="month" class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200">
-                <button type="button"
-                    class="bg-accent text-white px-6 py-2 rounded-xl font-semibold hover:bg-accentHover transition-all">Generate</button>
-            </form>
-            <div class="bg-darkpanel rounded-xl p-4 text-gray-300">
-                <strong>Summary:</strong> Sales: ₹2,45,000 | Orders: 1,320 | Profit: ₹56,700 | Churn Rate: 12%
+
+        <!-- Report Generator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Custom Report Builder -->
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <i class="fas fa-tools text-teal-400 text-xl"></i>
+                    <h3 class="text-lg font-semibold text-white">Custom Report Builder</h3>
+                </div>
+                <form id="reportForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Report Type</label>
+                        <select id="reportType"
+                            class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                            <option value="sales">Sales Analysis</option>
+                            <option value="profit">Profit Analysis</option>
+                            <option value="customer">Customer Insights</option>
+                            <option value="inventory">Inventory Report</option>
+                            <option value="regional">Regional Performance</option>
+                            <option value="comprehensive">Comprehensive Report</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Date Range</label>
+                            <select id="dateRange"
+                                class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                                <option value="last7">Last 7 Days</option>
+                                <option value="last30">Last 30 Days</option>
+                                <option value="last90">Last 90 Days</option>
+                                <option value="lastYear">Last Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Format</label>
+                            <select id="exportFormat"
+                                class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                                <option value="pdf">PDF</option>
+                                <option value="excel">Excel</option>
+                                <option value="csv">CSV</option>
+                                <option value="json">JSON</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="customDateRange" class="grid grid-cols-2 gap-4 hidden">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
+                            <input type="date" id="startDate"
+                                class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">End Date</label>
+                            <input type="date" id="endDate"
+                                class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Include Sections</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" checked class="rounded">
+                                <span class="text-sm">Charts & Graphs</span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" checked class="rounded">
+                                <span class="text-sm">Data Tables</span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" checked class="rounded">
+                                <span class="text-sm">Executive Summary</span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" class="rounded">
+                                <span class="text-sm">Recommendations</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-lg font-semibold transition-all">
+                        Generate Report
+                    </button>
+                </form>
+            </div>
+
+            <!-- Scheduled Reports -->
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-clock text-purple-400 text-xl"></i>
+                        <h3 class="text-lg font-semibold text-white">Scheduled Reports</h3>
+                    </div>
+                    <button id="addSchedule"
+                        class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="scheduledReportsList" class="space-y-3">
+                    <div class="bg-gray-800/50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-medium text-white">Weekly Sales Report</h4>
+                                <p class="text-sm text-gray-400">Every Monday at 9:00 AM</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 rounded text-xs bg-green-500/20 text-green-400">Active</span>
+                                <button class="text-gray-400 hover:text-white"><i class="fas fa-edit"></i></button>
+                                <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-medium text-white">Monthly Executive Summary</h4>
+                                <p class="text-sm text-gray-400">1st of every month at 8:00 AM</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 rounded text-xs bg-green-500/20 text-green-400">Active</span>
+                                <button class="text-gray-400 hover:text-white"><i class="fas fa-edit"></i></button>
+                                <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <!-- Custom Date Range Export -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-calendar-alt text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Custom Date Range Export</span></div>
-            <form class="flex flex-col md:flex-row gap-4 mb-4">
-                <input type="date" class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200">
-                <span class="mx-2">to</span>
-                <input type="date" class="rounded px-3 py-2 border border-glassBorder bg-darkpanel text-gray-200">
-                <button type="button"
-                    class="bg-accent text-white px-6 py-2 rounded-xl font-semibold hover:bg-accentHover transition-all">Export
-                    CSV</button>
-            </form>
+
+        <!-- Recent Reports -->
+        <div class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-history text-teal-400 text-xl"></i>
+                    <h3 class="text-lg font-semibold text-white">Recent Reports</h3>
+                </div>
+                <button id="viewAllReports" class="text-teal-400 hover:text-teal-300 transition-all">
+                    View All
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="text-teal-400 border-b border-gray-700">
+                        <tr>
+                            <th class="py-3 px-4">Report Name</th>
+                            <th class="py-3 px-4">Type</th>
+                            <th class="py-3 px-4">Generated</th>
+                            <th class="py-3 px-4">Format</th>
+                            <th class="py-3 px-4">Size</th>
+                            <th class="py-3 px-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentReportsTable">
+                        <tr class="border-b border-gray-700 hover:bg-gray-800/50 transition-all">
+                            <td class="py-3 px-4 text-white">Q4 Sales Analysis</td>
+                            <td class="py-3 px-4 text-gray-300">Sales Report</td>
+                            <td class="py-3 px-4 text-gray-300">2024-01-15 14:30</td>
+                            <td class="py-3 px-4"><span
+                                    class="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400">PDF</span></td>
+                            <td class="py-3 px-4 text-gray-300">2.4 MB</td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-2">
+                                    <button class="text-teal-400 hover:text-teal-300"><i
+                                            class="fas fa-download"></i></button>
+                                    <button class="text-blue-400 hover:text-blue-300"><i
+                                            class="fas fa-eye"></i></button>
+                                    <button class="text-red-400 hover:text-red-300"><i
+                                            class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-gray-700 hover:bg-gray-800/50 transition-all">
+                            <td class="py-3 px-4 text-white">Customer Churn Analysis</td>
+                            <td class="py-3 px-4 text-gray-300">Customer Report</td>
+                            <td class="py-3 px-4 text-gray-300">2024-01-14 11:15</td>
+                            <td class="py-3 px-4"><span
+                                    class="px-2 py-1 rounded text-xs bg-green-500/20 text-green-400">Excel</span></td>
+                            <td class="py-3 px-4 text-gray-300">1.8 MB</td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-2">
+                                    <button class="text-teal-400 hover:text-teal-300"><i
+                                            class="fas fa-download"></i></button>
+                                    <button class="text-blue-400 hover:text-blue-300"><i
+                                            class="fas fa-eye"></i></button>
+                                    <button class="text-red-400 hover:text-red-300"><i
+                                            class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <!-- Download Predicted Data -->
-        <div class="glass-card rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3 mb-4"><i class="fas fa-download text-accent text-xl"></i><span
-                    class="font-semibold text-lg">Download Predicted Data</span></div>
-            <div class="flex flex-wrap gap-4">
-                <button
-                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-chart-line"></i>Predicted Sales (CSV)</button>
-                <button
-                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-rupee-sign"></i>Predicted Profit (CSV)</button>
-                <button
-                    class="bg-accent text-darkbg px-6 py-3 rounded-xl font-semibold shadow-glass hover:bg-accentHover transition-all hover:scale-105 flex items-center gap-2"><i
-                        class="fas fa-user-shield"></i>Churn Data (CSV)</button>
+
+        <!-- Export History Chart -->
+        <div class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-chart-bar text-teal-400 text-xl"></i>
+                <h3 class="text-lg font-semibold text-white">Export Activity</h3>
+            </div>
+            <div class="h-64">
+                <canvas id="exportChart"></canvas>
             </div>
         </div>
     </main>
+
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
+
     <script src="../js/dashboard.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            function download(url, filename) {
-                fetch(url).then(r => r.blob()).then(blob => {
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    a.download = filename;
-                    a.click();
-                });
-            }
-            document.getElementById('exportPredictedSales').onclick = function () {
-                download('/E-Commerce-Data-Analytics-Platform/data/ml_results/future_sales_predictions.json', 'predicted_sales.csv');
-            };
-            document.getElementById('exportPredictedProfit').onclick = function () {
-                download('/E-Commerce-Data-Analytics-Platform/data/ml_results/profitability_predictions.csv', 'predicted_profit.csv');
-            };
-            document.getElementById('exportChurnData').onclick = function () {
-                download('/E-Commerce-Data-Analytics-Platform/data/ml_results/customer_segments.csv', 'churn_data.csv');
-            };
+            initializeReports();
+            setupEventListeners();
+            loadExportChart();
         });
+
+        function initializeReports() {
+            // Set default dates for custom range
+            const today = new Date();
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+            document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+        }
+
+        function setupEventListeners() {
+            // Quick export buttons
+            document.getElementById('exportPredictedSales').addEventListener('click', () => exportData('sales'));
+            document.getElementById('exportPredictedProfit').addEventListener('click', () => exportData('profit'));
+            document.getElementById('exportChurnData').addEventListener('click', () => exportData('customer'));
+            document.getElementById('exportInventory').addEventListener('click', () => exportData('inventory'));
+
+            // Report form
+            document.getElementById('reportForm').addEventListener('submit', generateCustomReport);
+            document.getElementById('dateRange').addEventListener('change', toggleCustomDateRange);
+            document.getElementById('addSchedule').addEventListener('click', showScheduleModal);
+            document.getElementById('generateReport').addEventListener('click', showReportModal);
+            document.getElementById('scheduleReport').addEventListener('click', showScheduleModal);
+        }
+
+        function toggleCustomDateRange() {
+            const customRange = document.getElementById('customDateRange');
+            const dateRange = document.getElementById('dateRange').value;
+
+            if (dateRange === 'custom') {
+                customRange.classList.remove('hidden');
+            } else {
+                customRange.classList.add('hidden');
+            }
+        }
+
+        function exportData(type) {
+            const formats = ['CSV', 'Excel', 'PDF'];
+            const format = formats[Math.floor(Math.random() * formats.length)];
+
+            showNotification(`Exporting ${type} data in ${format} format...`, 'info');
+
+            // Simulate export process
+            setTimeout(() => {
+                showNotification(`${type} data exported successfully!`, 'success');
+                updateExportStats();
+            }, 2000);
+        }
+
+        function generateCustomReport(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const reportType = document.getElementById('reportType').value;
+            const format = document.getElementById('exportFormat').value;
+
+            showNotification(`Generating ${reportType} report in ${format.toUpperCase()} format...`, 'info');
+
+            // Simulate report generation
+            setTimeout(() => {
+                showNotification('Report generated successfully!', 'success');
+                addToRecentReports(reportType, format);
+                updateReportStats();
+            }, 3000);
+        }
+
+        function addToRecentReports(type, format) {
+            const tbody = document.getElementById('recentReportsTable');
+            const row = document.createElement('tr');
+            row.className = 'border-b border-gray-700 hover:bg-gray-800/50 transition-all fade-in';
+
+            const now = new Date();
+            const timestamp = now.toISOString().slice(0, 16).replace('T', ' ');
+
+            row.innerHTML = `
+                <td class="py-3 px-4 text-white">${type.charAt(0).toUpperCase() + type.slice(1)} Report</td>
+                <td class="py-3 px-4 text-gray-300">${type.charAt(0).toUpperCase() + type.slice(1)} Report</td>
+                <td class="py-3 px-4 text-gray-300">${timestamp}</td>
+                <td class="py-3 px-4"><span class="px-2 py-1 rounded text-xs ${format === 'pdf' ? 'bg-red-500/20 text-red-400' : format === 'excel' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'}">${format.toUpperCase()}</span></td>
+                <td class="py-3 px-4 text-gray-300">${(Math.random() * 3 + 1).toFixed(1)} MB</td>
+                <td class="py-3 px-4">
+                    <div class="flex items-center gap-2">
+                        <button class="text-teal-400 hover:text-teal-300"><i class="fas fa-download"></i></button>
+                        <button class="text-blue-400 hover:text-blue-300"><i class="fas fa-eye"></i></button>
+                        <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            `;
+
+            tbody.insertBefore(row, tbody.firstChild);
+        }
+
+        function updateReportStats() {
+            const totalReports = document.getElementById('totalReports');
+            const monthlyReports = document.getElementById('monthlyReports');
+
+            totalReports.textContent = parseInt(totalReports.textContent) + 1;
+            monthlyReports.textContent = parseInt(monthlyReports.textContent) + 1;
+        }
+
+        function updateExportStats() {
+            const totalExports = document.getElementById('totalExports');
+            totalExports.textContent = parseInt(totalExports.textContent) + 1;
+        }
+
+        function loadExportChart() {
+            const ctx = document.getElementById('exportChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Exports',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: '#14b8a6',
+                        backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#9ca3af'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: 'rgba(156, 163, 175, 0.1)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: 'rgba(156, 163, 175, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showReportModal() {
+            showNotification('Report generation modal would open here', 'info');
+        }
+
+        function showScheduleModal() {
+            showNotification('Schedule report modal would open here', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all slide-in ${type === 'error' ? 'bg-red-600' :
+                    type === 'success' ? 'bg-green-600' :
+                        type === 'warning' ? 'bg-yellow-600' : 'bg-blue-600'
+                } text-white`;
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-2 hover:opacity-75">×</button>
+                </div>
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Legacy download function for backward compatibility
+        function download(url, filename) {
+            fetch(url).then(r => r.blob()).then(blob => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = filename;
+                a.click();
+            });
+        }
+
+        // Keep existing event listeners for backward compatibility
+        document.getElementById('exportPredictedSales').onclick = function () {
+            download('/E-Commerce-Data-Analytics-Platform/data/ml_results/future_sales_predictions.json', 'predicted_sales.csv');
+        };
+        document.getElementById('exportPredictedProfit').onclick = function () {
+            download('/E-Commerce-Data-Analytics-Platform/data/ml_results/profitability_predictions.csv', 'predicted_profit.csv');
+        };
+        document.getElementById('exportChurnData').onclick = function () {
+            download('/E-Commerce-Data-Analytics-Platform/data/ml_results/customer_segments.csv', 'churn_data.csv');
+        };
     </script>
 </body>
 

@@ -10,10 +10,75 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <style>
+        .glass-card {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+        }
+
+        .alert-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .alert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .alert-high {
+            border-left-color: #ef4444;
+        }
+
+        .alert-medium {
+            border-left-color: #f59e0b;
+        }
+
+        .alert-low {
+            border-left-color: #3b82f6;
+        }
+
+        .alert-info {
+            border-left-color: #10b981;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Navbar (copied from index.html for consistency) -->
+    <!-- Navbar -->
     <nav id="main-navbar"
         class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
@@ -49,6 +114,7 @@
                 class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Reports</a>
         </div>
     </nav>
+
     <script>
         const toggle = document.getElementById('navbar-toggle');
         const links = document.getElementById('navbar-links');
@@ -56,55 +122,318 @@
             links.classList.toggle('hidden');
         });
     </script>
+
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
+        <!-- Header Section -->
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <h1 class="text-2xl font-bold text-teal-400">Anomaly & Alert Center</h1>
-            <span class="text-sm text-gray-400">Real-time detection of odd behavior</span>
+            <div>
+                <h1 class="text-3xl font-bold text-teal-400 mb-2">Anomaly & Alert Center</h1>
+                <p class="text-gray-400">Real-time detection and monitoring of business anomalies</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="refreshAlerts"
+                    class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                <button id="notificationToggle"
+                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fas fa-bell"></i>
+                    <span id="notificationStatus">Enable</span>
+                </button>
+            </div>
         </div>
-        <div id="anomaly-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"></div>
-        <div id="anomaly-table-container" class="glass-card rounded-2xl p-6 mb-8 hidden">
-            <div class="flex items-center gap-3 mb-4"><i
-                    class="fas fa-exclamation-triangle text-orange-400 text-xl"></i><span
-                    class="font-semibold text-lg">Anomaly Table</span></div>
-            <table id="anomaly-table" class="min-w-full text-left text-sm"></table>
+
+        <!-- Alert Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Total Alerts</p>
+                        <p class="text-2xl font-bold text-white" id="totalAlerts">0</p>
+                    </div>
+                    <div class="bg-red-500/20 p-3 rounded-lg">
+                        <i class="fas fa-exclamation-triangle text-red-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">High Priority</p>
+                        <p class="text-2xl font-bold text-red-400" id="highAlerts">0</p>
+                    </div>
+                    <div class="bg-red-500/20 p-3 rounded-lg">
+                        <i class="fas fa-fire text-red-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Medium Priority</p>
+                        <p class="text-2xl font-bold text-yellow-400" id="mediumAlerts">0</p>
+                    </div>
+                    <div class="bg-yellow-500/20 p-3 rounded-lg">
+                        <i class="fas fa-exclamation-circle text-yellow-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Resolved</p>
+                        <p class="text-2xl font-bold text-green-400" id="resolvedAlerts">0</p>
+                    </div>
+                    <div class="bg-green-500/20 p-3 rounded-lg">
+                        <i class="fas fa-check-circle text-green-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Controls -->
+        <div class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <h3 class="text-lg font-semibold text-white">Filters</h3>
+                    <select id="severityFilter"
+                        class="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                        <option value="">All Severities</option>
+                        <option value="High">High Priority</option>
+                        <option value="Medium">Medium Priority</option>
+                        <option value="Low">Low Priority</option>
+                    </select>
+                    <select id="categoryFilter"
+                        class="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-4">
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" id="showResolved" class="rounded">
+                        Show Resolved
+                    </label>
+                    <button id="clearFilters" class="text-gray-400 hover:text-white transition-all">
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Cards Grid -->
+        <div id="anomaly-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Alerts will be loaded here dynamically -->
+        </div>
+
+        <!-- Alert Timeline -->
+        <div class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-clock text-teal-400 text-xl"></i>
+                <h3 class="text-lg font-semibold text-white">Alert Timeline</h3>
+            </div>
+            <div id="alertTimeline" class="space-y-4">
+                <!-- Timeline will be loaded here dynamically -->
+            </div>
+        </div>
+
+        <!-- Detailed Anomaly Table -->
+        <div id="anomaly-table-container" class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-table text-teal-400 text-xl"></i>
+                    <h3 class="text-lg font-semibold text-white">Detailed Alert Table</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="exportAlerts"
+                        class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg transition-all flex items-center gap-2">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button id="toggleTable"
+                        class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="tableContent" class="hidden">
+                <div class="overflow-x-auto">
+                    <table id="anomaly-table" class="min-w-full text-left text-sm">
+                        <thead class="text-teal-400 border-b border-gray-700">
+                            <tr>
+                                <th class="py-3 px-4">Severity</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Date</th>
+                                <th class="py-3 px-4">Description</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="anomaly-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Settings -->
+        <div class="glass-card rounded-xl p-6 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-cog text-teal-400 text-xl"></i>
+                <h3 class="text-lg font-semibold text-white">Alert Settings</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="text-md font-medium text-white mb-4">Notification Preferences</h4>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-3">
+                            <input type="checkbox" checked class="rounded">
+                            <span>Email Notifications</span>
+                        </label>
+                        <label class="flex items-center gap-3">
+                            <input type="checkbox" checked class="rounded">
+                            <span>Browser Notifications</span>
+                        </label>
+                        <label class="flex items-center gap-3">
+                            <input type="checkbox" class="rounded">
+                            <span>SMS Alerts (High Priority)</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-md font-medium text-white mb-4">Alert Thresholds</h4>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Sales Drop Threshold (%)</label>
+                            <input type="number" value="15"
+                                class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Inventory Alert Level</label>
+                            <input type="number" value="10"
+                                class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
+
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
+
     <script src="../js/dashboard.js"></script>
+    <script src="../js/alerts.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async function () {
-            const ml = await fetchAPI('predictions/predicted-sales');
-            const anomalies = ml.data.anomalies && ml.data.anomalies.anomalies ? ml.data.anomalies.anomalies : [];
-            const cards = document.getElementById('anomaly-cards');
-            const tableContainer = document.getElementById('anomaly-table-container');
-            const table = document.getElementById('anomaly-table');
-            cards.innerHTML = '';
-            if (anomalies.length > 0) {
-                anomalies.slice(0, 3).forEach(a => {
-                    const color = a.Severity === 'High' ? 'red' : a.Severity === 'Medium' ? 'yellow' : 'blue';
-                    const card = document.createElement('div');
-                    card.className = `bg-${color}-100 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-xl`;
-                    card.innerHTML = `<strong>${a.Type}:</strong> ${a.Category}, ${a.Date}`;
-                    cards.appendChild(card);
-                });
-                tableContainer.classList.remove('hidden');
-                let html = '<thead class="text-orange-400"><tr>';
-                Object.keys(anomalies[0]).forEach(k => { html += `<th class='py-2 px-4'>${k}</th>`; });
-                html += '</tr></thead><tbody>';
-                anomalies.forEach(a => {
-                    html += '<tr class="border-b border-gray-700">';
-                    Object.values(a).forEach(v => { html += `<td class='py-2 px-4'>${v}</td>`; });
-                    html += '</tr>';
-                });
-                html += '</tbody>';
-                table.innerHTML = html;
-            } else {
-                cards.innerHTML = '<div class="text-gray-400">No anomalies detected.</div>';
-                tableContainer.classList.add('hidden');
-            }
+            // Initialize alerts
+            await loadAlerts();
+
+            // Set up event listeners
+            document.getElementById('refreshAlerts').addEventListener('click', loadAlerts);
+            document.getElementById('severityFilter').addEventListener('change', filterAlerts);
+            document.getElementById('categoryFilter').addEventListener('change', filterAlerts);
+            document.getElementById('showResolved').addEventListener('change', filterAlerts);
+            document.getElementById('clearFilters').addEventListener('click', clearFilters);
+            document.getElementById('toggleTable').addEventListener('click', toggleTable);
+            document.getElementById('exportAlerts').addEventListener('click', exportAlerts);
+            document.getElementById('notificationToggle').addEventListener('click', toggleNotifications);
+
+            // Auto-refresh every 30 seconds
+            setInterval(loadAlerts, 30000);
         });
+
+        async function loadAlerts() {
+            try {
+                // Load alerts from the API
+                await initializeAlerts();
+            } catch (error) {
+                console.error('Error loading alerts:', error);
+                showNotification('Error loading alerts', 'error');
+            }
+        }
+
+        function filterAlerts() {
+            // Implementation for filtering alerts
+            loadAlerts(); // Reload with filters
+        }
+
+        function clearFilters() {
+            document.getElementById('severityFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('showResolved').checked = false;
+            loadAlerts();
+        }
+
+        function toggleTable() {
+            const content = document.getElementById('tableContent');
+            const button = document.getElementById('toggleTable');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                button.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            } else {
+                content.classList.add('hidden');
+                button.innerHTML = '<i class="fas fa-eye"></i>';
+            }
+        }
+
+        function exportAlerts() {
+            // Implementation for exporting alerts
+            showNotification('Exporting alerts...', 'info');
+        }
+
+        function toggleNotifications() {
+            const button = document.getElementById('notificationToggle');
+            const status = document.getElementById('notificationStatus');
+
+            if (button.classList.contains('bg-red-600')) {
+                button.classList.remove('bg-red-600', 'hover:bg-red-700');
+                button.classList.add('bg-green-600', 'hover:bg-green-700');
+                status.textContent = 'Enabled';
+                showNotification('Notifications enabled', 'success');
+            } else {
+                button.classList.remove('bg-green-600', 'hover:bg-green-700');
+                button.classList.add('bg-red-600', 'hover:bg-red-700');
+                status.textContent = 'Enable';
+                showNotification('Notifications disabled', 'warning');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all slide-in ${type === 'error' ? 'bg-red-600' :
+                    type === 'success' ? 'bg-green-600' :
+                        type === 'warning' ? 'bg-yellow-600' : 'bg-blue-600'
+                } text-white`;
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-2 hover:opacity-75">×</button>
+                </div>
+            `;
+            document.body.appendChild(notification);
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Global functions for alert actions
+        window.acknowledgeAlert = function (id) {
+            showNotification(`Alert ${id} acknowledged`, 'success');
+            // Here you would typically make an API call to update the alert status
+        };
+
+        window.dismissAlert = function (id) {
+            showNotification(`Alert ${id} dismissed`, 'info');
+            // Here you would typically make an API call to update the alert status
+        };
     </script>
 </body>
 

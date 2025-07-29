@@ -166,23 +166,36 @@ try {
     
     $future_profit_file = __DIR__ . '/../../../data/ml_results/future_profit_predictions.json';
     // Load future profit predictions
-    $future_profit_predictions = [5000, 6000, 7000, 8000, 9000]; // default dummy
+    $future_profit_data = [
+        'predictions' => [5000, 6000, 7000, 8000, 9000],
+        'model_performance' => [
+            'r2' => null,
+            'mse' => null
+        ]
+    ];
     if (file_exists($future_profit_file)) {
         $profit_data = json_decode(file_get_contents($future_profit_file), true);
         if (isset($profit_data['predictions'])) {
-            $future_profit_predictions = $profit_data['predictions'];
+            $future_profit_data['predictions'] = $profit_data['predictions'];
+        }
+        if (isset($profit_data['model_performance'])) {
+            $future_profit_data['model_performance'] = $profit_data['model_performance'];
+        }
+        // Copy any other fields (e.g., confidence, generated_date)
+        foreach ($profit_data as $k => $v) {
+            if (!isset($future_profit_data[$k])) {
+                $future_profit_data[$k] = $v;
+            }
         }
     }
-    
+
     echo json_encode([
         'success' => true,
         'data' => [
             'future_sales' => [
                 'predictions' => $future_sales_predictions
             ],
-            'future_profit' => [
-                'predictions' => $future_profit_predictions
-            ],
+            'future_profit' => $future_profit_data,
             'customer_segments' => isset($response['data']['customer_segments']) ? $response['data']['customer_segments'] : [
                 'segment_distribution' => [
                     'Consumer' => 409,

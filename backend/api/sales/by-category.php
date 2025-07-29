@@ -36,7 +36,7 @@ try {
         $cat = $row['Category'];
         if (!isset($category_data[$cat])) {
             $category_data[$cat] = [
-                'category' => $cat,
+                'category_name' => $cat,
                 'total_sales' => 0,
                 'total_profit' => 0,
                 'total_cost' => 0,

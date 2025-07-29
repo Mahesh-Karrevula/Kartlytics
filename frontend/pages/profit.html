@@ -61,17 +61,19 @@
             <h1 class="text-2xl font-bold text-teal-400">Profit Analysis</h1>
             <span class="text-sm text-gray-400">Analyze profitability and margins</span>
         </div>
+        <!-- KPI Cards Row -->
+        <div id="kpi-cards" class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"></div>
+        <!-- Profit Trends Chart -->
+        <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
+            <div class="flex items-center gap-3 mb-2">
+                <i class="fas fa-chart-line text-fuchsia-400 text-xl"></i>
+                <span class="font-semibold text-lg">Profit Trends</span>
+            </div>
+            <canvas id="profitTrendsChart" class="w-full h-72"></canvas>
+        </div>
         <!-- Profit Analysis Charts Grid (3 columns, 2 rows) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <!-- Gross vs Net Profit Chart -->
-            <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fas fa-balance-scale text-yellow-400 text-xl"></i>
-                    <span class="font-semibold text-lg">Gross vs Net Profit</span>
-                </div>
-                <canvas id="grossNetProfitChart" class="w-full h-72"></canvas>
-            </div>
-            <!-- Profit Margin Chart (only here) -->
+            <!-- Profit Margin Chart -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-percentage text-teal-400 text-xl"></i>
@@ -120,7 +122,21 @@
                     <i class="fas fa-robot text-fuchsia-400 text-xl"></i>
                     <span class="font-semibold text-lg">ML Profit Prediction (Next 6 Months)</span>
                 </div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs text-gray-400">Model Performance:</span>
+                    <span id="profitModelPerformance" class="text-xs px-2 py-1 rounded-full"></span>
+                </div>
                 <canvas id="mlProfitPredictionChart" class="w-full h-56"></canvas>
+                <div class="grid grid-cols-2 gap-4 mt-2">
+                    <div class="text-center">
+                        <div class="text-xs text-gray-400">Avg Historical Profit</div>
+                        <div id="avgHistoricalProfit" class="text-sm font-semibold text-teal-400"></div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-400">Prediction Confidence</div>
+                        <div id="predictionConfidence" class="text-sm font-semibold"></div>
+                    </div>
+                </div>
             </div>
             <!-- ML Profitability Classification -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
@@ -136,131 +152,7 @@
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
-    <script src="../js/dashboard.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', async function () {
-            const monthly = await fetchAPI('sales/monthly');
-            // Remove Profit Trends chart rendering
-            // renderLineChart('profitTrendsChart', monthly.data, { x: 'month', y: 'total_profit', label: 'Profit' });
-            renderBarChart('profitMarginChart', monthly.data, { x: 'month', y: 'profit_margin', label: 'Profit Margin (%)' });
-            // Gross vs Net Profit Chart
-            renderLineChart('grossNetProfitChart', monthly.data, { x: 'month', y: ['total_profit', 'total_sales'], labels: ['Net Profit', 'Gross Sales'] });
-            // Profit by Product Category
-            const category = await fetchAPI('sales/by-category');
-            renderBarChart('profitByCategoryChart', category.data, { x: 'category', y: 'total_profit', label: 'Profit' });
-            // Profit by Region
-            const region = await fetchAPI('sales/by-region');
-            renderBarChart('profitByRegionChart', region.data, { x: 'region', y: 'total_profit', label: 'Profit' });
-            // Profit by Customer Segment
-            const customerInsights = await fetchAPI('customers/insights');
-            // If customerInsights.data.segments and monthly.data are available, aggregate profit by segment
-            if (customerInsights.data && Array.isArray(customerInsights.data.segments) && Array.isArray(monthly.data)) {
-                // This is a placeholder: in a real scenario, you would join/aggregate profit by segment from backend
-                // Here, we just show customer count by segment as a bar chart for demo
-                renderBarChart('profitBySegmentChart', customerInsights.data.segments, { x: 'segment', y: 'count', label: 'Customer Count (proxy for profit)' });
-            }
-            // ML Profit Prediction
-            const ml = await fetchAPI('predictions/predicted-sales');
-            const profitPred = ml.data && ml.data.future_profit && ml.data.future_profit.predictions ? ml.data.future_profit.predictions : [];
-            const ctx = document.getElementById('mlProfitPredictionChart');
-            if (ctx && profitPred.length) {
-                if (ctx._chart) ctx._chart.destroy();
-                ctx._chart = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: profitPred.map((_, i) => `Future ${i + 1}`),
-                        datasets: [{
-                            label: 'Predicted Profit',
-                            data: profitPred,
-                            borderColor: '#a21caf',
-                            backgroundColor: 'rgba(162,28,175,0.1)',
-                            fill: true,
-                            tension: 0.4
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: {
-                            legend: { labels: { color: '#fff' } },
-                            title: { display: true, text: 'ML Profit Prediction', color: '#fff' }
-                        },
-                        scales: {
-                            x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
-                            y: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
-                        }
-                    }
-                });
-            }
-            // ML Profitability Classification
-            if (ml.data && ml.data.top_categories) {
-                // Classify categories by margin
-                const marginData = { High: 0, Medium: 0, Low: 0 };
-                ml.data.top_categories.forEach(cat => {
-                    let margin = 0;
-                    if (cat.total_sales > 0) margin = cat.total_profit / cat.total_sales;
-                    if (margin >= 0.2) marginData.High++;
-                    else if (margin >= 0.1) marginData.Medium++;
-                    else marginData.Low++;
-                });
-                const classCtx = document.getElementById('profitabilityClassificationChart');
-                if (classCtx) {
-                    if (classCtx._chart) classCtx._chart.destroy();
-                    classCtx._chart = new Chart(classCtx, {
-                        type: 'bar',
-                        data: {
-                            labels: ['High Margin', 'Medium Margin', 'Low Margin'],
-                            datasets: [{
-                                label: 'Number of Categories',
-                                data: [marginData.High, marginData.Medium, marginData.Low],
-                                backgroundColor: ['#22c55e', '#facc15', '#f87171']
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { display: false, labels: { color: '#fff' } },
-                                title: { display: true, text: 'Category Margin Classification', color: '#fff' }
-                            },
-                            scales: {
-                                x: { ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } },
-                                y: { beginAtZero: true, ticks: { color: '#fff' }, title: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.15)' } }
-                            }
-                        }
-                    });
-                }
-            }
-            // Cost Breakdown
-            try {
-                const totalSales = Array.isArray(monthly.data) ? monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_sales) || 0), 0) : 0;
-                const totalProfit = Array.isArray(monthly.data) ? monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_profit) || 0), 0) : 0;
-                const totalCost = Array.isArray(monthly.data) ? monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_cost) || 0), 0) : 0;
-                const costCtx = document.getElementById('costBreakdownChart');
-                if (costCtx && (totalCost > 0 || totalProfit > 0)) {
-                    if (costCtx._chart) costCtx._chart.destroy();
-                    costCtx._chart = new Chart(costCtx, {
-                        type: 'pie',
-                        data: {
-                            labels: ['Cost', 'Profit'],
-                            datasets: [{
-                                data: [totalCost, totalProfit],
-                                backgroundColor: ['#f59e42', '#14b8a6'],
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'bottom', labels: { color: '#fff' } },
-                                title: { display: true, text: 'Cost vs Profit Breakdown', color: '#fff' }
-                            }
-                        }
-                    });
-                }
-            } catch (e) {
-                console.error('Cost breakdown chart error:', e);
-            }
-        });
-    </script>
+    <script src="../js/profit.js"></script>
 </body>
 
 </html>

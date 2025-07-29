@@ -740,13 +740,17 @@
                             <input type="number" id="month-num" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1-12" min="1" max="12">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-1">Season:</label>
-                            <select id="season" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400">
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Season (Auto-detected):</label>
+                            <select id="season" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" disabled>
+                                <option value="Winter">Winter</option>
                                 <option value="Spring">Spring</option>
                                 <option value="Summer">Summer</option>
                                 <option value="Fall">Fall</option>
-                                <option value="Winter">Winter</option>
                             </select>
+                            <div class="text-xs text-gray-400 mt-1">Season automatically set based on month</div>
+                            <div class="text-xs text-teal-400 mt-1">
+                                <strong>Season Mapping:</strong> Winter (12,1,2) | Spring (3,4,5) | Summer (6,7,8) | Fall (9,10,11)
+                            </div>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Quantity:</label>
@@ -812,6 +816,43 @@
             }
 
             inputFieldsContainer.innerHTML = fieldsHTML;
+
+            // Add event listener for month number to auto-update season
+            if (modelId === 'sales_prediction') {
+                const monthInput = document.getElementById('month-num');
+                const seasonSelect = document.getElementById('season');
+
+                if (monthInput && seasonSelect) {
+                    monthInput.addEventListener('input', function () {
+                        updateSeasonFromMonth(this.value);
+                    });
+
+                    // Set initial season based on default month
+                    updateSeasonFromMonth(monthInput.value || 1);
+                }
+            }
+        }
+
+                function updateSeasonFromMonth(monthNum) {
+            const seasonSelect = document.getElementById('season');
+            if (!seasonSelect) return;
+            
+            const season = getSeasonFromMonth(monthNum);
+            seasonSelect.value = season;
+        }
+        
+        function getSeasonFromMonth(monthNum) {
+            const month = parseInt(monthNum);
+            
+            if (month >= 3 && month <= 5) {
+                return 'Spring';
+            } else if (month >= 6 && month <= 8) {
+                return 'Summer';
+            } else if (month >= 9 && month <= 11) {
+                return 'Fall';
+            } else {
+                return 'Winter'; // December, January, February
+            }
         }
 
         async function getPrediction(resultsContainer) {
@@ -828,9 +869,20 @@
                 let inputData = {};
 
                 if (modelId === 'sales_prediction') {
+                    const monthNum = parseInt(document.getElementById('month-num').value) || 1;
+                    const season = document.getElementById('season').value || 'Spring';
+                    
+                    // Validate month-season consistency
+                    const expectedSeason = getSeasonFromMonth(monthNum);
+                    if (season !== expectedSeason) {
+                        showErrorMessage(`Warning: Month ${monthNum} should be ${expectedSeason}, but ${season} was selected. Auto-correcting...`);
+                        // Auto-correct the season
+                        document.getElementById('season').value = expectedSeason;
+                    }
+                    
                     inputData = {
-                        Month_Num: parseInt(document.getElementById('month-num').value) || 1,
-                        Season: document.getElementById('season').value || 'Spring',
+                        Month_Num: monthNum,
+                        Season: expectedSeason,
                         Quantity: parseInt(document.getElementById('quantity').value) || 1,
                         'Order ID': document.getElementById('order-id').value || 'CA-2017-123456'
                     };

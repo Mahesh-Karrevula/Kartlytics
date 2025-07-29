@@ -20,7 +20,7 @@ def load_and_clean_data():
     print("Loading superstore dataset...")
     
     # Load the dataset
-    df = pd.read_csv('data/superstore.csv', encoding='latin-1')
+    df = pd.read_csv('../data/superstore.csv', encoding='latin-1')
 
     
     print(f"Original dataset shape: {df.shape}")
@@ -126,16 +126,16 @@ def save_processed_data(df, monthly_sales, customer_features):
     print("Saving processed data...")
     
     # Create output directory
-    os.makedirs('data/processed', exist_ok=True)
+    os.makedirs('../data/processed', exist_ok=True)
     
     # Save main dataset
-    df.to_csv('data/processed/cleaned_superstore.csv', index=False)
+    df.to_csv('../data/processed/cleaned_superstore.csv', index=False)
     
     # Save monthly sales data
-    monthly_sales.to_csv('data/processed/monthly_sales.csv', index=False)
+    monthly_sales.to_csv('../data/processed/monthly_sales.csv', index=False)
     
     # Save customer features
-    customer_features.to_csv('data/processed/customer_features.csv', index=False)
+    customer_features.to_csv('../data/processed/customer_features.csv', index=False)
     
     # Save summary statistics
     summary_stats = {
@@ -154,7 +154,7 @@ def save_processed_data(df, monthly_sales, customer_features):
         'segments': df['Segment'].unique().tolist()
     }
     
-    with open('data/processed/summary_stats.json', 'w') as f:
+    with open('../data/processed/summary_stats.json', 'w') as f:
         json.dump(summary_stats, f, indent=2)
     
     print("Data processing completed successfully!")

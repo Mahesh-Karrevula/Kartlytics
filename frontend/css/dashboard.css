@@ -153,12 +153,26 @@ body {
 canvas {
     max-width: 100%;
     height: auto;
+    display: block;
 }
 
 .chart-container {
     position: relative;
     height: 300px;
     width: 100%;
+}
+
+/* Ensure charts are visible and responsive */
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+}
+
+.chart-wrapper canvas {
+    max-width: 100% !important;
+    height: auto !important;
 }
 
 /* =====================================================

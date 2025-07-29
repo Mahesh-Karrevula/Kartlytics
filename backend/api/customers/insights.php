@@ -229,6 +229,23 @@ try {
     $new_customers = array_filter($rfm_data, function($c) { return $c['recency'] <= 30; });
     $returning_customers = array_filter($rfm_data, function($c) { return $c['recency'] > 30; });
 
+    // Profit by customer segment
+    $profit_by_segment = [];
+    foreach ($rfm_data as $customer) {
+        $segment = $customer['segment'];
+        if (!isset($profit_by_segment[$segment])) {
+            $profit_by_segment[$segment] = 0;
+        }
+        $profit_by_segment[$segment] += $customer['total_profit'];
+    }
+    $profit_by_segment_arr = [];
+    foreach ($profit_by_segment as $segment => $total_profit) {
+        $profit_by_segment_arr[] = [
+            'segment' => $segment,
+            'total_profit' => round($total_profit, 2)
+        ];
+    }
+
     echo json_encode([
         'success' => true,
         'data' => [
@@ -251,7 +268,8 @@ try {
             'cluster_analysis' => $cluster_analysis,
             'regions' => $region_data,
             'rfm_segments' => $rfm_segment_data,
-            'rfm_data' => array_slice($rfm_data, 0, 50) // Limit for performance
+            'rfm_data' => array_slice($rfm_data, 0, 50), // Limit for performance
+            'profit_by_segment' => $profit_by_segment_arr
         ]
     ]);
 } catch (Exception $e) {

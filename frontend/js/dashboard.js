@@ -428,7 +428,7 @@ function updateCategoryChart(data) {
     const ctx = document.getElementById('categoryChart');
     if (!ctx) return;
     const chartData = {
-        labels: data.map(item => item.category),
+        labels: data.map(item => item.category_name),
         datasets: [{
             data: data.map(item => item.total_sales),
             backgroundColor: [
@@ -462,7 +462,7 @@ function updateCategoryChart(data) {
                         label: function (context) {
                             const i = context.dataIndex;
                             const item = data[i];
-                            return `${item.category}: $${parseFloat(item.total_sales).toLocaleString()} | Margin: ${(item.profit_margin * 100).toFixed(1)}% | Class: ${item.margin_class}`;
+                            return `${item.category_name}: $${parseFloat(item.total_sales).toLocaleString()} | Margin: ${(item.profit_margin * 100).toFixed(1)}% | Class: ${item.margin_class}`;
                         }
                     }
                 }
@@ -1015,8 +1015,7 @@ function renderLineChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);
     if (!ctx || !data) return;
     let labels = data.map(d => d[opts.x]);
-    // Dynamically set canvas width for horizontal scrolling
-    ctx.width = Math.max(1200, labels.length * 60); // 60px per month, adjust as needed
+    // Remove the fixed width setting to allow responsive behavior
     let datasets = Array.isArray(opts.y)
         ? opts.y.map((y, i) => ({
             label: opts.labels ? opts.labels[i] : y,
@@ -1068,9 +1067,13 @@ function renderLineChart(canvasId, data, opts) {
 }
 function renderBarChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);
-    if (!ctx) return;
+    if (!ctx) {
+        console.error('Canvas element not found:', canvasId);
+        return;
+    }
     // Fallback message if data is empty
     if (!data || data.length === 0) {
+        console.warn('No data provided for chart:', canvasId);
         if (ctx.parentNode && !ctx.parentNode.querySelector('.no-data-msg')) {
             ctx.style.display = 'none';
             const msg = document.createElement('div');

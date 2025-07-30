@@ -48,6 +48,7 @@ async function initializeAlerts() {
 function normalizeAlert(alert) {
     // Support both ML anomaly format and legacy format
     return {
+        id: alert.id || Math.random().toString(36).substr(2, 9), // Generate unique ID if not present
         type: alert.type || alert.Type || 'Anomaly',
         category: alert.category || alert.Category || 'General',
         severity: alert.severity || alert.Severity || 'Medium',
@@ -59,27 +60,57 @@ function normalizeAlert(alert) {
     };
 }
 
-// Patch all rendering and data usage to normalize alerts first
-// In loadAlerts, after fetching, normalize all alerts:
+// Load alerts directly from anomalies.json file
 async function loadAlerts() {
     showLoading();
     try {
-        const params = new URLSearchParams();
-        const queryString = params.toString();
-        const endpoint = queryString ? `alerts/list?${queryString}` : 'alerts/list';
-        const response = await fetchAPI(endpoint);
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to load alerts');
+        // Fetch data directly from the anomalies.json file
+        const response = await fetch('/E-Commerce-Data-Analytics-Platform/data/ml_results/anomalies.json');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
         }
-        currentAlerts = (response.data.alerts || []).map(normalizeAlert);
-        renderAnomalyList(currentAlerts);
+
+        const data = await response.json();
+
+        // Normalize all alerts from the JSON structure
+        currentAlerts = (data.anomalies || []).map(normalizeAlert);
+
+        // Apply filters if any
+        let alertsToDisplay = currentAlerts;
+        if (Object.keys(currentFilters).length > 0) {
+            alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
+        }
+
+        renderAnomalyList(alertsToDisplay);
     } catch (error) {
         console.error('Error loading alerts:', error);
         const list = document.getElementById('anomaly-list');
-        list.innerHTML = '<div class="text-red-400">Failed to load anomalies.</div>';
+        list.innerHTML = '<div class="text-red-400">Failed to load anomalies from anomalies.json file.</div>';
     } finally {
         hideLoading();
     }
+}
+
+// Apply filters to the loaded alerts
+function applyFiltersToAlerts(alerts, filters) {
+    return alerts.filter(alert => {
+        // Severity filter
+        if (filters.severity && alert.severity !== filters.severity) {
+            return false;
+        }
+
+        // Category filter
+        if (filters.category && alert.category !== filters.category) {
+            return false;
+        }
+
+        // Status filter
+        if (filters.status && alert.status !== filters.status) {
+            return false;
+        }
+
+        return true;
+    });
 }
 
 function renderAnomalyList(alerts) {
@@ -91,13 +122,33 @@ function renderAnomalyList(alerts) {
     }
     alerts.forEach(anomaly => {
         const item = document.createElement('div');
-        item.className = 'glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4';
+        item.className = `alert-card ${getSeverityClass(anomaly.severity)} glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 slide-in`;
         item.innerHTML = `
-            <div>
-                <div class="text-lg font-semibold text-white mb-1">${anomaly.type}</div>
-                <div class="text-gray-400 text-sm mb-1">Category: <span class="text-white">${anomaly.category}</span></div>
-                <div class="text-gray-400 text-sm mb-1">Severity: <span class="text-white">${anomaly.severity}</span></div>
-                <div class="text-gray-400 text-sm">Date: <span class="text-white">${anomaly.created_at.split('T')[0] || anomaly.created_at}</span></div>
+            <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="p-2 rounded-lg ${getSeverityIconClass(anomaly.severity)}">
+                        <i class="fas ${getSeverityIcon(anomaly.severity)} ${getSeverityTextClass(anomaly.severity)}"></i>
+                    </div>
+                    <div>
+                        <div class="text-lg font-semibold text-white">${anomaly.type}</div>
+                        <div class="text-sm text-gray-400">${anomaly.category}</div>
+                    </div>
+                </div>
+                <div class="text-gray-300 text-sm mb-2">${anomaly.description || anomaly.message}</div>
+                <div class="flex items-center gap-4 text-xs text-gray-400">
+                    <span>Date: ${anomaly.created_at.split('T')[0] || anomaly.created_at}</span>
+                    <span class="px-2 py-1 rounded ${getSeverityBadgeClass(anomaly.severity)}">${anomaly.severity}</span>
+                    <span class="px-2 py-1 rounded ${getStatusClass(anomaly.status)}">${anomaly.status}</span>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2">
+                ${anomaly.status === 'Active' ? `
+                    <button onclick="performAlertAction('${anomaly.id}', 'acknowledge')" class="text-xs bg-teal-600 hover:bg-teal-700 text-white px-3 py-1 rounded transition-all">Acknowledge</button>
+                    <button onclick="performAlertAction('${anomaly.id}', 'dismiss')" class="text-xs bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded transition-all">Dismiss</button>
+                ` : ''}
+                ${anomaly.status === 'Acknowledged' ? `
+                    <button onclick="performAlertAction('${anomaly.id}', 'resolve')" class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded transition-all">Resolve</button>
+                ` : ''}
             </div>
         `;
         list.appendChild(item);
@@ -326,7 +377,9 @@ function applyFilters() {
         status: showResolved?.checked ? null : 'Active'
     };
 
-    loadAlerts();
+    // Re-apply filters to current alerts instead of reloading
+    const filteredAlerts = applyFiltersToAlerts(currentAlerts, currentFilters);
+    renderAnomalyList(filteredAlerts);
 }
 
 function clearAllFilters() {
@@ -339,28 +392,45 @@ function clearAllFilters() {
     if (showResolved) showResolved.checked = false;
 
     currentFilters = {};
-    loadAlerts();
+    // Show all alerts without filters
+    renderAnomalyList(currentAlerts);
 }
 
 async function performAlertAction(alertId, action) {
     try {
-        const response = await fetchAPI('alerts/actions', {
-            method: 'POST',
-            body: JSON.stringify({
-                alert_id: alertId,
-                action: action,
-                user_id: 'current_user' // In a real app, this would come from authentication
-            })
-        });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to perform action');
+        // Find the alert in currentAlerts
+        const alertIndex = currentAlerts.findIndex(alert => alert.id === alertId);
+        if (alertIndex === -1) {
+            throw new Error('Alert not found');
         }
+
+        // Update the alert status based on the action
+        const alert = currentAlerts[alertIndex];
+        switch (action) {
+            case 'acknowledge':
+                alert.status = 'Acknowledged';
+                break;
+            case 'dismiss':
+                alert.status = 'Dismissed';
+                break;
+            case 'resolve':
+                alert.status = 'Resolved';
+                break;
+            default:
+                throw new Error('Invalid action');
+        }
+
+        // Update the timestamp
+        alert.updated_at = new Date().toISOString();
 
         showNotification(`Alert ${action}d successfully`, 'success');
 
-        // Reload alerts to reflect changes
-        await loadAlerts();
+        // Re-render the alerts list with current filters
+        let alertsToDisplay = currentAlerts;
+        if (Object.keys(currentFilters).length > 0) {
+            alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
+        }
+        renderAnomalyList(alertsToDisplay);
 
     } catch (error) {
         console.error('Error performing alert action:', error);
@@ -369,8 +439,14 @@ async function performAlertAction(alertId, action) {
 }
 
 function setupAutoRefresh() {
-    // Auto-refresh every 30 seconds
-    setInterval(loadAlerts, 30000);
+    // Auto-refresh every 30 seconds by reloading from the JSON file
+    setInterval(async () => {
+        try {
+            await loadAlerts();
+        } catch (error) {
+            console.error('Auto-refresh failed:', error);
+        }
+    }, 30000);
 }
 
 // Utility functions

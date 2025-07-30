@@ -168,10 +168,2328 @@
   },
   "anomalies": [
     {
-      "Severity": "High",
+      "Severity": "Medium",
       "Type": "Sales Anomaly",
       "Category": "Revenue",
+      "Description": "Unusual sales value: 118447.83",
       "Date": "2017-11-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.80 for Holmes Replacement Filter for HEPA Air Cleaner, Very Large Room, HEPA Filter",
+      "Date": "2015-11-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Storex DuraTech Recycled Plastic Frosted Binders",
+      "Date": "2015-11-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Economy Binders",
+      "Date": "2017-12-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Hidden Tab Dividers for Binding Systems",
+      "Date": "2016-08-29"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Kensington 7 Outlet MasterPiece Power Center",
+      "Date": "2014-09-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Kensington 7 Outlet MasterPiece HOMEOFFICE Power Control Center",
+      "Date": "2014-09-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Acco 7-Outlet Masterpiece Power Center, Wihtout Fax/Phone Line Protection",
+      "Date": "2017-04-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Eureka Sanitaire  Commercial Upright",
+      "Date": "2017-12-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.75 for Eureka Disposable Bags for Sanitaire Vibra Groomer I Upright Vac",
+      "Date": "2017-06-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Round Ring Binders",
+      "Date": "2015-09-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.35 for Holmes Odor Grabber",
+      "Date": "2015-04-28"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Twin Loop Wire Binding Elements, 9/16\" Spine, Black",
+      "Date": "2015-04-28"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Wilson Jones Century Plastic Molded Ring Binders",
+      "Date": "2014-06-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Cardinal Hold-It CD Pocket",
+      "Date": "2016-12-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for XtraLife ClearVue Slant-D Ring Binders by Cardinal",
+      "Date": "2015-03-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Premier Elliptical Ring Binder, Black",
+      "Date": "2017-09-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Flexible Leather- Look Classic Collection Ring Binder",
+      "Date": "2015-11-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Cardinal Slant-D Ring Binder, Heavy Gauge Vinyl",
+      "Date": "2014-12-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Avery Binding System Hidden Tab Executive Style Index Sets",
+      "Date": "2016-09-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Avery Durable Plastic 1\" Binders",
+      "Date": "2015-08-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.75 for Hoover Portapower Portable Vacuum",
+      "Date": "2017-03-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Ibico Hi-Tech Manual Binding System",
+      "Date": "2017-03-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Standard Plastic Binding Systems Combs",
+      "Date": "2014-01-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC ProClick Punch Binding System",
+      "Date": "2014-09-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Deluxe Heavy-Duty Vinyl Round Ring Binder",
+      "Date": "2017-11-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Premier Heavy-Duty Binder with Round Locking Rings",
+      "Date": "2014-06-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Acco Suede Grain Vinyl Round Ring Binder",
+      "Date": "2015-03-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Belkin F9S820V06 8 Outlet Surge",
+      "Date": "2017-07-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Avery Non-Stick Binders",
+      "Date": "2017-04-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for UniKeep View Case Binders",
+      "Date": "2017-04-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Standard Recycled Report Covers, Clear Plastic Sheets",
+      "Date": "2016-11-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Hidden Tab Dividers for Binding Systems",
+      "Date": "2016-11-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Instant Report Kit",
+      "Date": "2015-10-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC DocuBind P400 Electric Binding System",
+      "Date": "2016-04-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Kensington 4 Outlet MasterPiece Compact Power Control Center",
+      "Date": "2016-04-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Performers Binder/Pad Holder, Black",
+      "Date": "2016-04-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Avery Reinforcements for Hole-Punch Pages",
+      "Date": "2015-12-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Fellowes Presentation Covers for Comb Binding Machines",
+      "Date": "2014-05-27"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Easy Flow II Sheet Lifters",
+      "Date": "2014-02-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Holmes Cool Mist Humidifier for the Whole House with 8-Gallon Output per Day, Extended Life Filter",
+      "Date": "2014-02-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.33 for Atlantic Metals Mobile 4-Shelf Bookcases, Custom Colors",
+      "Date": "2015-12-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco D-Ring Binder w/DublLock",
+      "Date": "2017-08-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Ibico Plastic and Wire Spiral Binding Combs",
+      "Date": "2017-08-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC Recycled Regency Composition Covers",
+      "Date": "2015-11-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.65 for Hoover Commercial Soft Guard Upright Vacuum And Disposable Filtration Bags",
+      "Date": "2017-11-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Imprintable Covers",
+      "Date": "2015-11-29"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Imprintable Covers",
+      "Date": "2015-09-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.40 for StarTech.com 10/100 VDSL2 Ethernet Extender Kit",
+      "Date": "2014-09-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Heavy-Duty Casebound Ring Binders with Metal Hinges",
+      "Date": "2015-07-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Wilson Jones Leather-Like Binders with DublLock Round Rings",
+      "Date": "2017-03-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.20 for Harmony Air Purifier",
+      "Date": "2014-05-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.45 for Honeywell Enviracaire Portable Air Cleaner for up to 8 x 10 Room",
+      "Date": "2016-02-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Wilson Jones Elliptical Ring 3 1/2\" Capacity Binders, 800 sheets",
+      "Date": "2017-05-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Easy Flow II Sheet Lifters",
+      "Date": "2017-08-29"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Heavy-Duty EZD View Binder with Locking Rings",
+      "Date": "2014-12-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for 3.6 Cubic Foot Counter Height Office Refrigerator",
+      "Date": "2017-12-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Flexible Leather- Look Classic Collection Ring Binder",
+      "Date": "2017-04-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Acco 3-Hole Punch",
+      "Date": "2014-09-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Newell 3-Hole Punched Plastic Slotted Magazine Holders for Binders",
+      "Date": "2015-12-31"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for XtraLife ClearVue Slant-D Ring Binder, White, 3\"",
+      "Date": "2016-09-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Avery Non-Stick Binders",
+      "Date": "2016-10-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC VeloBind Cover Sets",
+      "Date": "2016-07-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco D-Ring Binder w/DublLock",
+      "Date": "2014-07-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.37 for Atlantic Metals Mobile 2-Shelf Bookcases, Custom Colors",
+      "Date": "2016-03-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Insertable Tab Indexes For Data Binders",
+      "Date": "2016-03-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Computer Printout Index Tabs",
+      "Date": "2016-06-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC Wire Binding Combs",
+      "Date": "2016-06-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Avery Durable Binders",
+      "Date": "2017-06-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Fellowes Binding Cases",
+      "Date": "2017-06-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Belkin 8 Outlet Surge Protector",
+      "Date": "2015-07-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Ibico Covers for Plastic or Wire Binding Elements",
+      "Date": "2015-04-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Fellowes Twister Kit, Gray/Clear, 3/pkg",
+      "Date": "2015-04-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.43 for Epson TM-T88V Direct Thermal Printer - Monochrome - Desktop",
+      "Date": "2017-11-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Ibico Presentation Index for Binding Systems",
+      "Date": "2016-08-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for APC 7 Outlet Network SurgeArrest Surge Protector",
+      "Date": "2015-04-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Self-Adhesive Photo Pockets for Polaroid Photos",
+      "Date": "2014-09-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Fellowes PB500 Electric Punch Plastic Comb Binding Machine with Manual Bind",
+      "Date": "2017-09-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Standard Plastic Binding Systems Combs",
+      "Date": "2014-02-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Instant Report Kit",
+      "Date": "2015-11-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.33 for Lexmark MX611dhe Monochrome Laser Printer",
+      "Date": "2017-04-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC ProClick 150 Presentation Binding System",
+      "Date": "2017-02-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Belkin F9S820V06 8 Outlet Surge",
+      "Date": "2017-02-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.35 for Holmes Odor Grabber",
+      "Date": "2015-08-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Surelock Post Binders",
+      "Date": "2017-11-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC DocuBind 300 Electric Binding Machine",
+      "Date": "2014-12-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.47 for Cubify CubeX 3D Printer Double Head Print",
+      "Date": "2015-12-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Wilson Jones Impact Binders",
+      "Date": "2014-09-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Avery Durable Slant Ring Binders",
+      "Date": "2016-03-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.33 for Atlantic Metals Mobile 5-Shelf Bookcases, Custom Colors",
+      "Date": "2017-09-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Satellite Sectional Post Binders",
+      "Date": "2014-11-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Presstex Flexible Ring Binders",
+      "Date": "2017-06-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Prestige Round Ring Binders",
+      "Date": "2014-09-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Insertable Tab Post Binder Dividers",
+      "Date": "2017-09-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Satellite Sectional Post Binders",
+      "Date": "2017-04-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC White Gloss Covers, Plain Front",
+      "Date": "2017-04-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for SlimView Poly Binder, 3/8\"",
+      "Date": "2017-03-31"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for XtraLife ClearVue Slant-D Ring Binders by Cardinal",
+      "Date": "2016-11-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC Durable Plastic Covers",
+      "Date": "2014-08-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Acco Hanging Data Binders",
+      "Date": "2014-12-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC DocuBind TL300 Electric Binding System",
+      "Date": "2014-11-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Universal Recycled Hanging Pressboard Report Binders, Letter Size",
+      "Date": "2014-11-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Recycled Flexi-View Covers for Binding Systems",
+      "Date": "2017-11-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Insertable Tab Post Binder Dividers",
+      "Date": "2016-05-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Plasticlear Binding Covers",
+      "Date": "2017-03-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Heavy-Duty Casebound Ring Binders with Metal Hinges",
+      "Date": "2014-11-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Vinyl Sectional Post Binders",
+      "Date": "2015-09-27"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Storex DuraTech Recycled Plastic Frosted Binders",
+      "Date": "2014-06-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Acco 6 Outlet Guardian Premium Plus Surge Suppressor",
+      "Date": "2017-12-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Conquest 14 Commercial Heavy-Duty Upright Vacuum, Collection System, Accessory Kit",
+      "Date": "2014-11-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Hidden Tab Dividers for Binding Systems",
+      "Date": "2017-02-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Premium Transparent Covers with Diagonal Lined Pattern",
+      "Date": "2017-11-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Storex Dura Pro Binders",
+      "Date": "2017-10-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC Clear Cover, 8-1/2 x 11, unpunched, 25 covers per pack",
+      "Date": "2017-01-29"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Avery Framed View Binder, EZD Ring (Locking), Navy, 1 1/2\"",
+      "Date": "2014-11-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Poly Binder Pockets",
+      "Date": "2015-06-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Fellowes Twister Kit, Gray/Clear, 3/pkg",
+      "Date": "2017-08-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Aluminum Screw Posts",
+      "Date": "2015-04-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Belkin 8 Outlet SurgeMaster II Gold Surge Protector",
+      "Date": "2017-10-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Angle-D Binders with Locking Rings, Label Holders",
+      "Date": "2016-08-28"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC ProClick Spines for 32-Hole Punch",
+      "Date": "2016-08-28"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Ibico Hi-Tech Manual Binding System",
+      "Date": "2017-06-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.30 for Holmes Visible Mist Ultrasonic Humidifier with 2.3-Gallon Output per Day, Replacement Filter",
+      "Date": "2017-06-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Hoover Replacement Belt for Commercial Guardsman Heavy-Duty Upright Vacuum",
+      "Date": "2017-06-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Standard Recycled Report Covers, Clear Plastic Sheets",
+      "Date": "2016-08-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC White Gloss Covers, Plain Front",
+      "Date": "2014-11-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Avery Binding System Hidden Tab Executive Style Index Sets",
+      "Date": "2016-12-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco Flexible ACCOHIDE Square Ring Data Binder, Dark Blue, 11 1/2\" X 14\" 7/8\"",
+      "Date": "2017-10-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Storex DuraTech Recycled Plastic Frosted Binders",
+      "Date": "2017-10-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco Pressboard Covers with Storage Hooks, 14 7/8\" x 11\", Light Blue",
+      "Date": "2017-05-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Avery Framed View Binder, EZD Ring (Locking), Navy, 1 1/2\"",
+      "Date": "2017-05-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Pressboard Covers with Storage Hooks, 9 1/2\" x 11\", Light Blue",
+      "Date": "2016-09-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Cardinal HOLDit! Binder Insert Strips,Extra Strips",
+      "Date": "2017-07-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Tuf-Vin Binders",
+      "Date": "2017-07-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC Laser Imprintable Binding System Covers, Desert Sand",
+      "Date": "2016-07-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC VeloBinder Electric Binding Machine",
+      "Date": "2017-10-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Storex Dura Pro Binders",
+      "Date": "2016-11-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Premium Transparent Presentation Covers by GBC",
+      "Date": "2016-11-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Acco 7-Outlet Masterpiece Power Center, Wihtout Fax/Phone Line Protection",
+      "Date": "2015-07-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Twin Loop Wire Binding Elements",
+      "Date": "2015-05-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Avery Durable Binders",
+      "Date": "2015-07-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Heavy-Duty E-Z-D Binders",
+      "Date": "2016-05-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Acco Smartsocket Color-Coded Six-Outlet AC Adapter Model Surge Protectors",
+      "Date": "2016-05-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco Flexible ACCOHIDE Square Ring Data Binder, Dark Blue, 11 1/2\" X 14\" 7/8\"",
+      "Date": "2015-09-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Acco Four Pocket Poly Ring Binder with Label Holder, Smoke, 1\"",
+      "Date": "2015-09-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Binder Posts",
+      "Date": "2016-11-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Storex DuraTech Recycled Plastic Frosted Binders",
+      "Date": "2017-06-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Tuff Stuff Recycled Round Ring Binders",
+      "Date": "2015-07-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Wilson Jones Leather-Like Binders with DublLock Round Rings",
+      "Date": "2015-11-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.65 for Eureka The Boss Plus 12-Amp Hard Box Upright Vacuum, Red",
+      "Date": "2016-09-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Durable Poly Binders",
+      "Date": "2017-05-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.25 for Holmes HEPA Air Purifier",
+      "Date": "2016-06-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.33 for Tenex Carpeted, Granite-Look or Clear Contemporary Contour Shape Chair Mats",
+      "Date": "2014-12-16"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Linen Binding Covers",
+      "Date": "2017-04-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Avery Triangle Shaped Sheet Lifters, Black, 2/Pack",
+      "Date": "2014-11-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.07 for Bush Westfield Collection Bookcases, Dark Cherry Finish",
+      "Date": "2015-12-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Hoover Upright Vacuum With Dirt Cup",
+      "Date": "2015-04-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Acco 6 Outlet Guardian Premium Plus Surge Suppressor",
+      "Date": "2017-05-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Storex Dura Pro Binders",
+      "Date": "2017-05-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Binder Posts",
+      "Date": "2017-08-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for GBC Standard Plastic Binding Systems' Combs",
+      "Date": "2015-03-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Belkin 6 Outlet Metallic Surge Strip",
+      "Date": "2016-12-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Ibico EPK-21 Electric Binding System",
+      "Date": "2017-12-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Bestar Classic Bookcase",
+      "Date": "2017-05-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Fellowes Black Plastic Comb Bindings",
+      "Date": "2014-03-31"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC White Gloss Covers, Plain Front",
+      "Date": "2015-06-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.25 for Bionaire 99.97% HEPA Air Cleaner",
+      "Date": "2014-12-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Ibico Covers for Plastic or Wire Binding Elements",
+      "Date": "2014-12-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for SlimView Poly Binder, 3/8\"",
+      "Date": "2017-10-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Durable Poly Binders",
+      "Date": "2017-08-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Fellowes Basic Home/Office Series Surge Protectors",
+      "Date": "2015-05-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Angle-D Binders with Locking Rings, Label Holders",
+      "Date": "2014-09-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Bestar Classic Bookcase",
+      "Date": "2017-05-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Fellowes PB500 Electric Punch Plastic Comb Binding Machine with Manual Bind",
+      "Date": "2017-11-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Euro Pro Shark Stick Mini Vacuum",
+      "Date": "2017-09-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.77 for O'Sullivan 4-Shelf Bookcase in Odessa Pine",
+      "Date": "2014-01-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.80 for O'Sullivan 2-Shelf Heavy-Duty Bookcases",
+      "Date": "2017-12-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Avery Non-Stick Binders",
+      "Date": "2015-10-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Avery Durable Slant Ring Binders, No Labels",
+      "Date": "2017-05-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.30 for Tenex Chairmats For Use with Hard Floors",
+      "Date": "2014-12-29"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Twin Loop Wire Binding Elements, 9/16\" Spine, Black",
+      "Date": "2017-10-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Catalog Binders with Expanding Posts",
+      "Date": "2017-10-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Hoover Replacement Belts For Soft Guard & Commercial Ltweight Upright Vacs, 2/Pk",
+      "Date": "2014-10-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.77 for O'Sullivan 4-Shelf Bookcase in Odessa Pine",
+      "Date": "2017-10-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Self-Adhesive Photo Pockets for Polaroid Photos",
+      "Date": "2015-08-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Fellowes Premier Superior Surge Suppressor, 10-Outlet, With Phone and Remote",
+      "Date": "2015-04-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Fellowes PB300 Plastic Comb Binding Machine",
+      "Date": "2015-04-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC Wire Binding Combs",
+      "Date": "2016-08-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Wilson Jones Impact Binders",
+      "Date": "2016-11-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Accohide Poly Flexible Ring Binders",
+      "Date": "2016-11-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Belkin Premiere Surge Master II 8-outlet surge protector",
+      "Date": "2014-12-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Insertable Tab Indexes For Data Binders",
+      "Date": "2016-09-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.77 for O'Sullivan 4-Shelf Bookcase in Odessa Pine",
+      "Date": "2017-09-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Tripp Lite Isotel 6 Outlet Surge Protector with Fax/Modem Protection",
+      "Date": "2015-10-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Cardinal HOLDit! Binder Insert Strips,Extra Strips",
+      "Date": "2017-12-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.57 for Bush Cubix Collection Bookcases, Fully Assembled",
+      "Date": "2015-10-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.65 for Staple holder",
+      "Date": "2014-12-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for GBC ProClick 150 Presentation Binding System",
+      "Date": "2016-09-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Avery Trapezoid Ring Binder, 3\" Capacity, Black, 1040 sheets",
+      "Date": "2014-06-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Ledger-Size, Piano-Hinge Binder, 2\", Blue",
+      "Date": "2017-01-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco D-Ring Binder w/DublLock",
+      "Date": "2017-01-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Plastic Binding Combs",
+      "Date": "2014-02-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Satellite Sectional Post Binders",
+      "Date": "2014-10-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Fellowes 8 Outlet Superior Workstation Surge Protector w/o Phone/Fax/Modem Protection",
+      "Date": "2017-03-31"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Ibico Hi-Tech Manual Binding System",
+      "Date": "2017-02-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Premier Elliptical Ring Binder, Black",
+      "Date": "2017-09-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Poly Designer Cover & Back",
+      "Date": "2015-08-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.43 for Panasonic KX MC6040 Color Laser Multifunction Printer",
+      "Date": "2016-12-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.43 for Ricoh - Ink Collector Unit for GX3000 Series Printers",
+      "Date": "2017-09-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Computer Printout Index Tabs",
+      "Date": "2017-12-28"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Standard Recycled Report Covers, Clear Plastic Sheets",
+      "Date": "2014-10-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Heavy-Duty EZD View Binder with Locking Rings",
+      "Date": "2015-05-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Belkin 7-Outlet SurgeMaster Home Series",
+      "Date": "2017-09-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Recycled Easel Ring Binders",
+      "Date": "2014-12-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Hoover Commercial Lightweight Upright Vacuum",
+      "Date": "2017-12-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones International Size A4 Ring Binders",
+      "Date": "2017-12-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Pressboard Covers with Storage Hooks, 9 1/2\" x 11\", Light Blue",
+      "Date": "2016-05-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Storex Dura Pro Binders",
+      "Date": "2016-07-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.05 for 3M Replacement Filter for Office Air Cleaner for 20' x 33' Room",
+      "Date": "2015-12-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Belkin 5 Outlet SurgeMaster Power Centers",
+      "Date": "2017-03-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.33 for 36X48 HARDFLOOR CHAIRMAT",
+      "Date": "2017-08-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Belkin Premiere Surge Master II 8-outlet surge protector",
+      "Date": "2017-08-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Wilson Jones Standard D-Ring Binders",
+      "Date": "2017-06-22"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Wilson Jones Turn Tabs Binder Tool for Ring Binders",
+      "Date": "2014-11-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for 3.6 Cubic Foot Counter Height Office Refrigerator",
+      "Date": "2014-03-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.43 for Okidata MB491 Multifunction Printer",
+      "Date": "2016-03-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Wilson Jones \u0093Snap\u0094 Scratch Pad Binder Tool for Ring Binders",
+      "Date": "2017-09-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Commercial WindTunnel Clean Air Upright Vacuum, Replacement Belts, Filtration Bags",
+      "Date": "2017-09-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Twin Loop Wire Binding Elements, 9/16\" Spine, Black",
+      "Date": "2017-06-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Hon 4-Shelf Metal Bookcases",
+      "Date": "2017-12-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Personal VeloBind Strips",
+      "Date": "2014-10-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Avery Non-Stick Binders",
+      "Date": "2014-10-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.32 for 36X48 HARDFLOOR CHAIRMAT",
+      "Date": "2016-05-27"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.33 for Zebra GK420t Direct Thermal/Thermal Transfer Printer",
+      "Date": "2016-10-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Acco Four Pocket Poly Ring Binder with Label Holder, Smoke, 1\"",
+      "Date": "2014-01-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Wilson Jones Four-Pocket Poly Binders",
+      "Date": "2017-07-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.47 for Cubify CubeX 3D Printer Double Head Print",
+      "Date": "2016-11-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Premier Heavy-Duty Binder with Round Locking Rings",
+      "Date": "2015-03-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Acco Recycled 2\" Capacity Laser Printer Hanging Data Binders",
+      "Date": "2016-05-17"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Easy Flow II Sheet Lifters",
+      "Date": "2016-12-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Tripp Lite TLP810NET Broadband Surge for Modem/Fax",
+      "Date": "2014-12-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Hon Metal Bookcases, Black",
+      "Date": "2015-07-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Avery Reinforcements for Hole-Punch Pages",
+      "Date": "2015-10-15"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Wilson Jones Legal Size Ring Binders",
+      "Date": "2017-12-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Ledger-Size, Piano-Hinge Binder, 2\", Blue",
+      "Date": "2017-12-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones 1\" Hanging DublLock Ring Binders",
+      "Date": "2017-12-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.10 for Bush Westfield Collection Bookcases, Dark Cherry Finish, Fully Assembled",
+      "Date": "2016-10-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Sauder Barrister Bookcases",
+      "Date": "2015-11-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Acco 6 Outlet Guardian Basic Surge Suppressor",
+      "Date": "2014-07-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Acco Economy Flexible Poly Round Ring Binder",
+      "Date": "2014-07-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Avery Triangle Shaped Sheet Lifters, Black, 2/Pack",
+      "Date": "2015-06-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.32 for Tenex Carpeted, Granite-Look or Clear Contemporary Contour Shape Chair Mats",
+      "Date": "2017-01-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Instant Report Kit",
+      "Date": "2017-01-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Pressboard Covers with Storage Hooks, 9 1/2\" x 11\", Light Blue",
+      "Date": "2017-01-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Fellowes Superior 10 Outlet Split Surge Protector",
+      "Date": "2017-01-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.65 for Acco 6 Outlet Guardian Premium Surge Suppressor",
+      "Date": "2016-12-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for UniKeep View Case Binders",
+      "Date": "2015-02-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Acco Data Flex Cable Posts For Top & Bottom Load Binders, 6\" Capacity",
+      "Date": "2017-04-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Hidden Tab Dividers for Binding Systems",
+      "Date": "2014-10-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Tripp Lite Isotel 8 Ultra 8 Outlet Metal Surge",
+      "Date": "2015-05-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Performers Binder/Pad Holder, Black",
+      "Date": "2015-03-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for Avanti 4.4 Cu. Ft. Refrigerator",
+      "Date": "2015-03-05"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Ibico Recycled Linen-Style Covers",
+      "Date": "2016-09-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Poly Binder Pockets",
+      "Date": "2017-07-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Catalog Binders with Expanding Posts",
+      "Date": "2017-07-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Hoover Commercial SteamVac",
+      "Date": "2017-01-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC Standard Therm-A-Bind Covers",
+      "Date": "2014-12-27"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC VeloBinder Strips",
+      "Date": "2014-09-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Trimflex Flexible Post Binders",
+      "Date": "2014-09-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Storex Dura Pro Binders",
+      "Date": "2017-05-28"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Wilson Jones Elliptical Ring 3 1/2\" Capacity Binders, 800 sheets",
+      "Date": "2014-08-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Square Ring Data Binders, Rigid 75 Pt. Covers, 11\" x 14-7/8\"",
+      "Date": "2014-08-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Ibico Plastic Spiral Binding Combs",
+      "Date": "2015-10-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Pressboard Hanging Data Binders for Unburst Sheets",
+      "Date": "2016-03-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Ibimaster 500 Manual ProClick Binding System",
+      "Date": "2017-01-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Durable Slant Ring Binders With Label Holder",
+      "Date": "2016-06-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Acco PRESSTEX Data Binder with Storage Hooks, Dark Blue, 9 1/2\" X 11\"",
+      "Date": "2016-09-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for APC 7 Outlet Network SurgeArrest Surge Protector",
+      "Date": "2016-06-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Acco Pressboard Covers with Storage Hooks, 14 7/8\" x 11\", Executive Red",
+      "Date": "2016-06-12"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Storex DuraTech Recycled Plastic Frosted Binders",
+      "Date": "2015-11-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.75 for Kensington 6 Outlet SmartSocket Surge Protector",
+      "Date": "2015-11-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Cardinal Hold-It CD Pocket",
+      "Date": "2015-11-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Wilson Jones Legal Size Ring Binders",
+      "Date": "2017-11-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.60 for 3.6 Cubic Foot Counter Height Office Refrigerator",
+      "Date": "2016-08-13"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Ibico Standard Transparent Covers",
+      "Date": "2016-05-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Euro Pro Shark Stick Mini Vacuum",
+      "Date": "2016-05-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC VeloBind Cover Sets",
+      "Date": "2016-05-09"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Avery Durable Binders",
+      "Date": "2016-01-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.40 for Okidata B401 Printer",
+      "Date": "2016-11-03"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.65 for Fellowes Command Center 5-outlet power strip",
+      "Date": "2017-11-25"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Zipper Ring Binder Pockets",
+      "Date": "2017-11-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Aluminum Screw Posts",
+      "Date": "2017-11-23"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Avery Printable Repositionable Plastic Tabs",
+      "Date": "2015-10-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Avery Flip-Chart Easel Binder, Black",
+      "Date": "2014-02-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Commercial WindTunnel Clean Air Upright Vacuum, Replacement Belts, Filtration Bags",
+      "Date": "2016-03-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Peel & Stick Add-On Corner Pockets",
+      "Date": "2016-03-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for Accohide Poly Flexible Ring Binders",
+      "Date": "2015-10-01"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Pressboard Covers with Storage Hooks, 9 1/2\" x 11\", Light Blue",
+      "Date": "2014-10-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.70 for Hoover Commercial Lightweight Upright Vacuum with E-Z Empty Dirt Cup",
+      "Date": "2016-09-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.30 for Tenex Chairmats For Use with Hard Floors",
+      "Date": "2015-11-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Avery Recycled Flexi-View Covers for Binding Systems",
+      "Date": "2015-11-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Acco Translucent Poly Ring Binders",
+      "Date": "2015-09-20"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.75 for Hoover Shoulder Vac Commercial Portable Vacuum",
+      "Date": "2015-06-08"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Premium Transparent Covers with Diagonal Lined Pattern",
+      "Date": "2015-11-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.80 for Holmes Replacement Filter for HEPA Air Cleaner, Very Large Room, HEPA Filter",
+      "Date": "2017-11-24"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for GBC Standard Plastic Binding Systems' Combs",
+      "Date": "2017-11-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Self-Adhesive Ring Binder Labels",
+      "Date": "2017-11-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Wilson Jones Impact Binders",
+      "Date": "2017-11-04"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Plasticlear Binding Covers",
+      "Date": "2017-06-19"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Acco Suede Grain Vinyl Round Ring Binder",
+      "Date": "2017-03-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Standard Recycled Report Covers, Clear Plastic Sheets",
+      "Date": "2015-04-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for GBC Plastic Binding Combs",
+      "Date": "2015-04-18"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC Recycled VeloBinder Covers",
+      "Date": "2016-09-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Fellowes Superior 10 Outlet Split Surge Protector",
+      "Date": "2017-10-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Acco 6 Outlet Guardian Premium Plus Surge Suppressor",
+      "Date": "2017-10-02"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Storex Dura Pro Binders",
+      "Date": "2015-05-31"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Avery Heavy-Duty EZD View Binder with Locking Rings",
+      "Date": "2014-09-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.75 for Ibico Hi-Tech Manual Binding System",
+      "Date": "2014-09-07"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC VeloBind Cover Sets",
+      "Date": "2014-12-14"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Avery Hole Reinforcements",
+      "Date": "2015-08-06"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.65 for Avery Arch Ring Binders",
+      "Date": "2014-05-11"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.55 for Belkin F9G930V10-GRY 9 Outlet Surge",
+      "Date": "2017-06-29"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Instant Report Kit",
+      "Date": "2017-09-30"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for GBC DocuBind P400 Electric Binding System",
+      "Date": "2014-07-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Premium Transparent Covers with Diagonal Lined Pattern",
+      "Date": "2014-07-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.50 for GBC Instant Index System for Binding Systems",
+      "Date": "2014-07-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -2.50 for Acco 6 Outlet Guardian Standard Surge Suppressor",
+      "Date": "2014-07-26"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.70 for Ibico Plastic Spiral Binding Combs",
+      "Date": "2014-05-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.55 for Cardinal HOLDit! Binder Insert Strips,Extra Strips",
+      "Date": "2016-05-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones 1\" Hanging DublLock Ring Binders",
+      "Date": "2017-07-21"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for Wilson Jones Ledger-Size, Piano-Hinge Binder, 2\", Blue",
+      "Date": "2016-10-10"
+    },
+    {
+      "Severity": "High",
+      "Type": "Profit Margin Anomaly",
+      "Category": "Profit",
+      "Description": "Unusual profit margin: -1.60 for GBC Pre-Punched Binding Paper, Plastic, White, 8-1/2\" x 11\"",
+      "Date": "2016-03-15"
     }
   ],
   "future_profit_prediction": {
@@ -180,12 +2498,12 @@
     "mae": 0.3381691924531258,
     "cv_r2": 0.9973320645388162,
     "future_predictions": [
-      9504.941290200155,
-      8995.156040962216,
-      10175.65259960397,
-      8892.893312536642,
-      9302.456320572423,
-      8840.595180428556
+      10021.335145387302,
+      8903.640210469837,
+      8831.613112385354,
+      10060.402552521784,
+      9909.279007692528,
+      9740.722079551746
     ],
     "model_used": "XGBoost",
     "historical_avg_profit": 5966.60461875,

@@ -45,46 +45,63 @@ async function initializeAlerts() {
     }
 }
 
+function normalizeAlert(alert) {
+    // Support both ML anomaly format and legacy format
+    return {
+        type: alert.type || alert.Type || 'Anomaly',
+        category: alert.category || alert.Category || 'General',
+        severity: alert.severity || alert.Severity || 'Medium',
+        message: alert.message || alert.Message || alert.description || alert.Description || 'Anomaly detected',
+        description: alert.description || alert.Description || '',
+        status: alert.status || 'Active',
+        created_at: alert.created_at || alert.Date || alert.timestamp || new Date().toISOString(),
+        updated_at: alert.updated_at || alert.Date || alert.timestamp || new Date().toISOString(),
+    };
+}
+
+// Patch all rendering and data usage to normalize alerts first
+// In loadAlerts, after fetching, normalize all alerts:
 async function loadAlerts() {
     showLoading();
     try {
-        // Build query parameters from filters
         const params = new URLSearchParams();
-        if (currentFilters.severity) params.append('severity', currentFilters.severity);
-        if (currentFilters.category) params.append('category', currentFilters.category);
-        if (currentFilters.status) params.append('status', currentFilters.status);
-        if (currentFilters.limit) params.append('limit', currentFilters.limit);
-
-        // Construct the endpoint with query parameters
         const queryString = params.toString();
         const endpoint = queryString ? `alerts/list?${queryString}` : 'alerts/list';
         const response = await fetchAPI(endpoint);
-
         if (!response.success) {
             throw new Error(response.error || 'Failed to load alerts');
         }
-
-        currentAlerts = response.data.alerts || [];
-
-        // Update UI components
-        updateAlertStatistics(response.data.statistics);
-        renderAlertCards(currentAlerts);
-        renderAlertTimeline(currentAlerts);
-        renderAlertTable(currentAlerts);
-        updateCategoryFilters(response.data.categories);
-
-        // Note: Activity chart functionality can be added later if needed
-        // if (response.data.activity) {
-        //     updateActivityChart(response.data.activity);
-        // }
-
+        currentAlerts = (response.data.alerts || []).map(normalizeAlert);
+        renderAnomalyList(currentAlerts);
     } catch (error) {
         console.error('Error loading alerts:', error);
-        showNotification('Failed to load alerts: ' + error.message, 'error');
-        renderError('Failed to load alerts. Please try refreshing the page.');
+        const list = document.getElementById('anomaly-list');
+        list.innerHTML = '<div class="text-red-400">Failed to load anomalies.</div>';
     } finally {
         hideLoading();
     }
+}
+
+function renderAnomalyList(alerts) {
+    const list = document.getElementById('anomaly-list');
+    list.innerHTML = '';
+    if (!alerts.length) {
+        list.innerHTML = '<div class="text-gray-400">No anomalies detected by the ML model.</div>';
+        return;
+    }
+    alerts.forEach(anomaly => {
+        const item = document.createElement('div');
+        item.className = 'glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4';
+        item.innerHTML = `
+            <div>
+                <div class="text-lg font-semibold text-white mb-1">${anomaly.type}</div>
+                <div class="text-gray-400 text-sm mb-1">Category: <span class="text-white">${anomaly.category}</span></div>
+                <div class="text-gray-400 text-sm mb-1">Severity: <span class="text-white">${anomaly.severity}</span></div>
+                <div class="text-gray-400 text-sm">Date: <span class="text-white">${anomaly.created_at.split('T')[0] || anomaly.created_at}</span></div>
+            </div>
+        `;
+        list.appendChild(item);
+    });
 }
 
 function updateAlertStatistics(stats) {

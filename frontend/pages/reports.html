@@ -133,7 +133,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-400 text-sm">Total Reports</p>
-                        <p class="text-2xl font-bold text-white" id="totalReports">24</p>
+                        <p class="text-2xl font-bold text-white" id="totalReports"></p>
                     </div>
                     <div class="bg-teal-500/20 p-3 rounded-lg">
                         <i class="fas fa-file-alt text-teal-400 text-xl"></i>
@@ -144,7 +144,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-400 text-sm">This Month</p>
-                        <p class="text-2xl font-bold text-green-400" id="monthlyReports">8</p>
+                        <p class="text-2xl font-bold text-green-400" id="monthlyReports"></p>
                     </div>
                     <div class="bg-green-500/20 p-3 rounded-lg">
                         <i class="fas fa-calendar text-green-400 text-xl"></i>
@@ -155,7 +155,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-400 text-sm">Scheduled</p>
-                        <p class="text-2xl font-bold text-purple-400" id="scheduledReports">5</p>
+                        <p class="text-2xl font-bold text-purple-400" id="scheduledReports"></p>
                     </div>
                     <div class="bg-purple-500/20 p-3 rounded-lg">
                         <i class="fas fa-clock text-purple-400 text-xl"></i>
@@ -166,7 +166,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-400 text-sm">Exports</p>
-                        <p class="text-2xl font-bold text-blue-400" id="totalExports">156</p>
+                        <p class="text-2xl font-bold text-blue-400" id="totalExports"></p>
                     </div>
                     <div class="bg-blue-500/20 p-3 rounded-lg">
                         <i class="fas fa-download text-blue-400 text-xl"></i>
@@ -314,32 +314,7 @@
                     </button>
                 </div>
                 <div id="scheduledReportsList" class="space-y-3">
-                    <div class="bg-gray-800/50 rounded-lg p-4">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h4 class="font-medium text-white">Weekly Sales Report</h4>
-                                <p class="text-sm text-gray-400">Every Monday at 9:00 AM</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-1 rounded text-xs bg-green-500/20 text-green-400">Active</span>
-                                <button class="text-gray-400 hover:text-white"><i class="fas fa-edit"></i></button>
-                                <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-gray-800/50 rounded-lg p-4">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h4 class="font-medium text-white">Monthly Executive Summary</h4>
-                                <p class="text-sm text-gray-400">1st of every month at 8:00 AM</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-1 rounded text-xs bg-green-500/20 text-green-400">Active</span>
-                                <button class="text-gray-400 hover:text-white"><i class="fas fa-edit"></i></button>
-                                <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Scheduled reports will be loaded here dynamically -->
                 </div>
             </div>
         </div>
@@ -368,42 +343,7 @@
                         </tr>
                     </thead>
                     <tbody id="recentReportsTable">
-                        <tr class="border-b border-gray-700 hover:bg-gray-800/50 transition-all">
-                            <td class="py-3 px-4 text-white">Q4 Sales Analysis</td>
-                            <td class="py-3 px-4 text-gray-300">Sales Report</td>
-                            <td class="py-3 px-4 text-gray-300">2024-01-15 14:30</td>
-                            <td class="py-3 px-4"><span
-                                    class="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400">PDF</span></td>
-                            <td class="py-3 px-4 text-gray-300">2.4 MB</td>
-                            <td class="py-3 px-4">
-                                <div class="flex items-center gap-2">
-                                    <button class="text-teal-400 hover:text-teal-300"><i
-                                            class="fas fa-download"></i></button>
-                                    <button class="text-blue-400 hover:text-blue-300"><i
-                                            class="fas fa-eye"></i></button>
-                                    <button class="text-red-400 hover:text-red-300"><i
-                                            class="fas fa-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr class="border-b border-gray-700 hover:bg-gray-800/50 transition-all">
-                            <td class="py-3 px-4 text-white">Customer Churn Analysis</td>
-                            <td class="py-3 px-4 text-gray-300">Customer Report</td>
-                            <td class="py-3 px-4 text-gray-300">2024-01-14 11:15</td>
-                            <td class="py-3 px-4"><span
-                                    class="px-2 py-1 rounded text-xs bg-green-500/20 text-green-400">Excel</span></td>
-                            <td class="py-3 px-4 text-gray-300">1.8 MB</td>
-                            <td class="py-3 px-4">
-                                <div class="flex items-center gap-2">
-                                    <button class="text-teal-400 hover:text-teal-300"><i
-                                            class="fas fa-download"></i></button>
-                                    <button class="text-blue-400 hover:text-blue-300"><i
-                                            class="fas fa-eye"></i></button>
-                                    <button class="text-red-400 hover:text-red-300"><i
-                                            class="fas fa-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
+                        <!-- Recent reports will be loaded here dynamically -->
                     </tbody>
                 </table>
             </div>
@@ -595,8 +535,8 @@
         function showNotification(message, type = 'info') {
             const notification = document.createElement('div');
             notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all slide-in ${type === 'error' ? 'bg-red-600' :
-                    type === 'success' ? 'bg-green-600' :
-                        type === 'warning' ? 'bg-yellow-600' : 'bg-blue-600'
+                type === 'success' ? 'bg-green-600' :
+                    type === 'warning' ? 'bg-yellow-600' : 'bg-blue-600'
                 } text-white`;
             notification.innerHTML = `
                 <div class="flex items-center gap-3">

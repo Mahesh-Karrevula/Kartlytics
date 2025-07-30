@@ -330,29 +330,93 @@ class ECommerceMLPipeline:
         with open(os.path.join(base_dir, 'data/ml_results/product_recommendations.json'), 'w') as f:
             json.dump({'recommendations': recommendations, 'trending': trending}, f, indent=2)
 
-    def model_6_anomaly_detection(self):
-        """Model 6: Anomaly Detection (updated for dashboard)"""
-        print("\n" + "="*50)
-        print("MODEL 6: ANOMALY DETECTION (DASHBOARD FORMAT)")
-        print("="*50)
+    def detect_sales_spikes(self):
+        """Detect unusual sales spikes or drops (monthly)"""
+        anomalies = []
         monthly_sales = self.monthly_sales.groupby(['Order Year', 'Order Month'])['Sales'].sum().reset_index()
         mean = monthly_sales['Sales'].mean()
         std = monthly_sales['Sales'].std()
-        anomalies = monthly_sales[(monthly_sales['Sales'] > mean + 2*std) | (monthly_sales['Sales'] < mean - 2*std)]
-        anomaly_list = []
-        for _, row in anomalies.iterrows():
-            severity = 'High' if abs(row['Sales'] - mean) > 2*std else 'Medium'
-            anomaly_list.append({
-                'Severity': severity,
-                'Type': 'Sales Anomaly',
-                'Category': 'Revenue',
-                'Date': f"{int(row['Order Year'])}-{int(row['Order Month']):02d}-01"
-            })
-        self.results['anomalies'] = anomaly_list
+        for _, row in monthly_sales.iterrows():
+            if abs(row['Sales'] - mean) > 2 * std:
+                severity = 'High' if abs(row['Sales'] - mean) > 3 * std else 'Medium'
+                anomalies.append({
+                    'Severity': severity,
+                    'Type': 'Sales Anomaly',
+                    'Category': 'Revenue',
+                    'Description': f"Unusual sales value: {row['Sales']:.2f}",
+                    'Date': f"{int(row['Order Year'])}-{int(row['Order Month']):02d}-01"
+                })
+        return anomalies
+
+    def detect_profit_margin_anomalies(self):
+        """Detect unusually high or low profit margins"""
+        anomalies = []
+        df = self.df.copy()
+        df['Profit_Margin'] = df['Profit'] / df['Sales']
+        margin_mean = df['Profit_Margin'].mean()
+        margin_std = df['Profit_Margin'].std()
+        for _, row in df.iterrows():
+            if abs(row['Profit_Margin'] - margin_mean) > 3 * margin_std:
+                anomalies.append({
+                    'Severity': 'High' if row['Profit_Margin'] < 0 else 'Medium',
+                    'Type': 'Profit Margin Anomaly',
+                    'Category': 'Profit',
+                    'Description': f"Unusual profit margin: {row['Profit_Margin']:.2f} for {row['Product Name']}",
+                    'Date': str(row['Order Date'])
+                })
+        return anomalies
+
+    def detect_abnormal_order_quantity(self):
+        """Detect orders with abnormal quantity"""
+        anomalies = []
+        df = self.df.copy()
+        qty_mean = df['Quantity'].mean()
+        qty_std = df['Quantity'].std()
+        for _, row in df.iterrows():
+            if abs(row['Quantity'] - qty_mean) > 5 * qty_std:
+                anomalies.append({
+                    'Severity': 'High',
+                    'Type': 'Order Quantity Anomaly',
+                    'Category': 'Order',
+                    'Description': f"Abnormal order quantity: {row['Quantity']} for {row['Product Name']} by {row['Customer Name']}",
+                    'Date': str(row['Order Date'])
+                })
+        return anomalies
+
+    def detect_geographical_outliers(self):
+        """Detect orders from low-traffic regions"""
+        anomalies = []
+        df = self.df.copy()
+        region_counts = df['Region'].value_counts()
+        low_traffic_regions = region_counts[region_counts < 5].index.tolist()
+        for _, row in df.iterrows():
+            if row['Region'] in low_traffic_regions:
+                anomalies.append({
+                    'Severity': 'Medium',
+                    'Type': 'Geographical Outlier',
+                    'Category': 'Region',
+                    'Description': f"Order from low-traffic region: {row['Region']} on {row['Order Date']}",
+                    'Date': str(row['Order Date'])
+                })
+        return anomalies
+
+    def model_6_anomaly_detection(self):
+        """Model 6: Anomaly Detection (multi-type)"""
+        print("\n" + "="*50)
+        print("MODEL 6: ANOMALY DETECTION (MULTI-TYPE)")
+        print("="*50)
+        all_anomalies = []
+        all_anomalies += self.detect_sales_spikes()
+        all_anomalies += self.detect_profit_margin_anomalies()
+        all_anomalies += self.detect_abnormal_order_quantity()
+        all_anomalies += self.detect_geographical_outliers()
+        # Add more as needed
+
+        self.results['anomalies'] = all_anomalies
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
         os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
         with open(os.path.join(base_dir, 'data/ml_results/anomalies.json'), 'w') as f:
-            json.dump({'anomalies': anomaly_list}, f, indent=2)
+            json.dump({'anomalies': all_anomalies}, f, indent=2)
 
     def model_7_future_profit_prediction(self):
         """Model 7: Future Profit Prediction using XGBoost (Monthly Aggregation)"""
@@ -559,41 +623,56 @@ class ECommerceMLPipeline:
         plt.figure(figsize=(10, 6))
         X_test_sample = self.df[['Sales', 'Discount', 'Quantity']].sample(1000, random_state=42)
         
-        # Add all engineered features to match the trained model
-        X_test_sample['Sales_Discount'] = X_test_sample['Sales'] * X_test_sample['Discount']
-        X_test_sample['Sales_Quantity'] = X_test_sample['Sales'] * X_test_sample['Quantity']
-        X_test_sample['Discount_Quantity'] = X_test_sample['Discount'] * X_test_sample['Quantity']
-        X_test_sample['Sales_Squared'] = X_test_sample['Sales'] ** 2
-        X_test_sample['Sales_Cubed'] = X_test_sample['Sales'] ** 3
-        X_test_sample['Discount_Squared'] = X_test_sample['Discount'] ** 2
-        X_test_sample['Discount_Cubed'] = X_test_sample['Discount'] ** 3
-        X_test_sample['Quantity_Squared'] = X_test_sample['Quantity'] ** 2
-        
-        # Advanced business logic features
+        # Use the same feature engineering as in model_2_profit_prediction
         X_test_sample['Profit_Margin'] = X_test_sample['Sales'] * (1 - X_test_sample['Discount'] / 100)
-        X_test_sample['Revenue_Per_Unit'] = X_test_sample['Sales'] / X_test_sample['Quantity']
-        X_test_sample['Discount_Impact'] = X_test_sample['Sales'] * (X_test_sample['Discount'] / 100)
-        X_test_sample['Volume_Discount'] = X_test_sample['Quantity'] * X_test_sample['Discount']
-        
-        # Interaction polynomials
-        X_test_sample['Sales_Discount_Squared'] = X_test_sample['Sales_Discount'] ** 2
-        X_test_sample['Sales_Quantity_Squared'] = X_test_sample['Sales_Quantity'] ** 2
-        
-        # Ratio features
-        X_test_sample['Sales_Quantity_Ratio'] = X_test_sample['Sales'] / (X_test_sample['Quantity'] + 1)
+        X_test_sample['Sales_per_Unit'] = X_test_sample['Sales'] / X_test_sample['Quantity']
+        X_test_sample['Profit_per_Unit'] = X_test_sample['Sales'] * (1 - X_test_sample['Discount'] / 100) / X_test_sample['Quantity']
+        X_test_sample['Discount_Impact'] = X_test_sample['Sales'] * X_test_sample['Discount']
+        X_test_sample['Sales_Discount'] = X_test_sample['Sales'] * X_test_sample['Discount']
+        X_test_sample['Discount_Squared'] = X_test_sample['Discount'] ** 2
+        X_test_sample['Sales_Squared'] = X_test_sample['Sales'] ** 2
+        X_test_sample['Quantity_Squared'] = X_test_sample['Quantity'] ** 2
         X_test_sample['Discount_Quantity_Ratio'] = X_test_sample['Discount'] / (X_test_sample['Quantity'] + 1)
-        
-        # Log transformations
-        X_test_sample['Sales_Log'] = np.log1p(X_test_sample['Sales'])
-        X_test_sample['Quantity_Log'] = np.log1p(X_test_sample['Quantity'])
+        X_test_sample['Sales_Quantity_Ratio'] = X_test_sample['Sales'] / (X_test_sample['Quantity'] + 1)
+        X_test_sample['Revenue_Per_Unit'] = X_test_sample['Sales'] / X_test_sample['Quantity']
         
         # Binning features
-        X_test_sample['Sales_Bin'] = pd.cut(X_test_sample['Sales'], bins=5, labels=False, include_lowest=True)
-        X_test_sample['Discount_Bin'] = pd.cut(X_test_sample['Discount'], bins=5, labels=False, include_lowest=True)
-        X_test_sample['Quantity_Bin'] = pd.cut(X_test_sample['Quantity'], bins=5, labels=False, include_lowest=True)
+        X_test_sample['Discount_Bin'] = pd.cut(X_test_sample['Discount'], bins=[-0.1, 0, 0.1, 0.2, 0.3, 1], labels=[0, 1, 2, 3, 4]).astype(float)
+        X_test_sample['Sales_Bin'] = pd.cut(X_test_sample['Sales'], bins=5, labels=[0, 1, 2, 3, 4]).astype(float)
+        X_test_sample['Quantity_Bin'] = pd.cut(X_test_sample['Quantity'], bins=5, labels=[0, 1, 2, 3, 4]).astype(float)
         
-        # Fill NaN values
-        X_test_sample = X_test_sample.fillna(0)
+        X_test_sample['Sales_Discount_Interaction'] = X_test_sample['Sales'] * X_test_sample['Discount']
+        X_test_sample['Quantity_Discount_Interaction'] = X_test_sample['Quantity'] * X_test_sample['Discount']
+        X_test_sample['Profit_Margin_Discount'] = X_test_sample['Profit_Margin'] * X_test_sample['Discount']
+        
+        # Add time-based features (using sample data)
+        X_test_sample['Order_Year'] = 2020  # Default year for sample
+        X_test_sample['Order_Month'] = 6    # Default month for sample
+        X_test_sample['Order_Quarter'] = 2  # Default quarter for sample
+        X_test_sample['Order_DayOfWeek'] = 1  # Default day for sample
+        X_test_sample['Order_DayOfYear'] = 180  # Default day of year for sample
+        X_test_sample['Is_Q4'] = 0
+        X_test_sample['Is_Q1'] = 0
+        X_test_sample['Is_Weekend'] = 0
+        
+        # Add encoded features (using default values for sample)
+        X_test_sample['Category_Encoded'] = 0
+        X_test_sample['Region_Encoded'] = 0
+        X_test_sample['Segment_Encoded'] = 0
+        
+        # Select only the features used in training
+        feature_columns = [
+            'Sales', 'Quantity', 'Discount', 'Profit_Margin', 'Sales_per_Unit',
+            'Profit_per_Unit', 'Discount_Impact', 'Sales_Discount', 'Discount_Squared',
+            'Sales_Squared', 'Quantity_Squared', 'Discount_Quantity_Ratio',
+            'Sales_Quantity_Ratio', 'Revenue_Per_Unit', 'Discount_Bin', 'Sales_Bin',
+            'Quantity_Bin', 'Sales_Discount_Interaction', 'Quantity_Discount_Interaction',
+            'Profit_Margin_Discount', 'Order_Year', 'Order_Month', 'Order_Quarter',
+            'Order_DayOfWeek', 'Order_DayOfYear', 'Is_Q4', 'Is_Q1', 'Is_Weekend',
+            'Category_Encoded', 'Region_Encoded', 'Segment_Encoded'
+        ]
+        
+        X_test_sample = X_test_sample[feature_columns].fillna(0)
         
         y_pred_sample = self.models['profit_prediction'].predict(X_test_sample)
         y_actual_sample = self.df.loc[X_test_sample.index, 'Profit']

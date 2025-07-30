@@ -1,10 +1,16 @@
-// Enhanced Alerts Management System
+// Enhanced Alerts Management System - Optimized for Static Data
 const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
-// Global state
+// Global state with caching
 let currentAlerts = [];
 let currentFilters = {};
+let alertsCache = null;
+let lastFetchTime = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
+const MAX_ALERTS_DISPLAY = 50; // Limit displayed alerts for performance
+let currentPage = 1;
+let totalPages = 1;
 
 document.addEventListener('DOMContentLoaded', function () {
     initializeAlerts();
@@ -38,7 +44,7 @@ async function fetchAPI(endpoint, options = {}) {
 async function initializeAlerts() {
     try {
         await loadAlerts();
-        setupAutoRefresh();
+        // Removed auto-refresh since alerts are static
     } catch (error) {
         console.error('Failed to initialize alerts:', error);
         showNotification('Failed to initialize alerts system', 'error');
@@ -60,9 +66,27 @@ function normalizeAlert(alert) {
     };
 }
 
-// Load alerts directly from anomalies.json file
+// Load alerts with caching and performance optimization
 async function loadAlerts() {
-    showLoading();
+    const now = Date.now();
+
+    // Check if we have cached data and it's still valid
+    if (alertsCache && (now - lastFetchTime) < CACHE_DURATION) {
+        currentAlerts = alertsCache;
+        renderAnomalyList(currentAlerts.slice(0, MAX_ALERTS_DISPLAY));
+        showAlertsSummary(currentAlerts.length);
+        updatePagination(currentAlerts.length);
+        if (currentAlerts.length > MAX_ALERTS_DISPLAY) {
+            showMoreAlertsIndicator(currentAlerts.length - MAX_ALERTS_DISPLAY);
+        }
+        return;
+    }
+
+    // Only show loading if we don't have cached data
+    if (!alertsCache) {
+        showLoading();
+    }
+
     try {
         // Fetch data directly from the anomalies.json file
         const response = await fetch('/E-Commerce-Data-Analytics-Platform/data/ml_results/anomalies.json');
@@ -73,7 +97,25 @@ async function loadAlerts() {
         const data = await response.json();
 
         // Normalize all alerts from the JSON structure
-        currentAlerts = (data.anomalies || []).map(normalizeAlert);
+        const allAlerts = (data.anomalies || []).map(normalizeAlert);
+
+        // Sort by severity (High first) and then by date (newest first)
+        allAlerts.sort((a, b) => {
+            const severityOrder = { 'High': 3, 'Medium': 2, 'Low': 1 };
+            const aOrder = severityOrder[a.severity] || 0;
+            const bOrder = severityOrder[b.severity] || 0;
+
+            if (aOrder !== bOrder) {
+                return bOrder - aOrder;
+            }
+
+            return new Date(b.created_at) - new Date(a.created_at);
+        });
+
+        // Cache the full dataset
+        currentAlerts = allAlerts;
+        alertsCache = allAlerts;
+        lastFetchTime = now;
 
         // Apply filters if any
         let alertsToDisplay = currentAlerts;
@@ -81,7 +123,19 @@ async function loadAlerts() {
             alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
         }
 
-        renderAnomalyList(alertsToDisplay);
+        // Reset to first page when loading new data
+        currentPage = 1;
+
+        // Limit the number of alerts displayed for performance
+        renderAnomalyList(alertsToDisplay.slice(0, MAX_ALERTS_DISPLAY));
+
+        // Show total count and more alerts indicator
+        showAlertsSummary(alertsToDisplay.length);
+        updatePagination(alertsToDisplay.length);
+        if (alertsToDisplay.length > MAX_ALERTS_DISPLAY) {
+            showMoreAlertsIndicator(alertsToDisplay.length - MAX_ALERTS_DISPLAY);
+        }
+
     } catch (error) {
         console.error('Error loading alerts:', error);
         const list = document.getElementById('anomaly-list');
@@ -116,10 +170,12 @@ function applyFiltersToAlerts(alerts, filters) {
 function renderAnomalyList(alerts) {
     const list = document.getElementById('anomaly-list');
     list.innerHTML = '';
+
     if (!alerts.length) {
         list.innerHTML = '<div class="text-gray-400">No anomalies detected by the ML model.</div>';
         return;
     }
+
     alerts.forEach(anomaly => {
         const item = document.createElement('div');
         item.className = `alert-card ${getSeverityClass(anomaly.severity)} glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 slide-in`;
@@ -153,6 +209,128 @@ function renderAnomalyList(alerts) {
         `;
         list.appendChild(item);
     });
+}
+
+function updatePagination(totalAlerts) {
+    totalPages = Math.ceil(totalAlerts / MAX_ALERTS_DISPLAY);
+    renderPagination();
+}
+
+function renderPagination() {
+    const list = document.getElementById('anomaly-list');
+
+    // Remove existing pagination
+    const existingPagination = document.getElementById('pagination-controls');
+    if (existingPagination) {
+        existingPagination.remove();
+    }
+
+    if (totalPages <= 1) {
+        return; // No pagination needed
+    }
+
+    const pagination = document.createElement('div');
+    pagination.id = 'pagination-controls';
+    pagination.className = 'flex items-center justify-center gap-2 mt-6 py-4 border-t border-gray-700';
+
+    // Previous button
+    const prevButton = document.createElement('button');
+    prevButton.className = `px-3 py-2 rounded ${currentPage === 1 ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700 text-white'} transition-all`;
+    prevButton.innerHTML = '<i class="fas fa-chevron-left"></i> Previous';
+    prevButton.disabled = currentPage === 1;
+    prevButton.onclick = () => changePage(currentPage - 1);
+
+    // Page numbers
+    const pageNumbers = document.createElement('div');
+    pageNumbers.className = 'flex items-center gap-1';
+
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+
+    for (let i = startPage; i <= endPage; i++) {
+        const pageButton = document.createElement('button');
+        pageButton.className = `px-3 py-2 rounded ${i === currentPage ? 'bg-teal-600 text-white' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'} transition-all`;
+        pageButton.textContent = i;
+        pageButton.onclick = () => changePage(i);
+        pageNumbers.appendChild(pageButton);
+    }
+
+    // Next button
+    const nextButton = document.createElement('button');
+    nextButton.className = `px-3 py-2 rounded ${currentPage === totalPages ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700 text-white'} transition-all`;
+    nextButton.innerHTML = 'Next <i class="fas fa-chevron-right"></i>';
+    nextButton.disabled = currentPage === totalPages;
+    nextButton.onclick = () => changePage(currentPage + 1);
+
+    // Page info
+    const pageInfo = document.createElement('div');
+    pageInfo.className = 'text-sm text-gray-400 ml-4';
+    pageInfo.innerHTML = `Page ${currentPage} of ${totalPages}`;
+
+    pagination.appendChild(prevButton);
+    pagination.appendChild(pageNumbers);
+    pagination.appendChild(nextButton);
+    pagination.appendChild(pageInfo);
+
+    list.appendChild(pagination);
+}
+
+function changePage(page) {
+    if (page < 1 || page > totalPages) {
+        return;
+    }
+
+    currentPage = page;
+
+    // Get filtered alerts
+    let alertsToDisplay = currentAlerts;
+    if (Object.keys(currentFilters).length > 0) {
+        alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
+    }
+
+    // Calculate start and end indices
+    const startIndex = (currentPage - 1) * MAX_ALERTS_DISPLAY;
+    const endIndex = startIndex + MAX_ALERTS_DISPLAY;
+
+    // Render the current page
+    renderAnomalyList(alertsToDisplay.slice(startIndex, endIndex));
+    updatePagination(alertsToDisplay.length);
+
+    // Scroll to top of the list
+    const list = document.getElementById('anomaly-list');
+    if (list) {
+        list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function showAlertsSummary(totalCount) {
+    // Update the page title or add a summary element
+    const summaryElement = document.getElementById('alerts-summary');
+    if (!summaryElement) {
+        const header = document.querySelector('main .mb-8');
+        if (header) {
+            const summary = document.createElement('div');
+            summary.id = 'alerts-summary';
+            summary.className = 'text-sm text-gray-400 mb-4';
+            summary.innerHTML = `<i class="fas fa-chart-bar"></i> Total anomalies found: ${totalCount}`;
+            header.appendChild(summary);
+        }
+    } else {
+        summaryElement.innerHTML = `<i class="fas fa-chart-bar"></i> Total anomalies found: ${totalCount}`;
+    }
+}
+
+function showMoreAlertsIndicator(remainingCount) {
+    const list = document.getElementById('anomaly-list');
+    const indicator = document.createElement('div');
+    indicator.className = 'text-center py-4 text-gray-400 text-sm';
+    indicator.innerHTML = `
+        <div class="flex items-center justify-center gap-2">
+            <i class="fas fa-info-circle"></i>
+            <span>Showing first ${MAX_ALERTS_DISPLAY} alerts. Use pagination below to view all ${remainingCount + MAX_ALERTS_DISPLAY} anomalies.</span>
+        </div>
+    `;
+    list.appendChild(indicator);
 }
 
 function updateAlertStatistics(stats) {
@@ -362,7 +540,12 @@ function setupEventListeners() {
         clearFilters.addEventListener('click', clearAllFilters);
     }
     if (refreshAlerts) {
-        refreshAlerts.addEventListener('click', loadAlerts);
+        refreshAlerts.addEventListener('click', () => {
+            // Clear cache and reload
+            alertsCache = null;
+            lastFetchTime = 0;
+            loadAlerts();
+        });
     }
 }
 
@@ -377,9 +560,19 @@ function applyFilters() {
         status: showResolved?.checked ? null : 'Active'
     };
 
+    // Reset to first page when applying filters
+    currentPage = 1;
+
     // Re-apply filters to current alerts instead of reloading
     const filteredAlerts = applyFiltersToAlerts(currentAlerts, currentFilters);
-    renderAnomalyList(filteredAlerts);
+    renderAnomalyList(filteredAlerts.slice(0, MAX_ALERTS_DISPLAY));
+
+    // Show summary and indicator if there are more filtered results
+    showAlertsSummary(filteredAlerts.length);
+    updatePagination(filteredAlerts.length);
+    if (filteredAlerts.length > MAX_ALERTS_DISPLAY) {
+        showMoreAlertsIndicator(filteredAlerts.length - MAX_ALERTS_DISPLAY);
+    }
 }
 
 function clearAllFilters() {
@@ -392,8 +585,17 @@ function clearAllFilters() {
     if (showResolved) showResolved.checked = false;
 
     currentFilters = {};
+    currentPage = 1; // Reset to first page
+
     // Show all alerts without filters
-    renderAnomalyList(currentAlerts);
+    renderAnomalyList(currentAlerts.slice(0, MAX_ALERTS_DISPLAY));
+
+    // Show summary and indicator if there are more alerts
+    showAlertsSummary(currentAlerts.length);
+    updatePagination(currentAlerts.length);
+    if (currentAlerts.length > MAX_ALERTS_DISPLAY) {
+        showMoreAlertsIndicator(currentAlerts.length - MAX_ALERTS_DISPLAY);
+    }
 }
 
 async function performAlertAction(alertId, action) {
@@ -430,7 +632,19 @@ async function performAlertAction(alertId, action) {
         if (Object.keys(currentFilters).length > 0) {
             alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
         }
-        renderAnomalyList(alertsToDisplay);
+
+        // Calculate current page data
+        const startIndex = (currentPage - 1) * MAX_ALERTS_DISPLAY;
+        const endIndex = startIndex + MAX_ALERTS_DISPLAY;
+
+        renderAnomalyList(alertsToDisplay.slice(startIndex, endIndex));
+
+        // Show summary and indicator if there are more alerts
+        showAlertsSummary(alertsToDisplay.length);
+        updatePagination(alertsToDisplay.length);
+        if (alertsToDisplay.length > MAX_ALERTS_DISPLAY) {
+            showMoreAlertsIndicator(alertsToDisplay.length - MAX_ALERTS_DISPLAY);
+        }
 
     } catch (error) {
         console.error('Error performing alert action:', error);
@@ -438,16 +652,7 @@ async function performAlertAction(alertId, action) {
     }
 }
 
-function setupAutoRefresh() {
-    // Auto-refresh every 30 seconds by reloading from the JSON file
-    setInterval(async () => {
-        try {
-            await loadAlerts();
-        } catch (error) {
-            console.error('Auto-refresh failed:', error);
-        }
-    }, 30000);
-}
+// Removed setupAutoRefresh function since alerts are static
 
 // Utility functions
 function getSeverityClass(severity) {
@@ -532,23 +737,30 @@ function formatDate(dateString) {
 }
 
 function showLoading() {
-    // Add loading state to the page
-    const loadingOverlay = document.createElement('div');
-    loadingOverlay.id = 'loading-overlay';
-    loadingOverlay.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50';
-    loadingOverlay.innerHTML = `
-        <div class="bg-gray-800 rounded-lg p-6 flex items-center gap-3">
-            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-400"></div>
-            <span class="text-white">Loading alerts...</span>
-        </div>
-    `;
-    document.body.appendChild(loadingOverlay);
+    // Show loading indicator in the main content area
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const anomalyList = document.getElementById('anomaly-list');
+
+    if (loadingIndicator) {
+        loadingIndicator.classList.remove('hidden');
+    }
+
+    if (anomalyList) {
+        anomalyList.innerHTML = `
+            <div class="flex items-center justify-center py-12">
+                <div class="flex items-center gap-3">
+                    <div class="loading-spinner rounded-full h-8 w-8 border-b-2 border-teal-400"></div>
+                    <span class="text-gray-400">Loading anomalies...</span>
+                </div>
+            </div>
+        `;
+    }
 }
 
 function hideLoading() {
-    const loadingOverlay = document.getElementById('loading-overlay');
-    if (loadingOverlay) {
-        loadingOverlay.remove();
+    const loadingIndicator = document.getElementById('loading-indicator');
+    if (loadingIndicator) {
+        loadingIndicator.classList.add('hidden');
     }
 }
 

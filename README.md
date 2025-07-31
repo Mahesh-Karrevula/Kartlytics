@@ -28,7 +28,7 @@ Cleans raw sales data, handles missing values, extracts date features, and aggre
 
 ### ML Pipeline Overview
 
-- Sales Prediction: Linear Regression. Chosen for trend-based forecasting with limited features and interpretability.
+- Sales Prediction: XGBoost with ARIMA Features. Combines ARIMA's temporal insights (trend, seasonality, residuals) with XGBoost for superior accuracy through comprehensive feature engineering and optimal hyperparameters.
 - Profit Prediction: XGBoost Regression. Chosen for handling non-linear relationships and complex feature interactions in profit prediction.
 - Customer Segmentation: K-Means Clustering. Chosen for efficient unsupervised segmentation on numerical features.
 - Profitability Classification: Logistic Regression. Chosen for binary classification and probability estimates.

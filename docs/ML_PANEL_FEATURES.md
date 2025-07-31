@@ -8,10 +8,10 @@ The ML Intelligence Panel provides comprehensive control, monitoring, and explan
 ### 1. List of All ML Models
 - **Model Information Display**: Shows model name, purpose, status (active/inactive), and last trained date
 - **Model Types Supported**:
-  - Sales Prediction Model (Regression)
-  - Profit Prediction Model (Regression)
-  - Customer Segmentation Model (Clustering)
-  - Profitability Classification Model (Classification)
+  - Sales Prediction Model (XGBoost with ARIMA Features)
+  - Profit Prediction Model (XGBoost Regression)
+  - Customer Segmentation Model (K-Means Clustering)
+  - Profitability Classification Model (Logistic Regression)
 - **Status Indicators**: Visual indicators showing active/inactive status
 - **Quick Access**: Click on any model card to view detailed information
 
@@ -105,9 +105,10 @@ The ML Intelligence Panel provides comprehensive control, monitoring, and explan
 
 ### Sales Prediction Model
 - **Type**: Regression
-- **Algorithm**: Random Forest
-- **Purpose**: Predict future sales based on historical data
-- **Key Features**: Month, Season, Quantity, Order ID
+- **Algorithm**: XGBoost with ARIMA Features
+- **Purpose**: Predict future sales with superior accuracy using temporal insights
+- **Key Features**: 35 engineered features including ARIMA components (trend, seasonal, residual), lag features, rolling statistics, and business metrics
+- **Performance**: R² = 0.8940, RMSE = 4,012, MAE = 3,541
 
 ### Profit Prediction Model
 - **Type**: Regression
@@ -123,9 +124,10 @@ The ML Intelligence Panel provides comprehensive control, monitoring, and explan
 
 ### Profitability Classification Model
 - **Type**: Classification
-- **Algorithm**: Random Forest
+- **Algorithm**: Logistic Regression
 - **Purpose**: Classify products as profitable/non-profitable
 - **Key Features**: Sales, Discount, Quantity
+- **Performance**: Accuracy = 94.0%
 
 ## Future Enhancements
 

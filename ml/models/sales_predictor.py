@@ -3,7 +3,16 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.linear_model import LogisticRegression
+from xgboost import XGBRegressor
+from sklearn.model_selection import RandomizedSearchCV, cross_val_score
+from sklearn.preprocessing import PolynomialFeatures
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import adfuller
+from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+from statsmodels.tsa.seasonal import seasonal_decompose
+import warnings
+warnings.filterwarnings('ignore')
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import mean_squared_error, r2_score, accuracy_score, classification_report, mean_absolute_error, mean_absolute_error
@@ -34,66 +43,313 @@ class ECommerceMLPipeline:
         print(f"Customer features: {self.customer_features.shape}")
         
     def model_1_sales_prediction(self):
-        """Model 1: Future Sales Prediction using Linear Regression"""
+        """Model 1: Future Sales Prediction using XGBoost with ARIMA Features"""
         print("\n" + "="*50)
-        print("MODEL 1: FUTURE SALES PREDICTION")
+        print("MODEL 1: FUTURE SALES PREDICTION - XGBOOST + ARIMA FEATURES")
         print("="*50)
         
+        # Prepare comprehensive dataset with ARIMA insights
+        print("📊 Preparing hybrid dataset with ARIMA insights...")
+        
+        # Aggregate monthly sales data with comprehensive features
         monthly_data = self.monthly_sales.groupby(['Order Year', 'Order Month']).agg({
-            'Sales': 'sum',
-            'Profit': 'sum',
-            'Quantity': 'sum',
-            'Order ID': 'nunique'
+            'Sales': ['sum', 'mean', 'std', 'min', 'max'],
+            'Profit': ['sum', 'mean', 'std'],
+            'Quantity': ['sum', 'mean', 'std'],
+            'Order ID': 'nunique',
+            'Cost': ['sum', 'mean', 'std'],
+            'Profit_Margin': ['mean', 'std']
         }).reset_index()
+        
+        # Flatten column names
+        monthly_data.columns = ['Order Year', 'Order Month', 'Sales_sum', 'Sales_mean', 'Sales_std', 
+                               'Sales_min', 'Sales_max', 'Profit_sum', 'Profit_mean', 'Profit_std',
+                               'Quantity_sum', 'Quantity_mean', 'Quantity_std', 'Order_Count',
+                               'Cost_sum', 'Cost_mean', 'Cost_std', 'Profit_Margin_mean', 'Profit_Margin_std']
         
         monthly_data['Date'] = pd.to_datetime(monthly_data['Order Year'].astype(str) + '-' + 
                                             monthly_data['Order Month'].astype(str).str.zfill(2) + '-01')
         monthly_data = monthly_data.sort_values('Date')
         
+        # Create time series for ARIMA analysis
+        ts_data = monthly_data.set_index('Date')['Sales_sum']
+        print(f"Time series length: {len(ts_data)} months")
+        print(f"Date range: {ts_data.index.min()} to {ts_data.index.max()}")
+        
+        # ARIMA analysis for trend and seasonality extraction
+        print("\n🔍 ARIMA Analysis for Feature Engineering...")
+        
+        # Check stationarity
+        adf_result = adfuller(ts_data)
+        is_stationary = adf_result[1] < 0.05
+        print(f"Series is {'stationary' if is_stationary else 'non-stationary'} (p-value: {adf_result[1]:.4f})")
+        
+        # Seasonal decomposition
+        try:
+            decomposition = seasonal_decompose(ts_data, model='additive', period=12)
+            seasonal_present = True
+            print("✅ Seasonal pattern detected")
+            
+            # Extract components
+            trend = decomposition.trend
+            seasonal = decomposition.seasonal
+            residual = decomposition.resid
+            
+        except:
+            seasonal_present = False
+            print("⚠️ No clear seasonal pattern")
+            trend = ts_data.rolling(window=12, center=True).mean()
+            seasonal = pd.Series(0, index=ts_data.index)
+            residual = ts_data - trend
+        
+        # Advanced feature engineering with ARIMA insights
+        print("🔧 Advanced Feature Engineering with ARIMA insights...")
+        
+        # Time-based features
         monthly_data['Month_Num'] = range(len(monthly_data))
+        monthly_data['Year'] = monthly_data['Order Year']
+        monthly_data['Quarter'] = pd.to_datetime(monthly_data['Date']).dt.quarter
+        monthly_data['Is_Q4'] = (monthly_data['Quarter'] == 4).astype(int)
+        monthly_data['Is_Q1'] = (monthly_data['Quarter'] == 1).astype(int)
         monthly_data['Season'] = monthly_data['Order Month'].map({
-            12: 1, 1: 1, 2: 1,  
-            3: 2, 4: 2, 5: 2,   
-            6: 3, 7: 3, 8: 3,   
-            9: 4, 10: 4, 11: 4  
+            12: 1, 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 3, 7: 3, 8: 3, 9: 4, 10: 4, 11: 4
         })
         
-        X = monthly_data[['Month_Num', 'Season', 'Quantity', 'Order ID']]
-        y = monthly_data['Sales']
+        # ARIMA-derived features
+        monthly_data['Trend'] = trend.values
+        monthly_data['Seasonal'] = seasonal.values
+        monthly_data['Residual'] = residual.values
+        monthly_data['Trend_Ratio'] = monthly_data['Sales_sum'] / (monthly_data['Trend'] + 1e-8)
+        monthly_data['Seasonal_Ratio'] = monthly_data['Sales_sum'] / (monthly_data['Seasonal'] + 1e-8)
         
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        # Lag features
+        monthly_data['Sales_Lag1'] = monthly_data['Sales_sum'].shift(1)
+        monthly_data['Sales_Lag2'] = monthly_data['Sales_sum'].shift(2)
+        monthly_data['Sales_Lag3'] = monthly_data['Sales_sum'].shift(3)
+        monthly_data['Sales_Lag12'] = monthly_data['Sales_sum'].shift(12)  # Yearly lag
         
-        model = LinearRegression()
-        model.fit(X_train, y_train)
+        # Rolling statistics
+        monthly_data['Sales_Rolling_Mean_3'] = monthly_data['Sales_sum'].rolling(window=3, min_periods=1).mean()
+        monthly_data['Sales_Rolling_Mean_6'] = monthly_data['Sales_sum'].rolling(window=6, min_periods=1).mean()
+        monthly_data['Sales_Rolling_Mean_12'] = monthly_data['Sales_sum'].rolling(window=12, min_periods=1).mean()
+        monthly_data['Sales_Rolling_Std_3'] = monthly_data['Sales_sum'].rolling(window=3, min_periods=1).std()
+        monthly_data['Sales_Rolling_Std_12'] = monthly_data['Sales_sum'].rolling(window=12, min_periods=1).std()
         
-        y_pred = model.predict(X_test)
+        # Growth rates and momentum
+        monthly_data['Sales_Growth_Rate'] = monthly_data['Sales_sum'].pct_change()
+        monthly_data['Sales_Growth_Rate_Lag1'] = monthly_data['Sales_Growth_Rate'].shift(1)
+        monthly_data['Sales_Momentum'] = monthly_data['Sales_sum'] - monthly_data['Sales_Lag12']
         
-        mse = mean_squared_error(y_test, y_pred)
+        # Interaction features
+        monthly_data['Sales_per_Order'] = monthly_data['Sales_sum'] / monthly_data['Order_Count']
+        monthly_data['Profit_per_Order'] = monthly_data['Profit_sum'] / monthly_data['Order_Count']
+        monthly_data['Quantity_per_Order'] = monthly_data['Quantity_sum'] / monthly_data['Order_Count']
+        monthly_data['Profit_Margin'] = monthly_data['Profit_sum'] / monthly_data['Sales_sum']
+        
+        # Polynomial and interaction features
+        monthly_data['Month_Num_Squared'] = monthly_data['Month_Num'] ** 2
+        monthly_data['Month_Num_Cubed'] = monthly_data['Month_Num'] ** 3
+        monthly_data['Sales_per_Order_Squared'] = monthly_data['Sales_per_Order'] ** 2
+        monthly_data['Trend_Seasonal_Interaction'] = monthly_data['Trend'] * monthly_data['Seasonal']
+        
+        # Remove NaN values
+        monthly_data = monthly_data.dropna()
+        
+        # Select comprehensive feature set
+        feature_columns = [
+            'Month_Num', 'Year', 'Quarter', 'Season', 'Is_Q4', 'Is_Q1',
+            'Sales_Lag1', 'Sales_Lag2', 'Sales_Lag3', 'Sales_Lag12',
+            'Sales_Rolling_Mean_3', 'Sales_Rolling_Mean_6', 'Sales_Rolling_Mean_12',
+            'Sales_Rolling_Std_3', 'Sales_Rolling_Std_12',
+            'Sales_Growth_Rate', 'Sales_Growth_Rate_Lag1', 'Sales_Momentum',
+            'Trend', 'Seasonal', 'Residual', 'Trend_Ratio', 'Seasonal_Ratio',
+            'Sales_per_Order', 'Profit_per_Order', 'Quantity_per_Order', 'Profit_Margin',
+            'Month_Num_Squared', 'Month_Num_Cubed', 'Sales_per_Order_Squared',
+            'Trend_Seasonal_Interaction', 'Order_Count', 'Quantity_sum', 
+            'Cost_mean', 'Profit_Margin_mean'
+        ]
+        
+        X = monthly_data[feature_columns]
+        y = monthly_data['Sales_sum']
+        
+        # Split data with time series consideration
+        split_idx = int(len(monthly_data) * 0.8)
+        X_train = X.iloc[:split_idx]
+        X_test = X.iloc[split_idx:]
+        y_train = y.iloc[:split_idx]
+        y_test = y.iloc[split_idx:]
+        
+        print(f"Training set: {len(X_train)} months, Test set: {len(X_test)} months")
+        print(f"Features: {len(feature_columns)}")
+        
+        # Train the selected XGBoost model with ARIMA features
+        print("\n🔧 Training XGBoost Model with ARIMA Features...")
+        
+        # Initialize XGBoost with optimal parameters (from previous best performance)
+        xgb_model = XGBRegressor(
+            random_state=42, 
+            n_jobs=-1, 
+            n_estimators=300,
+            learning_rate=0.05,
+            max_depth=5,
+            subsample=0.9,
+            colsample_bytree=0.8,
+            min_child_weight=1,
+            reg_alpha=0.5,
+            reg_lambda=0
+        )
+        
+        # Train the model
+        print("Training XGBoost...")
+        xgb_model.fit(X_train, y_train)
+        
+        # Evaluate the model
+        y_pred = xgb_model.predict(X_test)
         r2 = r2_score(y_test, y_pred)
+        mse = mean_squared_error(y_test, y_pred)
+        rmse = np.sqrt(mse)
+        mae = mean_absolute_error(y_test, y_pred)
         
-        last_month = monthly_data['Month_Num'].max()
-        future_months = pd.DataFrame({
-            'Month_Num': range(last_month + 1, last_month + 7),
-            'Season': [1, 1, 2, 2, 3, 3],  
-            'Quantity': [monthly_data['Quantity'].mean()] * 6,
-            'Order ID': [monthly_data['Order ID'].mean()] * 6
-        })
+        print(f"XGBoost - R²: {r2:.4f}, RMSE: {rmse:.2f}, MAE: {mae:.2f}")
         
-        future_sales = model.predict(future_months)
+        # Store the trained model
+        best_model = xgb_model
+        best_score = {'r2': r2, 'mse': mse, 'rmse': rmse, 'mae': mae}
         
-        self.models['sales_prediction'] = model
-        self.results['sales_prediction'] = {
-            'mse': mse,
-            'r2': r2,
-            'future_predictions': future_sales.tolist(),
-            'feature_importance': dict(zip(X.columns, model.coef_))
+        # Future predictions
+        print("\n🔮 Making future predictions...")
+        last_date = monthly_data['Date'].max()
+        last_month_num = monthly_data['Month_Num'].max()
+        
+        # Create future predictions with proper feature evolution
+        future_months_data = []
+        current_predictions = []
+        
+        for i in range(1, 7):
+            future_date = last_date + pd.DateOffset(months=i)
+            future_month_num = last_month_num + i
+            
+            # Update lag features based on previous predictions
+            if i == 1:
+                sales_lag1 = monthly_data['Sales_sum'].iloc[-1]
+                sales_lag2 = monthly_data['Sales_sum'].iloc[-2] if len(monthly_data) > 1 else monthly_data['Sales_sum'].iloc[-1]
+                sales_lag3 = monthly_data['Sales_sum'].iloc[-3] if len(monthly_data) > 2 else monthly_data['Sales_sum'].iloc[-1]
+                sales_lag12 = monthly_data['Sales_sum'].iloc[-12] if len(monthly_data) > 11 else monthly_data['Sales_sum'].iloc[-1]
+            else:
+                sales_lag1 = current_predictions[-1]
+                sales_lag2 = current_predictions[-2] if len(current_predictions) > 1 else monthly_data['Sales_sum'].iloc[-1]
+                sales_lag3 = current_predictions[-3] if len(current_predictions) > 2 else monthly_data['Sales_sum'].iloc[-1]
+                sales_lag12 = monthly_data['Sales_sum'].iloc[-(12-i)] if len(monthly_data) > (12-i) else monthly_data['Sales_sum'].iloc[-1]
+            
+            # Update rolling statistics
+            recent_sales = list(monthly_data['Sales_sum'].iloc[-12:]) + current_predictions
+            rolling_mean_3 = np.mean(recent_sales[-3:]) if len(recent_sales) >= 3 else monthly_data['Sales_sum'].mean()
+            rolling_mean_6 = np.mean(recent_sales[-6:]) if len(recent_sales) >= 6 else monthly_data['Sales_sum'].mean()
+            rolling_mean_12 = np.mean(recent_sales[-12:]) if len(recent_sales) >= 12 else monthly_data['Sales_sum'].mean()
+            rolling_std_3 = np.std(recent_sales[-3:]) if len(recent_sales) >= 3 else monthly_data['Sales_sum'].std()
+            rolling_std_12 = np.std(recent_sales[-12:]) if len(recent_sales) >= 12 else monthly_data['Sales_sum'].std()
+            
+            # Update growth rate
+            if i == 1:
+                sales_growth_rate = monthly_data['Sales_Growth_Rate'].iloc[-1]
+                sales_growth_rate_lag1 = monthly_data['Sales_Growth_Rate_Lag1'].iloc[-1] if len(monthly_data) > 1 else 0
+            else:
+                sales_growth_rate = (sales_lag1 - sales_lag2) / sales_lag2 if sales_lag2 != 0 else 0
+                sales_growth_rate_lag1 = monthly_data['Sales_Growth_Rate'].iloc[-1] if i == 2 else (current_predictions[-2] - current_predictions[-3]) / current_predictions[-3] if len(current_predictions) > 2 and current_predictions[-3] != 0 else 0
+            
+            # Update momentum
+            sales_momentum = sales_lag1 - sales_lag12
+            
+            # Create future features with ARIMA components
+            future_row = {
+                'Month_Num': future_month_num,
+                'Year': future_date.year,
+                'Quarter': future_date.quarter,
+                'Season': future_date.month,
+                'Is_Q4': 1 if future_date.quarter == 4 else 0,
+                'Is_Q1': 1 if future_date.quarter == 1 else 0,
+                'Sales_Lag1': sales_lag1,
+                'Sales_Lag2': sales_lag2,
+                'Sales_Lag3': sales_lag3,
+                'Sales_Lag12': sales_lag12,
+                'Sales_Rolling_Mean_3': rolling_mean_3,
+                'Sales_Rolling_Mean_6': rolling_mean_6,
+                'Sales_Rolling_Mean_12': rolling_mean_12,
+                'Sales_Rolling_Std_3': rolling_std_3,
+                'Sales_Rolling_Std_12': rolling_std_12,
+                'Sales_Growth_Rate': sales_growth_rate,
+                'Sales_Growth_Rate_Lag1': sales_growth_rate_lag1,
+                'Sales_Momentum': sales_momentum,
+                'Trend': trend.iloc[-1] if len(trend) > 0 else monthly_data['Sales_sum'].mean(),
+                'Seasonal': seasonal.iloc[-1] if len(seasonal) > 0 else 0,
+                'Residual': residual.iloc[-1] if len(residual) > 0 else 0,
+                'Trend_Ratio': monthly_data['Trend_Ratio'].iloc[-1],
+                'Seasonal_Ratio': monthly_data['Seasonal_Ratio'].iloc[-1],
+                'Sales_per_Order': monthly_data['Sales_per_Order'].iloc[-1],
+                'Profit_per_Order': monthly_data['Profit_per_Order'].iloc[-1],
+                'Quantity_per_Order': monthly_data['Quantity_per_Order'].iloc[-1],
+                'Profit_Margin': monthly_data['Profit_Margin'].iloc[-1],
+                'Month_Num_Squared': future_month_num ** 2,
+                'Month_Num_Cubed': future_month_num ** 3,
+                'Sales_per_Order_Squared': monthly_data['Sales_per_Order'].iloc[-1] ** 2,
+                'Trend_Seasonal_Interaction': (trend.iloc[-1] if len(trend) > 0 else monthly_data['Sales_sum'].mean()) * (seasonal.iloc[-1] if len(seasonal) > 0 else 0),
+                'Order_Count': monthly_data['Order_Count'].mean(),
+                'Quantity_sum': monthly_data['Quantity_sum'].mean(),
+                'Cost_mean': monthly_data['Cost_mean'].mean(),
+                'Profit_Margin_mean': monthly_data['Profit_Margin_mean'].mean()
+            }
+            
+            # Make prediction for this month
+            future_df = pd.DataFrame([future_row])
+            prediction = best_model.predict(future_df[feature_columns])[0]
+            current_predictions.append(prediction)
+            
+            future_months_data.append(future_row)
+        
+        # Use the predictions we calculated during the loop
+        future_sales = np.array(current_predictions)
+        
+        # Store results
+        self.models['sales_prediction'] = {
+            'xgb_model': best_model,
+            'feature_columns': feature_columns,
+            'seasonal_present': seasonal_present,
+            'is_stationary': is_stationary
         }
         
-        print(f"R² Score: {r2:.4f}")
-        print(f"MSE: {mse:.2f}")
-        print(f"Future 6 months sales predictions: {future_sales}")
+        # Feature importance
+        feature_importance = dict(zip(feature_columns, best_model.feature_importances_))
+        feature_importance = dict(sorted(feature_importance.items(), key=lambda x: x[1], reverse=True))
         
-        return model, future_sales
+        self.results['sales_prediction'] = {
+            'r2': best_score['r2'],
+            'mse': best_score['mse'],
+            'rmse': best_score['rmse'],
+            'mae': best_score['mae'],
+            'model_type': 'XGBoost with ARIMA Features',
+            'future_predictions': future_sales.tolist(),
+            'feature_importance': feature_importance,
+            'seasonal': seasonal_present,
+            'is_stationary': is_stationary,
+            'model_parameters': {
+                'n_estimators': 300,
+                'learning_rate': 0.05,
+                'max_depth': 5,
+                'subsample': 0.9,
+                'colsample_bytree': 0.8,
+                'min_child_weight': 1,
+                'reg_alpha': 0.5,
+                'reg_lambda': 0
+            }
+        }
+        
+        print(f"\n📊 Top 10 Most Important Features:")
+        for i, (feature, importance) in enumerate(list(feature_importance.items())[:10]):
+            print(f"  {i+1}. {feature}: {importance:.4f}")
+        
+        print(f"\n🔮 Future 6 months sales predictions: {future_sales}")
+        
+        return best_model, future_sales
         
     def model_2_profit_prediction(self):
         """Model 2: Profit Prediction using XGBoost with RandomizedSearchCV (fast hyperparameter tuning)"""

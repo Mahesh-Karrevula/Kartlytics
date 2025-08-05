@@ -35,12 +35,12 @@ class MLModelsController {
                     'status' => 'active',
                     'last_trained' => 'Unknown', // No real training date available
                     'type' => 'regression', // Based on R² metric presence
-                    'algorithm' => 'Linear Regression', // From sales_predictor.py line 67
+                    'algorithm' => 'XGBoost + ARIMA', // From model_results.json model_type
                     'metrics' => [
                         'mse' => $modelResults['sales_prediction']['mse'] ?? 0,
                         'r2' => $modelResults['sales_prediction']['r2'] ?? 0,
-                        'mae' => sqrt($modelResults['sales_prediction']['mse'] ?? 0),
-                        'rmse' => sqrt($modelResults['sales_prediction']['mse'] ?? 0)
+                        'mae' => $modelResults['sales_prediction']['mae'] ?? 0,
+                        'rmse' => $modelResults['sales_prediction']['rmse'] ?? 0
                     ],
                     'feature_importance' => $modelResults['sales_prediction']['feature_importance'] ?? []
                 ],

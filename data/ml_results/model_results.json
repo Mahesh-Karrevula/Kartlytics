@@ -121,7 +121,7 @@
       [
         -0.6714765524041629,
         -0.8679917791960122,
-        -0.4014186832220117
+        -0.40141868322201163
       ],
       [
         2.570313960834591,
@@ -130,7 +130,7 @@
       ],
       [
         0.01681038562361652,
-        0.06312682643462564,
+        0.06312682643462565,
         0.10484486498849807
       ]
     ],
@@ -197,20 +197,117 @@
     }
   },
   "product_recommendations": {
-    "recommendations": [
-      "Canon imageCLASS 2200 Advanced Copier",
-      "Fellowes PB500 Electric Punch Plastic Comb Binding Machine with Manual Bind",
-      "Cisco TelePresence System EX90 Videoconferencing Unit",
-      "HON 5400 Series Task Chairs for Big and Tall",
-      "GBC DocuBind TL300 Electric Binding System"
+    "top_recommendations": [
+      "\"While you Were Out\" Message Book, One Form per Page",
+      "#10 Gummed Flap White Envelopes, 100/Box",
+      "#10 Self-Seal White Envelopes",
+      "#10 White Business Envelopes,4 1/8 x 9 1/2",
+      "#10- 4 1/8\" x 9 1/2\" Recycled Envelopes"
     ],
-    "trending": [
-      "Avery Hi-Liter Pen Style Six-Color Fluorescent Set",
-      "Grip Seal Envelopes",
-      "Xerox 20",
-      "Avery 5",
-      "Eureka Disposable Bags for Sanitaire Vibra Groomer I Upright Vac"
-    ]
+    "trending_products": [
+      "Acco Suede Grain Vinyl Round Ring Binder",
+      "GBC White Gloss Covers, Plain Front",
+      "Eldon Wave Desk Accessories",
+      "GBC VeloBinder Manual Binding System",
+      "Avery Trapezoid Ring Binder, 3\" Capacity, Black, 1040 sheets"
+    ],
+    "high_margin_products": [
+      "Adams Telephone Message Book w/Frequently-Called Numbers Space, 400 Messages per Book",
+      "Avery 475",
+      "Canon imageCLASS MF7460 Monochrome Digital Laser Multifunction Copier",
+      "Southworth Structures Collection",
+      "Tops Green Bar Computer Printout Paper"
+    ],
+    "diverse_products": [
+      "Easy-staple paper",
+      "Staple envelope",
+      "Staples",
+      "Avery Non-Stick Binders",
+      "Staples in misc. colors"
+    ],
+    "category_recommendations": {
+      "Furniture": [
+        "12-1/2 Diameter Round Wall Clock",
+        "24-Hour Round Wall Clock",
+        "36X48 HARDFLOOR CHAIRMAT"
+      ],
+      "Office Supplies": [
+        "\"While you Were Out\" Message Book, One Form per Page",
+        "#10 Gummed Flap White Envelopes, 100/Box",
+        "#10 Self-Seal White Envelopes"
+      ],
+      "Technology": [
+        "3D Systems Cube Printer, 2nd Generation, Magenta",
+        "3D Systems Cube Printer, 2nd Generation, White",
+        "ARKON Windshield Dashboard Air Vent Car Mount Holder"
+      ]
+    },
+    "personalized_recommendations": {
+      "Sean Miller": [
+        "Xerox 1910",
+        "Xerox 223",
+        "Hoover Commercial Lightweight Upright Vacuum",
+        "Staple-on labels",
+        "BOSTON Ranger #55 Pencil Sharpener, Black"
+      ],
+      "Tamara Chand": [
+        "Eldon 300 Class Desk Accessories, Black",
+        "Nu-Dell Executive Frame",
+        "Advantus Push Pins, Aluminum Head",
+        "Strathmore Photo Mount Cards",
+        "Hon Every-Day Series Multi-Task Chairs"
+      ],
+      "Raymond Buch": [
+        "Panasonic KX MB2061 Multifunction Printer",
+        "Boston 16750 Black Compact Battery Pencil Sharpener",
+        "Xerox 1922",
+        "Jackery Bar Premium Fast-charging Portable Charger",
+        "Ibico EPK-21 Electric Binding System"
+      ],
+      "Tom Ashbrook": [
+        "Boston 19500 Mighty Mite Electric Pencil Sharpener",
+        "Howard Miller 11-1/2\" Diameter Brentwood Wall Clock",
+        "Barricks 18\" x 48\" Non-Folding Utility Table with Bottom Storage Shelf",
+        "Epson Perfection V600 Photo Scanner",
+        "Avery Durable Plastic 1\" Binders"
+      ],
+      "Adrian Barton": [
+        "Carina Media Storage Towers in Natural & Black",
+        "Xerox 1902",
+        "Acco D-Ring Binder w/DublLock",
+        "O'Sullivan Elevations Bookcase, Cherry Finish",
+        "Xerox 1884"
+      ]
+    },
+    "algorithm_metadata": {
+      "method": "Hybrid (Collaborative + Content-based + Trend Analysis)",
+      "features_used": [
+        "Sales",
+        "Profit",
+        "Customer Name",
+        "Order ID",
+        "Profit_Margin",
+        "growth_score",
+        "seasonal_score"
+      ],
+      "weights": {
+        "Sales": 0.25,
+        "Profit": 0.2,
+        "Customer Name": 0.15,
+        "Order ID": 0.1,
+        "Profit_Margin": 0.15,
+        "growth_score": 0.1,
+        "seasonal_score": 0.05
+      },
+      "total_products_analyzed": 1850,
+      "similarity_matrix_shape": [
+        1850,
+        1850
+      ],
+      "dataset_period": "2014-01 to 2017-12",
+      "trend_analysis_period": "Last 6 months vs previous 6 months",
+      "generated_at": "2025-08-06T05:30:16.395699"
+    }
   },
   "anomalies": [
     {
@@ -2544,12 +2641,12 @@
     "mae": 0.3381691924531258,
     "cv_r2": 0.9973320645388162,
     "future_predictions": [
-      9144.697570904229,
-      8431.195062623996,
-      9719.98556649192,
-      9802.827502162098,
-      9325.809381797391,
-      10215.56163563212
+      9079.906874320028,
+      10062.738054977994,
+      9302.346261687097,
+      9422.355067284056,
+      9488.934734673412,
+      9470.230408415555
     ],
     "model_used": "XGBoost",
     "historical_avg_profit": 5966.60461875,

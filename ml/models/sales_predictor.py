@@ -570,21 +570,246 @@ class ECommerceMLPipeline:
         return model
         
     def model_5_product_recommendation(self):
-        """Model 5: Product Recommendation Engine (updated for dashboard)"""
+        """Model 5: Advanced Product Recommendation Engine (Hybrid Approach) - 2014-2017 Dataset"""
         print("\n" + "="*50)
-        print("MODEL 5: PRODUCT RECOMMENDATION ENGINE (DASHBOARD FORMAT)")
+        print("MODEL 5: ADVANCED PRODUCT RECOMMENDATION ENGINE")
         print("="*50)
-        top_products = self.df.groupby('Product Name')['Sales'].sum().sort_values(ascending=False)
-        recommendations = top_products.head(5).index.tolist()
-        trending = top_products.tail(5).index.tolist() if len(top_products) > 5 else []
-        self.results['product_recommendations'] = {
-            'recommendations': recommendations,
-            'trending': trending
+        
+        # Load data for recommendation analysis
+        df = self.df.copy()
+        
+        # Ensure we have the correct date format for 2014-2017 dataset
+        if 'Order Date' in df.columns:
+            df['Order Date'] = pd.to_datetime(df['Order Date'])
+        
+        print(f"Dataset date range: {df['Order Date'].min()} to {df['Order Date'].max()}")
+        print(f"Total products: {df['Product Name'].nunique()}")
+        print(f"Total customers: {df['Customer Name'].nunique()}")
+        
+        # 1. Collaborative Filtering - Customer-Product Matrix
+        print("Building customer-product matrix for collaborative filtering...")
+        customer_product_matrix = df.pivot_table(
+            index='Customer Name', 
+            columns='Product Name', 
+            values='Quantity', 
+            aggfunc='sum', 
+            fill_value=0
+        )
+        
+        # Handle sparse matrix (many customers may not have bought many products)
+        print(f"Customer-Product matrix shape: {customer_product_matrix.shape}")
+        
+        # Calculate product similarity using cosine similarity
+        from sklearn.metrics.pairwise import cosine_similarity
+        product_similarity = cosine_similarity(customer_product_matrix.T)
+        product_similarity_df = pd.DataFrame(
+            product_similarity, 
+            index=customer_product_matrix.columns, 
+            columns=customer_product_matrix.columns
+        )
+        
+        # 2. Content-Based Filtering - Category and Subcategory Analysis
+        print("Performing content-based filtering...")
+        category_performance = df.groupby(['Category', 'Sub-Category']).agg({
+            'Sales': 'sum',
+            'Profit': 'sum',
+            'Quantity': 'sum',
+            'Order ID': 'nunique'
+        }).reset_index()
+        
+        category_performance['Profit_Margin'] = category_performance['Profit'] / category_performance['Sales']
+        category_performance['Sales_per_Order'] = category_performance['Sales'] / category_performance['Order ID']
+        
+        # 3. Trend Analysis - Recent Performance (last 6 months vs previous 6 months)
+        print("Analyzing product trends...")
+        # For 2014-2017 dataset, use last 6 months vs previous 6 months
+        recent_date = df['Order Date'].max()
+        six_months_ago = recent_date - pd.DateOffset(months=6)
+        twelve_months_ago = recent_date - pd.DateOffset(months=12)
+        
+        # Recent vs Historical performance (last 6 months vs previous 6 months)
+        recent_sales = df[df['Order Date'] >= six_months_ago].groupby('Product Name').agg({
+            'Sales': 'sum',
+            'Quantity': 'sum',
+            'Profit': 'sum'
+        })
+        
+        historical_sales = df[(df['Order Date'] >= twelve_months_ago) & (df['Order Date'] < six_months_ago)].groupby('Product Name').agg({
+            'Sales': 'sum',
+            'Quantity': 'sum',
+            'Profit': 'sum'
+        })
+        
+        # Calculate growth rate (handle division by zero)
+        growth_analysis = pd.DataFrame()
+        growth_analysis['recent_sales'] = recent_sales['Sales']
+        growth_analysis['historical_sales'] = historical_sales['Sales']
+        
+        # Calculate growth rate safely
+        growth_analysis['growth_rate'] = growth_analysis.apply(
+            lambda row: ((row['recent_sales'] / row['historical_sales'] - 1) * 100) 
+            if row['historical_sales'] > 0 else 0, axis=1
+        )
+        growth_analysis['profit_margin'] = recent_sales['Profit'] / recent_sales['Sales']
+        
+        # 4. Product Popularity and Diversity
+        print("Calculating product popularity and diversity metrics...")
+        product_metrics = df.groupby('Product Name').agg({
+            'Sales': 'sum',
+            'Profit': 'sum',
+            'Quantity': 'sum',
+            'Customer Name': 'nunique',  # Unique customers
+            'Order ID': 'nunique',       # Unique orders
+            'Category': 'first',
+            'Sub-Category': 'first'
+        }).reset_index()
+        
+        product_metrics['Profit_Margin'] = product_metrics['Profit'] / product_metrics['Sales']
+        product_metrics['Sales_per_Customer'] = product_metrics['Sales'] / product_metrics['Customer Name']
+        product_metrics['Quantity_per_Order'] = product_metrics['Quantity'] / product_metrics['Order ID']
+        
+        # 5. Seasonal Analysis (for 2014-2017 data)
+        print("Performing seasonal analysis...")
+        df['Month'] = df['Order Date'].dt.month
+        seasonal_performance = df.groupby(['Product Name', 'Month']).agg({
+            'Sales': 'sum',
+            'Quantity': 'sum'
+        }).reset_index()
+        
+        # Calculate seasonal strength (how much sales vary by month)
+        seasonal_strength = seasonal_performance.groupby('Product Name').agg({
+            'Sales': ['mean', 'std']
+        })
+        seasonal_strength.columns = ['avg_monthly_sales', 'sales_std']
+        seasonal_strength['seasonal_coefficient'] = seasonal_strength['sales_std'] / seasonal_strength['avg_monthly_sales']
+        seasonal_strength = seasonal_strength.fillna(0)  # Handle products with no seasonal variation
+        
+        # 6. Hybrid Scoring Algorithm
+        print("Computing hybrid recommendation scores...")
+        
+        # Normalize metrics for scoring
+        from sklearn.preprocessing import MinMaxScaler
+        scaler = MinMaxScaler()
+        
+        # Select features for scoring (ensure all exist)
+        scoring_features = product_metrics[['Sales', 'Profit', 'Customer Name', 'Order ID', 'Profit_Margin']].copy()
+        scoring_features_scaled = pd.DataFrame(
+            scaler.fit_transform(scoring_features),
+            columns=scoring_features.columns,
+            index=scoring_features.index
+        )
+        
+        # Combine with growth and seasonal factors (handle missing values)
+        scoring_features_scaled['growth_score'] = growth_analysis['growth_rate'].fillna(0) / 100
+        scoring_features_scaled['seasonal_score'] = seasonal_strength['seasonal_coefficient'].fillna(0)
+        
+        # Weighted scoring system
+        weights = {
+            'Sales': 0.25,
+            'Profit': 0.20,
+            'Customer Name': 0.15,  # Customer diversity
+            'Order ID': 0.10,       # Order frequency
+            'Profit_Margin': 0.15,
+            'growth_score': 0.10,
+            'seasonal_score': 0.05
         }
+        
+        # Calculate final scores
+        final_scores = pd.DataFrame(index=scoring_features_scaled.index)
+        final_scores['recommendation_score'] = sum(
+            scoring_features_scaled[feature] * weight 
+            for feature, weight in weights.items()
+        )
+        
+        # Add product names back
+        final_scores['Product Name'] = product_metrics['Product Name']
+        final_scores['Category'] = product_metrics['Category']
+        final_scores['Sub-Category'] = product_metrics['Sub-Category']
+        
+        # 7. Generate Recommendations
+        print("Generating final recommendations...")
+        
+        # Top recommendations (high overall score)
+        top_recommendations = final_scores.nlargest(10, 'recommendation_score')
+        
+        # Trending products (high growth rate, but only if they have historical data)
+        trending_products = growth_analysis[growth_analysis['historical_sales'] > 0].nlargest(10, 'growth_rate')
+        
+        # High-margin products (minimum sales threshold to avoid low-volume high-margin items)
+        min_sales_threshold = product_metrics['Sales'].quantile(0.1)  # Top 90% by sales
+        high_margin_products = product_metrics[product_metrics['Sales'] >= min_sales_threshold].nlargest(10, 'Profit_Margin')
+        
+        # Diverse customer base products
+        diverse_products = product_metrics.nlargest(10, 'Customer Name')
+        
+        # 8. Category-specific recommendations
+        category_recommendations = {}
+        for category in df['Category'].unique():
+            category_products = final_scores[final_scores['Category'] == category]
+            if len(category_products) > 0:
+                category_recommendations[category] = category_products.nlargest(3, 'recommendation_score')['Product Name'].tolist()
+        
+        # 9. Personalized recommendations (for top customers by total spend)
+        top_customers = df.groupby('Customer Name')['Sales'].sum().nlargest(5).index
+        personalized_recommendations = {}
+        
+        for customer in top_customers:
+            customer_products = df[df['Customer Name'] == customer]['Product Name'].unique()
+            if len(customer_products) > 0:
+                # Find similar products based on what they've bought
+                similar_products = []
+                for product in customer_products:
+                    if product in product_similarity_df.index:
+                        similar = product_similarity_df[product].nlargest(5).index.tolist()
+                        similar_products.extend(similar)
+                
+                # Remove already purchased products and get unique
+                similar_products = list(set(similar_products) - set(customer_products))
+                personalized_recommendations[customer] = similar_products[:5]
+        
+        # 10. Compile final results
+        recommendations = {
+            'top_recommendations': top_recommendations['Product Name'].head(5).tolist(),
+            'trending_products': trending_products.head(5).index.tolist(),
+            'high_margin_products': high_margin_products['Product Name'].head(5).tolist(),
+            'diverse_products': diverse_products['Product Name'].head(5).tolist(),
+            'category_recommendations': category_recommendations,
+            'personalized_recommendations': personalized_recommendations,
+            'algorithm_metadata': {
+                'method': 'Hybrid (Collaborative + Content-based + Trend Analysis)',
+                'features_used': list(weights.keys()),
+                'weights': weights,
+                'total_products_analyzed': len(product_metrics),
+                'similarity_matrix_shape': product_similarity_df.shape,
+                'dataset_period': f"{df['Order Date'].min().strftime('%Y-%m')} to {df['Order Date'].max().strftime('%Y-%m')}",
+                'trend_analysis_period': f"Last 6 months vs previous 6 months",
+                'generated_at': pd.Timestamp.now().isoformat()
+            }
+        }
+        
+        self.results['product_recommendations'] = recommendations
+        
+        # Save to file
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
         os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
+        
+        # Save detailed results
         with open(os.path.join(base_dir, 'data/ml_results/product_recommendations.json'), 'w') as f:
-            json.dump({'recommendations': recommendations, 'trending': trending}, f, indent=2)
+            json.dump(recommendations, f, indent=2, default=str)
+        
+        # Save similarity matrix for future use
+        product_similarity_df.to_csv(os.path.join(base_dir, 'data/ml_results/product_similarity_matrix.csv'))
+        
+        # Save scoring details
+        final_scores.to_csv(os.path.join(base_dir, 'data/ml_results/recommendation_scores.csv'))
+        
+        print(f"✅ Generated {len(recommendations['top_recommendations'])} top recommendations")
+        print(f"✅ Generated {len(recommendations['trending_products'])} trending products")
+        print(f"✅ Generated category-specific recommendations for {len(recommendations['category_recommendations'])} categories")
+        print(f"✅ Generated personalized recommendations for {len(recommendations['personalized_recommendations'])} customers")
+        print(f"📊 Dataset analyzed: {recommendations['algorithm_metadata']['dataset_period']}")
+        
+        return recommendations
 
     def detect_sales_spikes(self):
         """Detect unusual sales spikes or drops (monthly)"""

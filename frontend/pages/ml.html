@@ -106,27 +106,7 @@
             </div>
         </div>
 
-        <!-- 3. Explainability Tools -->
-        <div class="mb-6">
-            <div class="flex items-center gap-3 mb-4">
-                <i class="fas fa-lightbulb text-teal-400 text-xl"></i>
-                <h2 class="text-xl font-semibold">Explainability Tools</h2>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
-                    <h3 class="text-lg font-semibold mb-3">SHAP Values</h3>
-                    <div id="shap-table" class="space-y-2">
-                        <!-- SHAP values will be loaded here -->
-                    </div>
-                </div>
-                <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
-                    <h3 class="text-lg font-semibold mb-3">LIME Explanations</h3>
-                    <div id="lime-explanations" class="space-y-3 max-h-48 overflow-y-auto">
-                        <!-- LIME explanations will be loaded here -->
-                    </div>
-                </div>
-            </div>
-        </div>
+
 
         <!-- 4. Interactive Data Input/Output Preview -->
         <div class="mb-6">
@@ -199,8 +179,7 @@
                 // Load performance metrics
                 await loadPerformanceMetrics();
 
-                // Load explainability data
-                await loadExplainabilityData();
+
 
                 // Load sample data
                 await loadSampleData();
@@ -259,6 +238,8 @@
                 return `Accuracy: ${(model.metrics.accuracy * 100).toFixed(1)}%`;
             } else if (model.type === 'clustering') {
                 return `Silhouette: ${model.metrics.silhouette_score}`;
+            } else if (model.type === 'recommendation') {
+                return `Products: ${model.metrics.total_products_analyzed || 'N/A'}`;
             }
             return 'N/A';
         }
@@ -350,127 +331,7 @@
             }
         }
 
-        async function loadExplainabilityData() {
-            try {
-                // Load SHAP values for sales prediction model
-                const shapResponse = await fetchAPI('ml/explainability/sales_prediction');
-                if (shapResponse.success) {
-                    renderSHAPChart(shapResponse.data.explainability);
-                    renderLIMEExplanations(shapResponse.data.explainability);
-                } else {
-                    // Fallback to sample data if API fails
-                    renderSHAPChartWithSampleData();
-                    renderLIMEExplanationsWithSampleData();
-                }
-            } catch (error) {
-                console.error('Failed to load explainability data:', error);
-                // Fallback to sample data
-                renderSHAPChartWithSampleData();
-                renderLIMEExplanationsWithSampleData();
-            }
-        }
 
-        function renderSHAPChart(explainabilityData) {
-            const shapTable = document.getElementById('shap-table');
-            if (shapTable && explainabilityData.shap_values) {
-                const features = Object.entries(explainabilityData.shap_values)
-                    .sort(([, a], [, b]) => Math.abs(b) - Math.abs(a));
-
-                shapTable.innerHTML = features.map(([feature, value]) => `
-                    <div class="flex justify-between items-center py-1 border-b border-gray-700/50">
-                        <span class="text-xs text-gray-300">${feature}</span>
-                        <div class="flex items-center gap-2">
-                            <div class="w-12 bg-gray-700 rounded-full h-1.5">
-                                <div class="${value > 0 ? 'bg-green-400' : 'bg-red-400'} h-1.5 rounded-full" style="width: ${Math.abs(value) / Math.max(...features.map(([, v]) => Math.abs(v))) * 100}%"></div>
-                            </div>
-                            <span class="text-xs font-mono ${value > 0 ? 'text-green-400' : 'text-red-400'}">${value.toFixed(2)}</span>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        }
-
-        function renderLIMEExplanations(explainabilityData) {
-            const container = document.getElementById('lime-explanations');
-            if (container && explainabilityData.lime_explanation) {
-                const lime = explainabilityData.lime_explanation;
-                container.innerHTML = `
-                    <div class="bg-gray-700/50 rounded-lg p-3">
-                        <h4 class="font-semibold mb-2 text-sm">Local Weights</h4>
-                        ${Object.entries(lime.local_weights).map(([feature, weight]) => `
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs">${feature}:</span>
-                                <span class="text-xs ${weight > 0 ? 'text-green-400' : 'text-red-400'}">${weight.toFixed(3)}</span>
-                            </div>
-                        `).join('')}
-                        <div class="border-t border-gray-600 mt-2 pt-2">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs">Intercept:</span>
-                                <span class="text-xs">${lime.intercept}</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs">Score:</span>
-                                <span class="text-xs">${lime.score}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
-        function renderSHAPChartWithSampleData() {
-            const shapTable = document.getElementById('shap-table');
-            if (shapTable) {
-                // Use real feature importance data from sales prediction model
-                const salesModel = currentModels.find(m => m.id === 'sales_prediction');
-                if (salesModel && salesModel.feature_importance) {
-                    renderSHAPChart({ shap_values: salesModel.feature_importance });
-                } else {
-                    // Show error if no real data available
-                    shapTable.innerHTML = `
-                        <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-3">
-                            <div class="text-red-400 text-sm">
-                                <i class="fas fa-exclamation-triangle mr-2"></i>
-                                No feature importance data available
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-        }
-
-        function renderLIMEExplanationsWithSampleData() {
-            const container = document.getElementById('lime-explanations');
-            if (container) {
-                // Use real feature importance data for LIME explanations
-                const salesModel = currentModels.find(m => m.id === 'sales_prediction');
-                if (salesModel && salesModel.feature_importance) {
-                    // LIME weights are typically smaller and more interpretable than SHAP values
-                    const limeWeights = {};
-                    Object.entries(salesModel.feature_importance).forEach(([feature, importance]) => {
-                        // LIME weights are usually normalized and smaller in magnitude
-                        limeWeights[feature] = importance / 1000; // Scale down for LIME
-                    });
-
-                    const realLime = {
-                        local_weights: limeWeights,
-                        intercept: salesModel.metrics.r2 * 100, // More realistic intercept
-                        score: salesModel.metrics.r2
-                    };
-                    renderLIMEExplanations({ lime_explanation: realLime });
-                } else {
-                    // Show error if no real data available
-                    container.innerHTML = `
-                        <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-3">
-                            <div class="text-red-400 text-sm">
-                                <i class="fas fa-exclamation-triangle mr-2"></i>
-                                No LIME explanation data available
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-        }
 
         function renderSampleData(sampleData, inputContainer, outputContainer) {
             if (inputContainer) {
@@ -710,6 +571,7 @@
                         <option value="profit_prediction">Profit Prediction</option>
                         <option value="customer_segmentation">Customer Segmentation</option>
                         <option value="profitability_classification">Profitability Classification</option>
+                        <option value="product_recommendation">Product Recommendation Engine</option>
                     </select>
                 </div>
             `;
@@ -763,32 +625,33 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Month Number:</label>
-                            <input type="number" id="month-num" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1-60" min="1" max="60" value="48">
+                            <input type="number" id="month-num" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter month (1-60)" min="1" max="60">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Season:</label>
                             <select id="season" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400">
+                                <option value="">Select season</option>
                                 <option value="1">Winter</option>
                                 <option value="2">Spring</option>
                                 <option value="3">Summer</option>
-                                <option value="4" selected>Fall</option>
+                                <option value="4">Fall</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Trend Ratio:</label>
-                            <input type="number" id="trend-ratio" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="0.5-2.0" min="0.5" max="2.0" step="0.01" value="1.15">
+                            <input type="number" id="trend-ratio" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter trend ratio (0.5-2.0)" min="0.5" max="2.0" step="0.01">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Cost Mean:</label>
-                            <input type="number" id="cost-mean" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="100-1000" min="100" max="1000" step="0.1" value="485.5">
+                            <input type="number" id="cost-mean" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter cost mean (100-1000)" min="100" max="1000" step="0.1">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Sales per Order:</label>
-                            <input type="number" id="sales-per-order" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="500-3000" min="500" max="3000" step="0.01" value="1250.75">
+                            <input type="number" id="sales-per-order" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter sales per order (500-3000)" min="500" max="3000" step="0.01">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Quantity per Order:</label>
-                            <input type="number" id="quantity-per-order" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="5-30" min="5" max="30" step="0.1" value="12.5">
+                            <input type="number" id="quantity-per-order" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter quantity per order (5-30)" min="5" max="30" step="0.1">
                         </div>
                     </div>
                     <div class="text-xs text-gray-400 mt-2">
@@ -801,15 +664,15 @@
                     <div class="grid grid-cols-1 gap-3">
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Sales Amount ($):</label>
-                            <input type="number" id="sales-amount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1000-50000" min="1000" max="50000">
+                            <input type="number" id="sales-amount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter sales amount (1000-50000)" min="1000" max="50000">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Discount (%):</label>
-                            <input type="number" id="discount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="0-50" min="0" max="50" step="0.1">
+                            <input type="number" id="discount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter discount percentage (0-50)" min="0" max="50" step="0.1">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Quantity:</label>
-                            <input type="number" id="profit-quantity" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1-100" min="1" max="100">
+                            <input type="number" id="profit-quantity" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter quantity (1-100)" min="1" max="100">
                         </div>
                     </div>
                 `;
@@ -818,15 +681,15 @@
                     <div class="grid grid-cols-1 gap-3">
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Total Sales ($):</label>
-                            <input type="number" id="total-sales" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1000-20000" min="1000" max="20000">
+                            <input type="number" id="total-sales" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter total sales (1000-20000)" min="1000" max="20000">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Order Count:</label>
-                            <input type="number" id="order-count" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1-50" min="1" max="50">
+                            <input type="number" id="order-count" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter order count (1-50)" min="1" max="50">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Total Profit ($):</label>
-                            <input type="number" id="total-profit" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="100-5000" min="100" max="5000">
+                            <input type="number" id="total-profit" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter total profit (100-5000)" min="100" max="5000">
                         </div>
                     </div>
                 `;
@@ -835,16 +698,55 @@
                     <div class="grid grid-cols-1 gap-3">
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Sales Amount ($):</label>
-                            <input type="number" id="class-sales" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1000-50000" min="1000" max="50000">
+                            <input type="number" id="class-sales" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter sales amount (1000-50000)" min="1000" max="50000">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Discount (%):</label>
-                            <input type="number" id="class-discount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="0-50" min="0" max="50" step="0.1">
+                            <input type="number" id="class-discount" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter discount percentage (0-50)" min="0" max="50" step="0.1">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Quantity:</label>
-                            <input type="number" id="class-quantity" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="1-100" min="1" max="100">
+                            <input type="number" id="class-quantity" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-400" placeholder="Enter quantity (1-100)" min="1" max="100">
                         </div>
+                    </div>
+                `;
+            } else if (modelId === 'product_recommendation') {
+                fieldsHTML = `
+                    <div class="text-xs text-purple-400 mb-3">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Hybrid Recommendation Engine (Collaborative + Content-based + Trend Analysis)
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Customer Type:</label>
+                            <select id="customer-type" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-400">
+                                <option value="High-Value">High-Value Customer</option>
+                                <option value="Medium-Value">Medium-Value Customer</option>
+                                <option value="Low-Value">Low-Value Customer</option>
+                                <option value="New">New Customer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Category Preference:</label>
+                            <select id="category-preference" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-400">
+                                <option value="Office Supplies">Office Supplies</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Technology">Technology</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Purchase History:</label>
+                            <select id="purchase-history" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-400">
+                                <option value="Recent buyer">Recent buyer (last 30 days)</option>
+                                <option value="Regular buyer">Regular buyer (monthly)</option>
+                                <option value="Occasional buyer">Occasional buyer (quarterly)</option>
+                                <option value="First-time buyer">First-time buyer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-2">
+                        <i class="fas fa-lightbulb mr-1"></i>
+                        Algorithm: Hybrid approach combining collaborative filtering, content-based filtering, and trend analysis
                     </div>
                 `;
             }
@@ -940,18 +842,32 @@
                         Discount: parseFloat(document.getElementById('class-discount').value) || 0,
                         Quantity: parseInt(document.getElementById('class-quantity').value) || 1
                     };
+                } else if (modelId === 'product_recommendation') {
+                    inputData = {
+                        Customer_Type: document.getElementById('customer-type').value || 'High-Value',
+                        Category_Preference: document.getElementById('category-preference').value || 'Office Supplies',
+                        Purchase_History: document.getElementById('purchase-history').value || 'Recent buyer'
+                    };
                 }
 
                 // Use the fast prediction API
+                const requestBody = {
+                    model_id: modelId,
+                    features: inputData
+                };
+
+                console.log('Making API request:', {
+                    url: '/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php',
+                    method: 'POST',
+                    body: requestBody
+                });
+
                 const response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        model_id: modelId,
-                        features: inputData
-                    })
+                    body: JSON.stringify(requestBody)
                 });
 
                 if (!response.ok) {
@@ -969,6 +885,12 @@
 
             } catch (error) {
                 console.error('Failed to get prediction:', error);
+                console.error('Error details:', {
+                    modelId: modelId,
+                    inputData: inputData,
+                    error: error.message,
+                    stack: error.stack
+                });
                 showErrorMessage('Failed to get prediction: ' + error.message);
             }
         }
@@ -1012,7 +934,7 @@
                         <span class="text-sm text-gray-300">Model R²:</span>
                         <span class="text-sm font-mono text-blue-400">${(predictionData.model_metrics.r2 * 100).toFixed(1)}%</span>
                     </div>
-                    <div class="flex justify-between items-center">
+         <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-300">RMSE:</span>
                         <span class="text-sm font-mono text-yellow-400">${predictionData.model_metrics.rmse?.toLocaleString() || 'N/A'}</span>
                     </div>
@@ -1052,6 +974,37 @@
                         <span class="text-sm font-mono text-green-400">${(predictionData.confidence * 100).toFixed(1)}%</span>
                     </div>
                 `;
+            } else if (model.type === 'recommendation') {
+                resultHTML += `
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300">Recommendation Type:</span>
+                        <span class="text-lg font-bold text-purple-400">${predictionData.recommendation_type || 'Hybrid ML Engine'}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300">Products Analyzed:</span>
+                        <span class="text-sm font-mono text-purple-400">${predictionData.model_metrics?.total_products_analyzed || 'N/A'}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300">Confidence:</span>
+                        <span class="text-sm font-mono text-green-400">${(predictionData.confidence * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-gray-600">
+                        <h6 class="font-medium mb-2 text-sm text-purple-300">Recommended Products:</h6>
+                        <div class="text-xs space-y-1">
+                            ${Array.isArray(predictionData.prediction) ? predictionData.prediction.slice(0, 5).map(product =>
+                    `<div class="text-gray-300">• ${product}</div>`
+                ).join('') : '<div class="text-gray-400">No recommendations available</div>'}
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-gray-600">
+                        <h6 class="font-medium mb-1 text-sm text-purple-300">Customer Profile:</h6>
+                        <div class="text-xs space-y-1">
+                            <div class="text-gray-400">Type: <span class="text-gray-300">${predictionData.customer_profile?.type || 'N/A'}</span></div>
+                            <div class="text-gray-400">Category: <span class="text-gray-300">${predictionData.customer_profile?.category_preference || 'N/A'}</span></div>
+                            <div class="text-gray-400">History: <span class="text-gray-300">${predictionData.customer_profile?.purchase_history || 'N/A'}</span></div>
+                        </div>
+                    </div>
+                `;
             }
 
             resultHTML += `
@@ -1062,6 +1015,19 @@
             `;
 
             resultsContainer.innerHTML = resultHTML;
+        }
+
+        // Utility functions
+        function showErrorMessage(message) {
+            console.error('Error:', message);
+            // You can implement a proper error display here
+            alert('Error: ' + message);
+        }
+
+        function showSuccessMessage(message) {
+            console.log('Success:', message);
+            // You can implement a proper success display here
+            alert('Success: ' + message);
         }
     </script>
 </body>

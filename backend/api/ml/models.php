@@ -311,6 +311,10 @@ try {
 } catch (Exception $e) {
     $conn = null; 
 }
+// Initialize database connection
+
+    $conn = null; // Use null connection for file-based operations
+
 
 $controller = new MLModelsController($conn);
 

@@ -311,12 +311,9 @@ class MLModelsController {
 }
 
 // Initialize database connection
-try {
-    $db = Database::getInstance();
-    $conn = $db->getConnection();
-} catch (Exception $e) {
+
     $conn = null; // Use null connection for file-based operations
-}
+
 
 // Handle requests
 $controller = new MLModelsController($conn);

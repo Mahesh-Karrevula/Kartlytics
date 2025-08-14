@@ -1,4 +1,3 @@
-// Reports Management System
 class ReportsManager {
     constructor() {
         this.reportTemplates = [
@@ -41,7 +40,7 @@ class ReportsManager {
     }
 
     initializeEventListeners() {
-        // Report template selection
+        
         document.addEventListener('click', (e) => {
             if (e.target.closest('.report-template-card')) {
                 const card = e.target.closest('.report-template-card');
@@ -50,37 +49,31 @@ class ReportsManager {
             }
         });
 
-        // Filter controls
         const filterInputs = document.querySelectorAll('.filter-input');
         filterInputs.forEach(input => {
             input.addEventListener('change', () => this.updatePreview());
         });
 
-        // Date range picker
         const dateRangePicker = document.getElementById('dateRangePicker');
         if (dateRangePicker) {
             dateRangePicker.addEventListener('change', () => this.updatePreview());
         }
 
-        // Generate report button
         const generateBtn = document.getElementById('generateReportBtn');
         if (generateBtn) {
             generateBtn.addEventListener('click', () => this.generateReport());
         }
 
-        // Preview button
         const previewBtn = document.getElementById('previewReportBtn');
         if (previewBtn) {
             previewBtn.addEventListener('click', () => this.previewReport());
         }
 
-        // Schedule report button
         const scheduleBtn = document.getElementById('scheduleReportBtn');
         if (scheduleBtn) {
             scheduleBtn.addEventListener('click', () => this.showScheduleModal());
         }
 
-        // Export buttons
         const exportBtns = document.querySelectorAll('.export-btn');
         exportBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -89,7 +82,6 @@ class ReportsManager {
             });
         });
 
-        // Schedule form
         const scheduleForm = document.getElementById('scheduleForm');
         if (scheduleForm) {
             scheduleForm.addEventListener('submit', (e) => this.createSchedule(e));
@@ -97,18 +89,16 @@ class ReportsManager {
     }
 
     selectReportTemplate(templateId) {
-        // Remove active class from all templates
+        
         document.querySelectorAll('.report-template-card').forEach(card => {
             card.classList.remove('ring-2', 'ring-teal-400');
         });
 
-        // Add active class to selected template
         const selectedCard = document.querySelector(`[data-template-id="${templateId}"]`);
         if (selectedCard) {
             selectedCard.classList.add('ring-2', 'ring-teal-400');
         }
 
-        // Update form with template data
         const template = this.reportTemplates.find(t => t.id === templateId);
         if (template) {
             document.getElementById('selectedTemplate').value = templateId;
@@ -127,7 +117,6 @@ class ReportsManager {
         const startDate = document.getElementById('startDate').value;
         const endDate = document.getElementById('endDate').value;
 
-        // Update preview section with current selections
         const previewContent = document.getElementById('previewContent');
         if (previewContent) {
             previewContent.innerHTML = `
@@ -217,7 +206,6 @@ class ReportsManager {
                 this.addToRecentReports(templateId, format, result.file_name);
                 this.updateReportStats();
 
-                // Trigger download
                 if (result.download_url) {
                     this.downloadFile(result.download_url, result.file_name);
                 }
@@ -259,7 +247,7 @@ class ReportsManager {
             const result = await response.json();
 
             if (result.success && result.preview_url) {
-                // Open preview in new window
+                
                 window.open(result.preview_url, '_blank');
                 this.showNotification('Preview opened in new window', 'success');
             } else {
@@ -599,30 +587,28 @@ class ReportsManager {
         }, 3000);
     }
 
-    // Additional methods for managing reports
     async downloadReport(reportId) {
-        // Implementation for downloading specific report
+        
         this.showNotification('Downloading report...', 'info');
     }
 
     async deleteReport(reportId) {
-        // Implementation for deleting specific report
+        
         this.showNotification('Deleting report...', 'info');
     }
 
     async editSchedule(scheduleId) {
-        // Implementation for editing scheduled report
+        
         this.showNotification('Editing schedule...', 'info');
     }
 
     async deleteSchedule(scheduleId) {
-        // Implementation for deleting scheduled report
+        
         this.showNotification('Deleting schedule...', 'info');
     }
 }
 
-// Initialize reports manager when DOM is loaded
 let reportsManager;
 document.addEventListener('DOMContentLoaded', function () {
     reportsManager = new ReportsManager();
-}); 
+});

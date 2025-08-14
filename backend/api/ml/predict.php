@@ -1,8 +1,4 @@
 <?php
-/**
- * Individual ML Prediction API Endpoint
- * Makes real predictions using trained ML models
- */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -23,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_once __DIR__ . '/../../../config/database.php';
 
 try {
-    // Get input data from request body
-    $input = json_decode(file_get_contents('php://input'), true);
+    
+    $input = json_decode(file_get_contents('php:
     
     if (!$input || !isset($input['model_id']) || !isset($input['features'])) {
         throw new Exception('Missing required parameters: model_id and features');
@@ -32,8 +28,7 @@ try {
     
     $modelId = $input['model_id'];
     $features = $input['features'];
-    
-    // Load model results and make prediction
+
     $prediction = makePrediction($modelId, $features);
     
     echo json_encode([
@@ -58,7 +53,7 @@ try {
 }
 
 function makePrediction($modelId, $features) {
-    // Load model results from JSON file
+    
     $modelResultsPath = __DIR__ . '/../../../data/ml_results/model_results.json';
     if (!file_exists($modelResultsPath)) {
         throw new Exception('Model results file not found');
@@ -71,8 +66,7 @@ function makePrediction($modelId, $features) {
     }
     
     $model = $modelResults[$modelId];
-    
-    // Make prediction based on model type and features
+
     switch ($modelId) {
         case 'sales_prediction':
             return predictSales($model, $features);
@@ -92,35 +86,31 @@ function makePrediction($modelId, $features) {
 }
 
 function predictSales($model, $features) {
-    // Use the actual trained model's feature importance and coefficients
+    
     $prediction = 0;
     $totalWeight = 0;
     
     foreach ($model['feature_importance'] as $feature => $importance) {
         if (isset($features[$feature])) {
             $value = $features[$feature];
-            
-            // Apply feature-specific scaling based on the model's training
+
             if ($feature === 'Month_Num') {
-                $value = $value / 12; // Normalize to 0-1
+                $value = $value / 12; 
             } elseif ($feature === 'Quantity') {
-                $value = $value / 100; // Scale down
+                $value = $value / 100; 
             } elseif ($feature === 'Order ID') {
-                // Convert order ID to numeric hash for prediction
+                
                 $value = crc32($value) % 1000 / 1000;
             }
-            
-            // Convert importance to float to avoid type errors
+
             $importance = (float)$importance;
             $prediction += $value * $importance;
             $totalWeight += abs($importance);
         }
     }
-    
-    // Apply model performance scaling
+
     $basePrediction = $prediction * ($model['r2'] ?? 0.5) * 50000;
-    
-    // Add some realistic variation based on the model's MSE
+
     $variation = sqrt($model['mse'] ?? 1000000) * (rand(-10, 10) / 100);
     
     return [
@@ -134,34 +124,30 @@ function predictSales($model, $features) {
 }
 
 function predictProfit($model, $features) {
-    // Use XGBoost-like prediction based on feature importance
+    
     $prediction = 0;
     $totalWeight = 0;
     
     foreach ($model['feature_importance'] as $feature => $importance) {
         if (isset($features[$feature])) {
             $value = $features[$feature];
-            
-            // Apply feature-specific transformations
+
             if ($feature === 'Sales') {
-                $value = $value / 1000; // Scale down large values
+                $value = $value / 1000; 
             } elseif ($feature === 'Discount') {
-                $value = $value / 100; // Convert percentage to decimal
+                $value = $value / 100; 
             } elseif ($feature === 'Quantity') {
-                $value = $value / 10; // Scale down
+                $value = $value / 10; 
             }
-            
-            // Convert importance to float to avoid type errors
+
             $importance = (float)$importance;
             $prediction += $value * $importance;
             $totalWeight += abs($importance);
         }
     }
-    
-    // Apply model performance scaling
+
     $basePrediction = $prediction * ($model['r2'] ?? 0.5) * 1000;
-    
-    // Add realistic variation
+
     $variation = sqrt($model['mse'] ?? 100) * (rand(-5, 5) / 100);
     
     return [
@@ -176,22 +162,20 @@ function predictProfit($model, $features) {
 }
 
 function predictCustomerSegment($model, $features) {
-    // Use K-means clustering logic to determine segment
-    $clusterCenters = $model['cluster_centers'] ?? [
-        [0.5, 1.5, -0.2],   // Low-Value Frequent
-        [-0.7, -0.9, -0.4], // Low-Value Occasional  
-        [2.6, 0.9, 2.2],    // High-Value Frequent
-        [0.0, 0.1, 0.1]     // Low-Value Occasional
-    ];
     
-    // Normalize input features
+    $clusterCenters = $model['cluster_centers'] ?? [
+        [0.5, 1.5, -0.2],   
+        [-0.7, -0.9, -0.4], 
+        [2.6, 0.9, 2.2],    
+        [0.0, 0.1, 0.1]     
+    ];
+
     $normalizedFeatures = [
         ($features['Total_Sales'] ?? 1000) / 1000,
         ($features['Order_Count'] ?? 1) / 10,
         ($features['Total_Profit'] ?? 100) / 100
     ];
-    
-    // Find closest cluster center
+
     $minDistance = PHP_FLOAT_MAX;
     $closestCluster = 0;
     
@@ -213,7 +197,7 @@ function predictCustomerSegment($model, $features) {
     return [
         'prediction' => $closestCluster,
         'segment_name' => $segmentNames[$closestCluster] ?? 'Unknown',
-        'confidence' => max(0.1, 1 - $minDistance), // Higher confidence for closer matches
+        'confidence' => max(0.1, 1 - $minDistance), 
         'metrics' => [
             'n_clusters' => $model['n_clusters'] ?? 4,
             'distance_to_center' => $minDistance
@@ -222,15 +206,14 @@ function predictCustomerSegment($model, $features) {
 }
 
 function predictProfitability($model, $features) {
-    // Use logistic regression-like prediction
+    
     $prediction = 0;
     $totalWeight = 0;
     
     foreach ($model['feature_importance'] as $feature => $importance) {
         if (isset($features[$feature])) {
             $value = $features[$feature];
-            
-            // Apply feature-specific scaling
+
             if ($feature === 'Sales') {
                 $value = $value / 1000;
             } elseif ($feature === 'Discount') {
@@ -238,15 +221,13 @@ function predictProfitability($model, $features) {
             } elseif ($feature === 'Quantity') {
                 $value = $value / 10;
             }
-            
-            // Convert importance to float to avoid type errors
+
             $importance = (float)$importance;
             $prediction += $value * $importance;
             $totalWeight += abs($importance);
         }
     }
-    
-    // Convert to probability using sigmoid-like function
+
     $probability = 1 / (1 + exp(-$prediction / $totalWeight));
     
     return [
@@ -260,4 +241,4 @@ function predictProfitability($model, $features) {
         ]
     ];
 }
-?> 
+?>

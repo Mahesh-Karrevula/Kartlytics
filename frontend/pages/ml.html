@@ -55,7 +55,7 @@
     </script>
 
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-        <!-- Header Section -->
+        
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-bold text-teal-400">ML Intelligence Panel</h1>
@@ -73,18 +73,16 @@
             </div>
         </div>
 
-        <!-- 1. List of All ML Models -->
         <div class="mb-6">
             <div class="flex items-center gap-3 mb-4">
                 <i class="fas fa-robot text-teal-400 text-xl"></i>
                 <h2 class="text-xl font-semibold">ML Models Overview</h2>
             </div>
             <div id="models-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <!-- Models will be loaded here -->
+                
             </div>
         </div>
 
-        <!-- 2. Model Performance Metrics -->
         <div class="mb-4">
             <div class="flex items-center gap-3 mb-3">
                 <i class="fas fa-chart-line text-teal-400 text-lg"></i>
@@ -94,21 +92,18 @@
                 <div class="rounded-2xl p-3 bg-gray-800/70 shadow-lg">
                     <h3 class="text-base font-semibold mb-2">Model Accuracy Overview</h3>
                     <div id="accuracy-table" class="space-y-1">
-                        <!-- Accuracy data will be loaded here -->
+                        
                     </div>
                 </div>
                 <div class="rounded-2xl p-3 bg-gray-800/70 shadow-lg">
                     <h3 class="text-base font-semibold mb-2">Feature Importance</h3>
                     <div id="feature-importance-table" class="space-y-1">
-                        <!-- Feature importance data will be loaded here -->
+                        
                     </div>
                 </div>
             </div>
         </div>
 
-
-
-        <!-- 4. Interactive Data Input/Output Preview -->
         <div class="mb-6">
             <div class="flex items-center gap-3 mb-4">
                 <i class="fas fa-database text-teal-400 text-xl"></i>
@@ -118,19 +113,18 @@
                 <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
                     <h3 class="text-lg font-semibold mb-3">Input Your Data</h3>
                     <div id="user-input-form" class="space-y-3">
-                        <!-- Interactive input form will be loaded here -->
+                        
                     </div>
                 </div>
                 <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
                     <h3 class="text-lg font-semibold mb-3">Prediction Results</h3>
                     <div id="prediction-results" class="space-y-2">
-                        <!-- Prediction results will be displayed here -->
+                        
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 6. Model Details Modal -->
         <div id="model-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
             <div class="flex items-center justify-center min-h-screen p-4">
                 <div class="bg-gray-800 rounded-2xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
@@ -141,7 +135,7 @@
                         </button>
                     </div>
                     <div id="modal-content">
-                        <!-- Modal content will be loaded here -->
+                        
                     </div>
                 </div>
             </div>
@@ -154,45 +148,98 @@
 
     <script src="../js/dashboard.js"></script>
     <script>
+        // Add fetchAPI function if not available from dashboard.js
+        if (typeof fetchAPI === 'undefined') {
+            async function fetchAPI(endpoint, options = {}) {
+                const url = `/E-Commerce-Data-Analytics-Platform/backend/api/${endpoint}.php`;
+                console.log("Calling API:", url);
+
+                const defaultOptions = {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-API-KEY': 'testkey'
+                    }
+                };
+
+                const config = { ...defaultOptions, ...options };
+
+                try {
+                    const response = await fetch(url, config);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+
+                    return data;
+
+                } catch (error) {
+                    console.error(`API Error (${endpoint}):`, error);
+                    throw error;
+                }
+            }
+        }
+
         let currentModels = [];
         let currentModelDetails = {};
 
         document.addEventListener('DOMContentLoaded', async function () {
+            console.log('ML Panel initializing...');
             await loadMLPanel();
             setupEventListeners();
         });
 
         async function loadMLPanel() {
             try {
+                console.log('Loading ML panel data...');
+
                 // Load models list from API
+                console.log('Fetching models from API...');
                 const modelsResponse = await fetchAPI('ml/models');
+                console.log('Models API response:', modelsResponse);
+
                 if (modelsResponse.success) {
                     currentModels = modelsResponse.data.models;
+                    console.log('Models loaded successfully:', currentModels);
                     renderModelsList();
                     updateModelCounts();
                 } else {
-                    console.error('Failed to load models from API');
-                    showErrorMessage('Failed to load models from API');
+                    console.error('Failed to load models from API:', modelsResponse.error);
+                    showErrorMessage('Failed to load models from API: ' + modelsResponse.error);
                     return;
                 }
 
                 // Load performance metrics
+                console.log('Loading performance metrics...');
                 await loadPerformanceMetrics();
-
-
+                console.log('Performance metrics loaded');
 
                 // Load sample data
+                console.log('Loading sample data...');
                 await loadSampleData();
+                console.log('Sample data loaded');
 
             } catch (error) {
                 console.error('Failed to load ML panel data:', error);
-                showErrorMessage('Failed to load ML panel data');
+                showErrorMessage('Failed to load ML panel data: ' + error.message);
             }
         }
 
         function renderModelsList() {
+            console.log('renderModelsList called with models:', currentModels);
             const container = document.getElementById('models-list');
-            if (!container) return;
+            console.log('Container element:', container);
+            if (!container) {
+                console.error('Models list container not found!');
+                return;
+            }
 
             container.innerHTML = currentModels.map(model => `
                 <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg hover:bg-gray-800/90 transition-all cursor-pointer" 
@@ -225,6 +272,7 @@
                     </div>
                 </div>
             `).join('');
+            console.log('Models list rendered successfully');
         }
 
         function getStatusColor(status) {
@@ -254,8 +302,10 @@
 
         async function loadPerformanceMetrics() {
             try {
+                console.log('loadPerformanceMetrics called');
                 // Create accuracy table
                 const accuracyTable = document.getElementById('accuracy-table');
+                console.log('Accuracy table element:', accuracyTable);
                 if (accuracyTable) {
                     const accuracyData = currentModels.map(model => {
                         let metricValue, metricName, displayValue, progressWidth;
@@ -288,6 +338,7 @@
                         };
                     });
 
+                    console.log('Accuracy data prepared:', accuracyData);
                     accuracyTable.innerHTML = accuracyData.map(model => `
                         <div class="flex justify-between items-center py-1 border-b border-gray-700/50">
                             <div class="flex items-center gap-2">
@@ -302,17 +353,21 @@
                             </div>
                         </div>
                     `).join('');
+                    console.log('Accuracy table rendered');
                 }
 
                 // Create feature importance table
                 const featureTable = document.getElementById('feature-importance-table');
+                console.log('Feature importance table element:', featureTable);
                 if (featureTable) {
                     const salesModel = currentModels.find(m => m.id === 'sales_prediction');
+                    console.log('Sales model found:', salesModel);
                     if (salesModel && salesModel.feature_importance) {
                         const features = Object.entries(salesModel.feature_importance)
                             .sort(([, a], [, b]) => Math.abs(b) - Math.abs(a))
                             .slice(0, 4);
 
+                        console.log('Top features:', features);
                         featureTable.innerHTML = features.map(([feature, importance]) => `
                             <div class="flex justify-between items-center py-1 border-b border-gray-700/50">
                                 <span class="text-xs text-gray-300">${feature}</span>
@@ -324,14 +379,16 @@
                                 </div>
                             </div>
                         `).join('');
+                        console.log('Feature importance table rendered');
+                    } else {
+                        console.log('No feature importance data available');
+                        featureTable.innerHTML = '<div class="text-gray-400 text-sm">No feature importance data available</div>';
                     }
                 }
             } catch (error) {
                 console.error('Failed to load performance metrics:', error);
             }
         }
-
-
 
         function renderSampleData(sampleData, inputContainer, outputContainer) {
             if (inputContainer) {
@@ -452,12 +509,18 @@
 
         async function loadSampleData() {
             try {
+                console.log('loadSampleData called');
                 // Create interactive input forms
                 const inputFormContainer = document.getElementById('user-input-form');
                 const predictionResultsContainer = document.getElementById('prediction-results');
+                console.log('Input form container:', inputFormContainer);
+                console.log('Prediction results container:', predictionResultsContainer);
 
                 if (inputFormContainer && predictionResultsContainer) {
                     renderInteractiveInputForm(inputFormContainer, predictionResultsContainer);
+                    console.log('Interactive form rendered');
+                } else {
+                    console.error('Required containers not found for sample data');
                 }
             } catch (error) {
                 console.error('Failed to load interactive form:', error);
@@ -579,7 +642,7 @@
             // Create input fields for each model
             const inputFields = `
                 <div id="input-fields" class="space-y-3">
-                    <!-- Input fields will be dynamically loaded based on selected model -->
+                    
                 </div>
             `;
 
@@ -894,8 +957,6 @@
                 showErrorMessage('Failed to get prediction: ' + error.message);
             }
         }
-
-
 
         function displayPredictionResults(resultsContainer, model, inputData, predictionData) {
             if (!resultsContainer) return;

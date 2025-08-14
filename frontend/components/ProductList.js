@@ -1,4 +1,3 @@
-// ProductList.js
 function ProductList(products) {
     const container = document.createElement('div');
     container.className = 'product-list';
@@ -39,5 +38,4 @@ function ProductList(products) {
     return container;
 }
 
-// Export for use in dashboard.js
-window.ProductList = ProductList; 
+window.ProductList = ProductList;

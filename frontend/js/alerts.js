@@ -1,14 +1,12 @@
-// Enhanced Alerts Management System - Optimized for Static Data
 const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
-// Global state with caching
 let currentAlerts = [];
 let currentFilters = {};
 let alertsCache = null;
 let lastFetchTime = 0;
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
-const MAX_ALERTS_DISPLAY = 50; // Limit displayed alerts for performance
+const CACHE_DURATION = 5 * 60 * 1000; 
+const MAX_ALERTS_DISPLAY = 50; 
 let currentPage = 1;
 let totalPages = 1;
 
@@ -44,7 +42,7 @@ async function fetchAPI(endpoint, options = {}) {
 async function initializeAlerts() {
     try {
         await loadAlerts();
-        // Removed auto-refresh since alerts are static
+        
     } catch (error) {
         console.error('Failed to initialize alerts:', error);
         showNotification('Failed to initialize alerts system', 'error');
@@ -52,9 +50,9 @@ async function initializeAlerts() {
 }
 
 function normalizeAlert(alert) {
-    // Support both ML anomaly format and legacy format
+    
     return {
-        id: alert.id || Math.random().toString(36).substr(2, 9), // Generate unique ID if not present
+        id: alert.id || Math.random().toString(36).substr(2, 9), 
         type: alert.type || alert.Type || 'Anomaly',
         category: alert.category || alert.Category || 'General',
         severity: alert.severity || alert.Severity || 'Medium',
@@ -66,11 +64,9 @@ function normalizeAlert(alert) {
     };
 }
 
-// Load alerts with caching and performance optimization
 async function loadAlerts() {
     const now = Date.now();
 
-    // Check if we have cached data and it's still valid
     if (alertsCache && (now - lastFetchTime) < CACHE_DURATION) {
         currentAlerts = alertsCache;
         renderAnomalyList(currentAlerts.slice(0, MAX_ALERTS_DISPLAY));
@@ -82,13 +78,12 @@ async function loadAlerts() {
         return;
     }
 
-    // Only show loading if we don't have cached data
     if (!alertsCache) {
         showLoading();
     }
 
     try {
-        // Fetch data directly from the anomalies.json file
+        
         const response = await fetch('/E-Commerce-Data-Analytics-Platform/data/ml_results/anomalies.json');
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
@@ -96,10 +91,8 @@ async function loadAlerts() {
 
         const data = await response.json();
 
-        // Normalize all alerts from the JSON structure
         const allAlerts = (data.anomalies || []).map(normalizeAlert);
 
-        // Sort by severity (High first) and then by date (newest first)
         allAlerts.sort((a, b) => {
             const severityOrder = { 'High': 3, 'Medium': 2, 'Low': 1 };
             const aOrder = severityOrder[a.severity] || 0;
@@ -112,24 +105,19 @@ async function loadAlerts() {
             return new Date(b.created_at) - new Date(a.created_at);
         });
 
-        // Cache the full dataset
         currentAlerts = allAlerts;
         alertsCache = allAlerts;
         lastFetchTime = now;
 
-        // Apply filters if any
         let alertsToDisplay = currentAlerts;
         if (Object.keys(currentFilters).length > 0) {
             alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
         }
 
-        // Reset to first page when loading new data
         currentPage = 1;
 
-        // Limit the number of alerts displayed for performance
         renderAnomalyList(alertsToDisplay.slice(0, MAX_ALERTS_DISPLAY));
 
-        // Show total count and more alerts indicator
         showAlertsSummary(alertsToDisplay.length);
         updatePagination(alertsToDisplay.length);
         if (alertsToDisplay.length > MAX_ALERTS_DISPLAY) {
@@ -145,20 +133,17 @@ async function loadAlerts() {
     }
 }
 
-// Apply filters to the loaded alerts
 function applyFiltersToAlerts(alerts, filters) {
     return alerts.filter(alert => {
-        // Severity filter
+        
         if (filters.severity && alert.severity !== filters.severity) {
             return false;
         }
 
-        // Category filter
         if (filters.category && alert.category !== filters.category) {
             return false;
         }
 
-        // Status filter
         if (filters.status && alert.status !== filters.status) {
             return false;
         }
@@ -219,28 +204,25 @@ function updatePagination(totalAlerts) {
 function renderPagination() {
     const list = document.getElementById('anomaly-list');
 
-    // Remove existing pagination
     const existingPagination = document.getElementById('pagination-controls');
     if (existingPagination) {
         existingPagination.remove();
     }
 
     if (totalPages <= 1) {
-        return; // No pagination needed
+        return; 
     }
 
     const pagination = document.createElement('div');
     pagination.id = 'pagination-controls';
     pagination.className = 'flex items-center justify-center gap-2 mt-6 py-4 border-t border-gray-700';
 
-    // Previous button
     const prevButton = document.createElement('button');
     prevButton.className = `px-3 py-2 rounded ${currentPage === 1 ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700 text-white'} transition-all`;
     prevButton.innerHTML = '<i class="fas fa-chevron-left"></i> Previous';
     prevButton.disabled = currentPage === 1;
     prevButton.onclick = () => changePage(currentPage - 1);
 
-    // Page numbers
     const pageNumbers = document.createElement('div');
     pageNumbers.className = 'flex items-center gap-1';
 
@@ -255,14 +237,12 @@ function renderPagination() {
         pageNumbers.appendChild(pageButton);
     }
 
-    // Next button
     const nextButton = document.createElement('button');
     nextButton.className = `px-3 py-2 rounded ${currentPage === totalPages ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700 text-white'} transition-all`;
     nextButton.innerHTML = 'Next <i class="fas fa-chevron-right"></i>';
     nextButton.disabled = currentPage === totalPages;
     nextButton.onclick = () => changePage(currentPage + 1);
 
-    // Page info
     const pageInfo = document.createElement('div');
     pageInfo.className = 'text-sm text-gray-400 ml-4';
     pageInfo.innerHTML = `Page ${currentPage} of ${totalPages}`;
@@ -282,21 +262,17 @@ function changePage(page) {
 
     currentPage = page;
 
-    // Get filtered alerts
     let alertsToDisplay = currentAlerts;
     if (Object.keys(currentFilters).length > 0) {
         alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
     }
 
-    // Calculate start and end indices
     const startIndex = (currentPage - 1) * MAX_ALERTS_DISPLAY;
     const endIndex = startIndex + MAX_ALERTS_DISPLAY;
 
-    // Render the current page
     renderAnomalyList(alertsToDisplay.slice(startIndex, endIndex));
     updatePagination(alertsToDisplay.length);
 
-    // Scroll to top of the list
     const list = document.getElementById('anomaly-list');
     if (list) {
         list.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -304,7 +280,7 @@ function changePage(page) {
 }
 
 function showAlertsSummary(totalCount) {
-    // Update the page title or add a summary element
+    
     const summaryElement = document.getElementById('alerts-summary');
     if (!summaryElement) {
         const header = document.querySelector('main .mb-8');
@@ -504,7 +480,6 @@ function updateCategoryFilters(categories) {
     const categoryFilter = document.getElementById('categoryFilter');
     if (!categoryFilter) return;
 
-    // Keep the "All Categories" option
     const allOption = categoryFilter.querySelector('option[value=""]');
     categoryFilter.innerHTML = '';
     if (allOption) categoryFilter.appendChild(allOption);
@@ -520,7 +495,7 @@ function updateCategoryFilters(categories) {
 }
 
 function setupEventListeners() {
-    // Filter event listeners
+    
     const severityFilter = document.getElementById('severityFilter');
     const categoryFilter = document.getElementById('categoryFilter');
     const showResolved = document.getElementById('showResolved');
@@ -541,7 +516,7 @@ function setupEventListeners() {
     }
     if (refreshAlerts) {
         refreshAlerts.addEventListener('click', () => {
-            // Clear cache and reload
+            
             alertsCache = null;
             lastFetchTime = 0;
             loadAlerts();
@@ -560,14 +535,11 @@ function applyFilters() {
         status: showResolved?.checked ? null : 'Active'
     };
 
-    // Reset to first page when applying filters
     currentPage = 1;
 
-    // Re-apply filters to current alerts instead of reloading
     const filteredAlerts = applyFiltersToAlerts(currentAlerts, currentFilters);
     renderAnomalyList(filteredAlerts.slice(0, MAX_ALERTS_DISPLAY));
 
-    // Show summary and indicator if there are more filtered results
     showAlertsSummary(filteredAlerts.length);
     updatePagination(filteredAlerts.length);
     if (filteredAlerts.length > MAX_ALERTS_DISPLAY) {
@@ -585,12 +557,10 @@ function clearAllFilters() {
     if (showResolved) showResolved.checked = false;
 
     currentFilters = {};
-    currentPage = 1; // Reset to first page
+    currentPage = 1; 
 
-    // Show all alerts without filters
     renderAnomalyList(currentAlerts.slice(0, MAX_ALERTS_DISPLAY));
 
-    // Show summary and indicator if there are more alerts
     showAlertsSummary(currentAlerts.length);
     updatePagination(currentAlerts.length);
     if (currentAlerts.length > MAX_ALERTS_DISPLAY) {
@@ -600,13 +570,12 @@ function clearAllFilters() {
 
 async function performAlertAction(alertId, action) {
     try {
-        // Find the alert in currentAlerts
+        
         const alertIndex = currentAlerts.findIndex(alert => alert.id === alertId);
         if (alertIndex === -1) {
             throw new Error('Alert not found');
         }
 
-        // Update the alert status based on the action
         const alert = currentAlerts[alertIndex];
         switch (action) {
             case 'acknowledge':
@@ -622,24 +591,20 @@ async function performAlertAction(alertId, action) {
                 throw new Error('Invalid action');
         }
 
-        // Update the timestamp
         alert.updated_at = new Date().toISOString();
 
         showNotification(`Alert ${action}d successfully`, 'success');
 
-        // Re-render the alerts list with current filters
         let alertsToDisplay = currentAlerts;
         if (Object.keys(currentFilters).length > 0) {
             alertsToDisplay = applyFiltersToAlerts(currentAlerts, currentFilters);
         }
 
-        // Calculate current page data
         const startIndex = (currentPage - 1) * MAX_ALERTS_DISPLAY;
         const endIndex = startIndex + MAX_ALERTS_DISPLAY;
 
         renderAnomalyList(alertsToDisplay.slice(startIndex, endIndex));
 
-        // Show summary and indicator if there are more alerts
         showAlertsSummary(alertsToDisplay.length);
         updatePagination(alertsToDisplay.length);
         if (alertsToDisplay.length > MAX_ALERTS_DISPLAY) {
@@ -652,9 +617,6 @@ async function performAlertAction(alertId, action) {
     }
 }
 
-// Removed setupAutoRefresh function since alerts are static
-
-// Utility functions
 function getSeverityClass(severity) {
     switch (severity) {
         case 'High': return 'alert-high bg-red-900/30';
@@ -729,7 +691,7 @@ function formatDate(dateString) {
         return 'Just now';
     } else if (diffInHours < 24) {
         return `${Math.floor(diffInHours)}h ago`;
-    } else if (diffInHours < 168) { // 7 days
+    } else if (diffInHours < 168) { 
         return `${Math.floor(diffInHours / 24)}d ago`;
     } else {
         return date.toLocaleDateString();
@@ -737,7 +699,7 @@ function formatDate(dateString) {
 }
 
 function showLoading() {
-    // Show loading indicator in the main content area
+    
     const loadingIndicator = document.getElementById('loading-indicator');
     const anomalyList = document.getElementById('anomaly-list');
 
@@ -804,7 +766,6 @@ function showNotification(message, type = 'info') {
     }, 3000);
 }
 
-// Global functions for backward compatibility
 window.acknowledgeAlert = function (id) {
     performAlertAction(id, 'acknowledge');
 };
@@ -815,4 +776,4 @@ window.dismissAlert = function (id) {
 
 window.resolveAlert = function (id) {
     performAlertAction(id, 'resolve');
-}; 
+};

@@ -1,8 +1,7 @@
 <?php
-// Integration test for /api/predictions/predicted-sales.php
 
 function call_api($headers = []) {
-    $url = 'http://localhost/Internship_project/backend/api/predictions/predicted-sales.php';
+    $url = 'http:
     $opts = [
         'http' => [
             'method' => 'GET',
@@ -19,7 +18,6 @@ function call_api($headers = []) {
 
 $apiKey = getenv('API_KEY') ?: 'testkey';
 
-// Test: Success with correct API key
 $result = call_api(['X-API-KEY' => $apiKey]);
 if ($result['success'] && isset($result['data']['future_sales']) && isset($result['data']['product_recommendations']) && isset($result['data']['anomalies'])) {
     echo "PASS: /api/predictions/predicted-sales.php returns ML data\n";
@@ -27,10 +25,9 @@ if ($result['success'] && isset($result['data']['future_sales']) && isset($resul
     echo "FAIL: /api/predictions/predicted-sales.php did not return expected data\n";
 }
 
-// Test: Auth failure
 $result = call_api(['X-API-KEY' => 'wrongkey']);
 if (!$result['success'] && isset($result['error'])) {
     echo "PASS: /api/predictions/predicted-sales.php rejects bad API key\n";
 } else {
     echo "FAIL: /api/predictions/predicted-sales.php did not reject bad API key\n";
-} 
+}

@@ -6,7 +6,6 @@ class AuthMiddleware {
     }
 
     public static function check() {
-        // 👉 Skip API key check if running on localhost (for testing)
         if ($_SERVER['SERVER_NAME'] === 'localhost') {
             return;
         }

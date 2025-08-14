@@ -1,22 +1,15 @@
 <?php
-/**
- * Sales by Category API Endpoint
- * Returns sales data grouped by product category
- */
 
-// Set CORS for production (replace with your domain)
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Only allow GET requests
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
@@ -26,11 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 require_once('../../../utils/csv_utils.php');
 
 try {
-    // Read all-time, processed data from CSV
+    
     $csv_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
     $rows = readCSV($csv_path);
 
-    // Aggregate by category for all-time
     $category_data = [];
     foreach ($rows as $row) {
         $cat = $row['Category'];
@@ -52,7 +44,7 @@ try {
         $category_data[$cat]['order_count'] += (int)$row['Order ID'];
         $category_data[$cat]['item_count'] += (int)$row['Quantity'];
     }
-    // Calculate margin and class for each category
+    
     foreach ($category_data as &$cat) {
         $cat['profit_margin'] = $cat['total_sales'] > 0 ? $cat['total_profit'] / $cat['total_sales'] : 0;
         if ($cat['profit_margin'] >= 0.2) {
@@ -64,7 +56,7 @@ try {
         }
     }
     unset($cat);
-    // Re-index for output
+    
     $data = array_values($category_data);
     $response = [
         'success' => true,

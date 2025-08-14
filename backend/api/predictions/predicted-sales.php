@@ -1,22 +1,15 @@
 <?php
-/**
- * Predicted Sales API Endpoint
- * Returns ML predictions for future sales and other analytics
- */
 
-// Set CORS headers
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Only allow GET
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
@@ -28,7 +21,7 @@ require_once __DIR__ . '/../../../config/database.php';
 AuthMiddleware::check();
 
 try {
-    // Load ML prediction results
+    
     $predictions_file = __DIR__ . '/../../../data/ml_results/future_sales_predictions.json';
     $model_results_file = '../../data/ml_results/model_results.json';
     $customer_segments_file = '../../data/ml_results/customer_segments.csv';
@@ -39,28 +32,24 @@ try {
         'success' => true,
         'data' => []
     ];
-    
-    // Load future sales predictions
-    $future_sales_predictions = [120000, 130000, 140000, 150000, 160000]; // default dummy
+
+    $future_sales_predictions = [120000, 130000, 140000, 150000, 160000]; 
     if (file_exists($predictions_file)) {
         $predictions_data = json_decode(file_get_contents($predictions_file), true);
         if (isset($predictions_data['predictions'])) {
             $future_sales_predictions = $predictions_data['predictions'];
         }
     }
-    
-    // Load model performance metrics
+
     if (file_exists($model_results_file)) {
         $model_results = json_decode(file_get_contents($model_results_file), true);
         $response['data']['model_performance'] = $model_results;
     }
-    
-    // Load customer segments summary
+
     if (file_exists($customer_segments_file)) {
         $segments_data = array_map('str_getcsv', file($customer_segments_file));
         $headers = array_shift($segments_data);
-        
-        // Count customers in each segment
+
         $segment_counts = [];
         $cluster_index = array_search('Cluster', $headers);
         
@@ -78,24 +67,21 @@ try {
             'segment_distribution' => $segment_counts
         ];
     }
-    
-    // Load product recommendations
+
     $product_recommendations_file = __DIR__ . '/../../../data/ml_results/product_recommendations.json';
     if (file_exists($product_recommendations_file)) {
         $recommendations_data = json_decode(file_get_contents($product_recommendations_file), true);
         $response['data']['product_recommendations'] = $recommendations_data;
     }
-    // Load anomalies
+    
     $anomalies_file = __DIR__ . '/../../../data/ml_results/anomalies.json';
     if (file_exists($anomalies_file)) {
         $anomalies_data = json_decode(file_get_contents($anomalies_file), true);
         $response['data']['anomalies'] = $anomalies_data;
     }
-    
-    // Get database connection for additional analytics
+
     $db = getDB();
-    
-    // Get recent sales data for comparison
+
     $recent_sales_sql = "
         SELECT 
             DATE_FORMAT(o.order_date, '%Y-%m') as month,
@@ -111,8 +97,7 @@ try {
     
     $recent_sales = $db->fetchAll($recent_sales_sql);
     $response['data']['recent_sales'] = $recent_sales;
-    
-    // Get top performing categories
+
     $top_categories_sql = "
         SELECT 
             pc.category_name,
@@ -131,8 +116,7 @@ try {
     
     $top_categories = $db->fetchAll($top_categories_sql);
     $response['data']['top_categories'] = $top_categories;
-    
-    // Get regional performance
+
     $regional_performance_sql = "
         SELECT 
             r.region_name,
@@ -152,8 +136,7 @@ try {
     
     $regional_performance = $db->fetchAll($regional_performance_sql);
     $response['data']['regional_performance'] = $regional_performance;
-    
-    // Add metadata
+
     $response['metadata'] = [
         'generated_at' => date('Y-m-d H:i:s'),
         'data_sources' => [
@@ -165,7 +148,7 @@ try {
     ];
     
     $future_profit_file = __DIR__ . '/../../../data/ml_results/future_profit_predictions.json';
-    // Load future profit predictions
+    
     $future_profit_data = [
         'predictions' => [5000, 6000, 7000, 8000, 9000],
         'model_performance' => [
@@ -181,7 +164,7 @@ try {
         if (isset($profit_data['model_performance'])) {
             $future_profit_data['model_performance'] = $profit_data['model_performance'];
         }
-        // Copy any other fields (e.g., confidence, generated_date)
+        
         foreach ($profit_data as $k => $v) {
             if (!isset($future_profit_data[$k])) {
                 $future_profit_data[$k] = $v;
@@ -229,4 +212,4 @@ try {
         'message' => DEBUG_MODE ? $e->getMessage() : 'Failed to load predictions'
     ]);
 }
-?> 
+?>

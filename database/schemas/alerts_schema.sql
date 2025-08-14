@@ -1,6 +1,3 @@
--- Alerts Table Schema
--- This table stores business alerts and anomalies detected by the system
-
 CREATE TABLE IF NOT EXISTS alerts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     type VARCHAR(100) NOT NULL COMMENT 'Type of alert (e.g., Sales Anomaly, Inventory Alert)',
@@ -23,9 +20,6 @@ CREATE TABLE IF NOT EXISTS alerts (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Business alerts and anomalies table';
 
--- Alert Logs Table Schema
--- This table tracks all actions performed on alerts
-
 CREATE TABLE IF NOT EXISTS alert_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     alert_id INT NOT NULL COMMENT 'Reference to the alert',
@@ -39,9 +33,6 @@ CREATE TABLE IF NOT EXISTS alert_logs (
     INDEX idx_timestamp (timestamp)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Audit log for alert actions';
 
--- Alert Settings Table Schema
--- This table stores user preferences for alert notifications
-
 CREATE TABLE IF NOT EXISTS alert_settings (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id VARCHAR(100) NOT NULL COMMENT 'User identifier',
@@ -54,4 +45,4 @@ CREATE TABLE IF NOT EXISTS alert_settings (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY unique_user (user_id),
     INDEX idx_user_id (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User alert notification preferences'; 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User alert notification preferences';

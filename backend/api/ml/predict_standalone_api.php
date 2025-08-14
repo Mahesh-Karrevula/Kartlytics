@@ -1,7 +1,4 @@
 <?php
-/**
- * Fast ML Prediction API using standalone functions
- */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -19,12 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
-// Include the standalone prediction functions
 require_once __DIR__ . '/predict_standalone.php';
 
 try {
-    // Get input data from request body
-    $input = json_decode(file_get_contents('php://input'), true);
+    
+    $input = json_decode(file_get_contents('php:
     
     if (!$input || !isset($input['model_id']) || !isset($input['features'])) {
         throw new Exception('Missing required parameters: model_id and features');
@@ -32,8 +28,7 @@ try {
     
     $modelId = $input['model_id'];
     $features = $input['features'];
-    
-    // Make prediction using standalone function
+
     $prediction = makePredictionStandalone($modelId, $features);
     
     echo json_encode([
@@ -56,4 +51,4 @@ try {
         'message' => $e->getMessage()
     ]);
 }
-?> 
+?>

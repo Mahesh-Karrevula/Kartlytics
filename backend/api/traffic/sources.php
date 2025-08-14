@@ -1,8 +1,4 @@
 <?php
-/**
- * Traffic Sources API Endpoint
- * Returns mock traffic source data for dashboard pie chart
- */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -19,7 +15,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 
-// TODO: Replace with real data if available
 $mockData = [
     'Web' => 62,
     'Mobile' => 28,
@@ -29,4 +24,4 @@ $mockData = [
 echo json_encode([
     'success' => true,
     'data' => $mockData
-]); 
+]);

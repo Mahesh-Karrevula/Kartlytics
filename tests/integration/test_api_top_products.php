@@ -1,5 +1,5 @@
 <?php
-$url = 'http://localhost/Internship_project/backend/api/products/top.php';
+$url = 'http:
 $options = [
     'http' => [
         'header' => "X-API-KEY: testkey\r\n"
@@ -16,4 +16,4 @@ if ($response) {
     }
 } else {
     echo "FAIL: No response from API\n";
-} 
+}

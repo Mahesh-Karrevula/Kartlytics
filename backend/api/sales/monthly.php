@@ -1,22 +1,15 @@
 <?php
-/**
- * Monthly Sales API Endpoint
- * Returns monthly sales and profit data
- */
 
-// Set CORS headers
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Allow only GET requests
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
@@ -26,11 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 require_once dirname(__DIR__, 3) . '/utils/csv_utils.php';
 
 try {
-    // Read all-time, processed data from CSV
+    
     $csv_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
     $rows = readCSV($csv_path);
 
-    // Aggregate by month (YYYY-MM)
     $monthly_data = [];
     foreach ($rows as $row) {
         $month = $row['Order Year'] . '-' . str_pad($row['Order Month'], 2, '0', STR_PAD_LEFT);
@@ -52,7 +44,7 @@ try {
         $monthly_data[$month]['order_count'] += (int)$row['Order ID'];
         $monthly_data[$month]['item_count'] += (int)$row['Quantity'];
     }
-    // Calculate margin and class for each month
+    
     foreach ($monthly_data as &$m) {
         $m['profit_margin'] = $m['total_sales'] > 0 ? $m['total_profit'] / $m['total_sales'] : 0;
         if ($m['profit_margin'] >= 0.2) {
@@ -64,7 +56,7 @@ try {
         }
     }
     unset($m);
-    // Sort by month ascending
+    
     ksort($monthly_data);
     $data = array_values($monthly_data);
     echo json_encode([

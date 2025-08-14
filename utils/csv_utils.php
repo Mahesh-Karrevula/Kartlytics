@@ -9,4 +9,4 @@ function readCSV($filename) {
         fclose($handle);
     }
     return $rows;
-} 
+}

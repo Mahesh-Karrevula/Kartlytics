@@ -1,37 +1,29 @@
 <?php
-/**
- * Sales by Region API Endpoint
- * Returns sales data grouped by region
- */
 
-// Set CORS headers
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Only allow GET
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
     exit();
 }
 
-require_once '../../../config/database.php'; // ✅ FIXED: semicolon added here
+require_once '../../../config/database.php'; 
 require_once('../../../utils/csv_utils.php');
 
 try {
-    // Read all-time, processed data from CSV
+    
     $csv_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
     $rows = readCSV($csv_path);
 
-    // Aggregate by region for all-time
     $region_data = [];
     foreach ($rows as $row) {
         $region = $row['Region'];
@@ -53,7 +45,7 @@ try {
         $region_data[$region]['order_count'] += (int)$row['Order ID'];
         $region_data[$region]['item_count'] += (int)$row['Quantity'];
     }
-    // Calculate margin and class for each region
+    
     foreach ($region_data as &$reg) {
         $reg['profit_margin'] = $reg['total_sales'] > 0 ? $reg['total_profit'] / $reg['total_sales'] : 0;
         if ($reg['profit_margin'] >= 0.2) {
@@ -65,7 +57,7 @@ try {
         }
     }
     unset($reg);
-    // Re-index for output
+    
     $data = array_values($region_data);
     echo json_encode([
         'success' => true,

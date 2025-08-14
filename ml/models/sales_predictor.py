@@ -31,7 +31,7 @@ class ECommerceMLPipeline:
         self.results = {}
         
     def load_data(self):
-        """Load processed data"""
+        
         print("Loading processed data...")
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
         self.df = pd.read_csv(os.path.join(base_dir, 'data/processed/cleaned_superstore.csv'))
@@ -43,15 +43,13 @@ class ECommerceMLPipeline:
         print(f"Customer features: {self.customer_features.shape}")
         
     def model_1_sales_prediction(self):
-        """Model 1: Future Sales Prediction using XGBoost with ARIMA Features"""
+        
         print("\n" + "="*50)
         print("MODEL 1: FUTURE SALES PREDICTION - XGBOOST + ARIMA FEATURES")
         print("="*50)
-        
-        # Prepare comprehensive dataset with ARIMA insights
+
         print("📊 Preparing hybrid dataset with ARIMA insights...")
-        
-        # Aggregate monthly sales data with comprehensive features
+
         monthly_data = self.monthly_sales.groupby(['Order Year', 'Order Month']).agg({
             'Sales': ['sum', 'mean', 'std', 'min', 'max'],
             'Profit': ['sum', 'mean', 'std'],
@@ -60,8 +58,7 @@ class ECommerceMLPipeline:
             'Cost': ['sum', 'mean', 'std'],
             'Profit_Margin': ['mean', 'std']
         }).reset_index()
-        
-        # Flatten column names
+
         monthly_data.columns = ['Order Year', 'Order Month', 'Sales_sum', 'Sales_mean', 'Sales_std', 
                                'Sales_min', 'Sales_max', 'Profit_sum', 'Profit_mean', 'Profit_std',
                                'Quantity_sum', 'Quantity_mean', 'Quantity_std', 'Order_Count',
@@ -70,27 +67,22 @@ class ECommerceMLPipeline:
         monthly_data['Date'] = pd.to_datetime(monthly_data['Order Year'].astype(str) + '-' + 
                                             monthly_data['Order Month'].astype(str).str.zfill(2) + '-01')
         monthly_data = monthly_data.sort_values('Date')
-        
-        # Create time series for ARIMA analysis
+
         ts_data = monthly_data.set_index('Date')['Sales_sum']
         print(f"Time series length: {len(ts_data)} months")
         print(f"Date range: {ts_data.index.min()} to {ts_data.index.max()}")
-        
-        # ARIMA analysis for trend and seasonality extraction
+
         print("\n🔍 ARIMA Analysis for Feature Engineering...")
-        
-        # Check stationarity
+
         adf_result = adfuller(ts_data)
         is_stationary = adf_result[1] < 0.05
         print(f"Series is {'stationary' if is_stationary else 'non-stationary'} (p-value: {adf_result[1]:.4f})")
-        
-        # Seasonal decomposition
+
         try:
             decomposition = seasonal_decompose(ts_data, model='additive', period=12)
             seasonal_present = True
             print("✅ Seasonal pattern detected")
-            
-            # Extract components
+
             trend = decomposition.trend
             seasonal = decomposition.seasonal
             residual = decomposition.resid
@@ -101,11 +93,9 @@ class ECommerceMLPipeline:
             trend = ts_data.rolling(window=12, center=True).mean()
             seasonal = pd.Series(0, index=ts_data.index)
             residual = ts_data - trend
-        
-        # Advanced feature engineering with ARIMA insights
+
         print("🔧 Advanced Feature Engineering with ARIMA insights...")
-        
-        # Time-based features
+
         monthly_data['Month_Num'] = range(len(monthly_data))
         monthly_data['Year'] = monthly_data['Order Year']
         monthly_data['Quarter'] = pd.to_datetime(monthly_data['Date']).dt.quarter
@@ -114,48 +104,40 @@ class ECommerceMLPipeline:
         monthly_data['Season'] = monthly_data['Order Month'].map({
             12: 1, 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 3, 7: 3, 8: 3, 9: 4, 10: 4, 11: 4
         })
-        
-        # ARIMA-derived features
+
         monthly_data['Trend'] = trend.values
         monthly_data['Seasonal'] = seasonal.values
         monthly_data['Residual'] = residual.values
         monthly_data['Trend_Ratio'] = monthly_data['Sales_sum'] / (monthly_data['Trend'] + 1e-8)
         monthly_data['Seasonal_Ratio'] = monthly_data['Sales_sum'] / (monthly_data['Seasonal'] + 1e-8)
-        
-        # Lag features
+
         monthly_data['Sales_Lag1'] = monthly_data['Sales_sum'].shift(1)
         monthly_data['Sales_Lag2'] = monthly_data['Sales_sum'].shift(2)
         monthly_data['Sales_Lag3'] = monthly_data['Sales_sum'].shift(3)
-        monthly_data['Sales_Lag12'] = monthly_data['Sales_sum'].shift(12)  # Yearly lag
-        
-        # Rolling statistics
+        monthly_data['Sales_Lag12'] = monthly_data['Sales_sum'].shift(12)  
+
         monthly_data['Sales_Rolling_Mean_3'] = monthly_data['Sales_sum'].rolling(window=3, min_periods=1).mean()
         monthly_data['Sales_Rolling_Mean_6'] = monthly_data['Sales_sum'].rolling(window=6, min_periods=1).mean()
         monthly_data['Sales_Rolling_Mean_12'] = monthly_data['Sales_sum'].rolling(window=12, min_periods=1).mean()
         monthly_data['Sales_Rolling_Std_3'] = monthly_data['Sales_sum'].rolling(window=3, min_periods=1).std()
         monthly_data['Sales_Rolling_Std_12'] = monthly_data['Sales_sum'].rolling(window=12, min_periods=1).std()
-        
-        # Growth rates and momentum
+
         monthly_data['Sales_Growth_Rate'] = monthly_data['Sales_sum'].pct_change()
         monthly_data['Sales_Growth_Rate_Lag1'] = monthly_data['Sales_Growth_Rate'].shift(1)
         monthly_data['Sales_Momentum'] = monthly_data['Sales_sum'] - monthly_data['Sales_Lag12']
-        
-        # Interaction features
+
         monthly_data['Sales_per_Order'] = monthly_data['Sales_sum'] / monthly_data['Order_Count']
         monthly_data['Profit_per_Order'] = monthly_data['Profit_sum'] / monthly_data['Order_Count']
         monthly_data['Quantity_per_Order'] = monthly_data['Quantity_sum'] / monthly_data['Order_Count']
         monthly_data['Profit_Margin'] = monthly_data['Profit_sum'] / monthly_data['Sales_sum']
-        
-        # Polynomial and interaction features
+
         monthly_data['Month_Num_Squared'] = monthly_data['Month_Num'] ** 2
         monthly_data['Month_Num_Cubed'] = monthly_data['Month_Num'] ** 3
         monthly_data['Sales_per_Order_Squared'] = monthly_data['Sales_per_Order'] ** 2
         monthly_data['Trend_Seasonal_Interaction'] = monthly_data['Trend'] * monthly_data['Seasonal']
-        
-        # Remove NaN values
+
         monthly_data = monthly_data.dropna()
-        
-        # Select comprehensive feature set
+
         feature_columns = [
             'Month_Num', 'Year', 'Quarter', 'Season', 'Is_Q4', 'Is_Q1',
             'Sales_Lag1', 'Sales_Lag2', 'Sales_Lag3', 'Sales_Lag12',
@@ -171,8 +153,7 @@ class ECommerceMLPipeline:
         
         X = monthly_data[feature_columns]
         y = monthly_data['Sales_sum']
-        
-        # Split data with time series consideration
+
         split_idx = int(len(monthly_data) * 0.8)
         X_train = X.iloc[:split_idx]
         X_test = X.iloc[split_idx:]
@@ -181,11 +162,9 @@ class ECommerceMLPipeline:
         
         print(f"Training set: {len(X_train)} months, Test set: {len(X_test)} months")
         print(f"Features: {len(feature_columns)}")
-        
-        # Train the selected XGBoost model with ARIMA features
+
         print("\n🔧 Training XGBoost Model with ARIMA Features...")
-        
-        # Initialize XGBoost with optimal parameters (from previous best performance)
+
         xgb_model = XGBRegressor(
             random_state=42, 
             n_jobs=-1, 
@@ -198,12 +177,10 @@ class ECommerceMLPipeline:
             reg_alpha=0.5,
             reg_lambda=0
         )
-        
-        # Train the model
+
         print("Training XGBoost...")
         xgb_model.fit(X_train, y_train)
-        
-        # Evaluate the model
+
         y_pred = xgb_model.predict(X_test)
         r2 = r2_score(y_test, y_pred)
         mse = mean_squared_error(y_test, y_pred)
@@ -211,25 +188,21 @@ class ECommerceMLPipeline:
         mae = mean_absolute_error(y_test, y_pred)
         
         print(f"XGBoost - R²: {r2:.4f}, RMSE: {rmse:.2f}, MAE: {mae:.2f}")
-        
-        # Store the trained model
+
         best_model = xgb_model
         best_score = {'r2': r2, 'mse': mse, 'rmse': rmse, 'mae': mae}
-        
-        # Future predictions
+
         print("\n🔮 Making future predictions...")
         last_date = monthly_data['Date'].max()
         last_month_num = monthly_data['Month_Num'].max()
-        
-        # Create future predictions with proper feature evolution
+
         future_months_data = []
         current_predictions = []
         
         for i in range(1, 7):
             future_date = last_date + pd.DateOffset(months=i)
             future_month_num = last_month_num + i
-            
-            # Update lag features based on previous predictions
+
             if i == 1:
                 sales_lag1 = monthly_data['Sales_sum'].iloc[-1]
                 sales_lag2 = monthly_data['Sales_sum'].iloc[-2] if len(monthly_data) > 1 else monthly_data['Sales_sum'].iloc[-1]
@@ -240,27 +213,23 @@ class ECommerceMLPipeline:
                 sales_lag2 = current_predictions[-2] if len(current_predictions) > 1 else monthly_data['Sales_sum'].iloc[-1]
                 sales_lag3 = current_predictions[-3] if len(current_predictions) > 2 else monthly_data['Sales_sum'].iloc[-1]
                 sales_lag12 = monthly_data['Sales_sum'].iloc[-(12-i)] if len(monthly_data) > (12-i) else monthly_data['Sales_sum'].iloc[-1]
-            
-            # Update rolling statistics
+
             recent_sales = list(monthly_data['Sales_sum'].iloc[-12:]) + current_predictions
             rolling_mean_3 = np.mean(recent_sales[-3:]) if len(recent_sales) >= 3 else monthly_data['Sales_sum'].mean()
             rolling_mean_6 = np.mean(recent_sales[-6:]) if len(recent_sales) >= 6 else monthly_data['Sales_sum'].mean()
             rolling_mean_12 = np.mean(recent_sales[-12:]) if len(recent_sales) >= 12 else monthly_data['Sales_sum'].mean()
             rolling_std_3 = np.std(recent_sales[-3:]) if len(recent_sales) >= 3 else monthly_data['Sales_sum'].std()
             rolling_std_12 = np.std(recent_sales[-12:]) if len(recent_sales) >= 12 else monthly_data['Sales_sum'].std()
-            
-            # Update growth rate
+
             if i == 1:
                 sales_growth_rate = monthly_data['Sales_Growth_Rate'].iloc[-1]
                 sales_growth_rate_lag1 = monthly_data['Sales_Growth_Rate_Lag1'].iloc[-1] if len(monthly_data) > 1 else 0
             else:
                 sales_growth_rate = (sales_lag1 - sales_lag2) / sales_lag2 if sales_lag2 != 0 else 0
                 sales_growth_rate_lag1 = monthly_data['Sales_Growth_Rate'].iloc[-1] if i == 2 else (current_predictions[-2] - current_predictions[-3]) / current_predictions[-3] if len(current_predictions) > 2 and current_predictions[-3] != 0 else 0
-            
-            # Update momentum
+
             sales_momentum = sales_lag1 - sales_lag12
-            
-            # Create future features with ARIMA components
+
             future_row = {
                 'Month_Num': future_month_num,
                 'Year': future_date.year,
@@ -298,26 +267,22 @@ class ECommerceMLPipeline:
                 'Cost_mean': monthly_data['Cost_mean'].mean(),
                 'Profit_Margin_mean': monthly_data['Profit_Margin_mean'].mean()
             }
-            
-            # Make prediction for this month
+
             future_df = pd.DataFrame([future_row])
             prediction = best_model.predict(future_df[feature_columns])[0]
             current_predictions.append(prediction)
             
             future_months_data.append(future_row)
-        
-        # Use the predictions we calculated during the loop
+
         future_sales = np.array(current_predictions)
-        
-        # Store results
+
         self.models['sales_prediction'] = {
             'xgb_model': best_model,
             'feature_columns': feature_columns,
             'seasonal_present': seasonal_present,
             'is_stationary': is_stationary
         }
-        
-        # Feature importance
+
         feature_importance = dict(zip(feature_columns, best_model.feature_importances_))
         feature_importance = dict(sorted(feature_importance.items(), key=lambda x: x[1], reverse=True))
         
@@ -352,15 +317,13 @@ class ECommerceMLPipeline:
         return best_model, future_sales
         
     def model_2_profit_prediction(self):
-        """Model 2: Profit Prediction using XGBoost with RandomizedSearchCV (fast hyperparameter tuning)"""
+        
         print("\n" + "="*50)
         print("MODEL 2: PROFIT PREDICTION - XGBOOST (RANDOMIZEDSEARCHCV)")
         print("="*50)
-        
-        # Load data
+
         df = self.df.copy()
-        
-        # Advanced feature engineering
+
         print("🔧 Advanced Feature Engineering...")
         df['Profit_Margin'] = df['Profit'] / df['Sales']
         df['Sales_per_Unit'] = df['Sales'] / df['Quantity']
@@ -373,7 +336,7 @@ class ECommerceMLPipeline:
         df['Discount_Quantity_Ratio'] = df['Discount'] / (df['Quantity'] + 1)
         df['Sales_Quantity_Ratio'] = df['Sales'] / (df['Quantity'] + 1)
         df['Revenue_Per_Unit'] = df['Sales'] / df['Quantity']
-        # Categorical features (convert to numeric)
+        
         df['Discount_Bin'] = pd.cut(df['Discount'], bins=[-0.1, 0, 0.1, 0.2, 0.3, 1], labels=[0, 1, 2, 3, 4]).astype(float)
         df['Sales_Bin'] = pd.cut(df['Sales'], bins=5, labels=[0, 1, 2, 3, 4]).astype(float)
         df['Quantity_Bin'] = pd.cut(df['Quantity'], bins=5, labels=[0, 1, 2, 3, 4]).astype(float)
@@ -388,7 +351,7 @@ class ECommerceMLPipeline:
         df['Is_Q4'] = (df['Order_Quarter'] == 4).astype(int)
         df['Is_Q1'] = (df['Order_Quarter'] == 1).astype(int)
         df['Is_Weekend'] = (df['Order_DayOfWeek'] >= 5).astype(int)
-        # Category and region features
+        
         category_encoder = LabelEncoder()
         region_encoder = LabelEncoder()
         segment_encoder = LabelEncoder()
@@ -398,7 +361,7 @@ class ECommerceMLPipeline:
         self.encoders['category'] = category_encoder
         self.encoders['region'] = region_encoder
         self.encoders['segment'] = segment_encoder
-        # Select features for modeling
+        
         feature_columns = [
             'Sales', 'Quantity', 'Discount', 'Profit_Margin', 'Sales_per_Unit',
             'Profit_per_Unit', 'Discount_Impact', 'Sales_Discount', 'Discount_Squared',
@@ -411,7 +374,7 @@ class ECommerceMLPipeline:
         ]
         X = df[feature_columns].fillna(0)
         y = df['Profit']
-        # Remove outliers using IQR method
+        
         Q1 = y.quantile(0.25)
         Q3 = y.quantile(0.75)
         IQR = Q3 - Q1
@@ -469,7 +432,7 @@ class ECommerceMLPipeline:
         return best_xgb, y_pred
         
     def model_3_customer_segmentation(self):
-        """Model 3: Customer Segmentation using K-Means Clustering"""
+        
         print("\n" + "="*50)
         print("MODEL 3: CUSTOMER SEGMENTATION")
         print("="*50)
@@ -529,7 +492,7 @@ class ECommerceMLPipeline:
         return model, cluster_labels
         
     def model_4_profitability_classification(self):
-        """Model 4: Profitability Classification using Logistic Regression"""
+        
         print("\n" + "="*50)
         print("MODEL 4: PROFITABILITY CLASSIFICATION")
         print("="*50)
@@ -570,23 +533,20 @@ class ECommerceMLPipeline:
         return model
         
     def model_5_product_recommendation(self):
-        """Model 5: Advanced Product Recommendation Engine (Hybrid Approach) - 2014-2017 Dataset"""
+        
         print("\n" + "="*50)
         print("MODEL 5: ADVANCED PRODUCT RECOMMENDATION ENGINE")
         print("="*50)
-        
-        # Load data for recommendation analysis
+
         df = self.df.copy()
-        
-        # Ensure we have the correct date format for 2014-2017 dataset
+
         if 'Order Date' in df.columns:
             df['Order Date'] = pd.to_datetime(df['Order Date'])
         
         print(f"Dataset date range: {df['Order Date'].min()} to {df['Order Date'].max()}")
         print(f"Total products: {df['Product Name'].nunique()}")
         print(f"Total customers: {df['Customer Name'].nunique()}")
-        
-        # 1. Collaborative Filtering - Customer-Product Matrix
+
         print("Building customer-product matrix for collaborative filtering...")
         customer_product_matrix = df.pivot_table(
             index='Customer Name', 
@@ -595,11 +555,9 @@ class ECommerceMLPipeline:
             aggfunc='sum', 
             fill_value=0
         )
-        
-        # Handle sparse matrix (many customers may not have bought many products)
+
         print(f"Customer-Product matrix shape: {customer_product_matrix.shape}")
-        
-        # Calculate product similarity using cosine similarity
+
         from sklearn.metrics.pairwise import cosine_similarity
         product_similarity = cosine_similarity(customer_product_matrix.T)
         product_similarity_df = pd.DataFrame(
@@ -607,8 +565,7 @@ class ECommerceMLPipeline:
             index=customer_product_matrix.columns, 
             columns=customer_product_matrix.columns
         )
-        
-        # 2. Content-Based Filtering - Category and Subcategory Analysis
+
         print("Performing content-based filtering...")
         category_performance = df.groupby(['Category', 'Sub-Category']).agg({
             'Sales': 'sum',
@@ -619,15 +576,13 @@ class ECommerceMLPipeline:
         
         category_performance['Profit_Margin'] = category_performance['Profit'] / category_performance['Sales']
         category_performance['Sales_per_Order'] = category_performance['Sales'] / category_performance['Order ID']
-        
-        # 3. Trend Analysis - Recent Performance (last 6 months vs previous 6 months)
+
         print("Analyzing product trends...")
-        # For 2014-2017 dataset, use last 6 months vs previous 6 months
+        
         recent_date = df['Order Date'].max()
         six_months_ago = recent_date - pd.DateOffset(months=6)
         twelve_months_ago = recent_date - pd.DateOffset(months=12)
-        
-        # Recent vs Historical performance (last 6 months vs previous 6 months)
+
         recent_sales = df[df['Order Date'] >= six_months_ago].groupby('Product Name').agg({
             'Sales': 'sum',
             'Quantity': 'sum',
@@ -639,27 +594,24 @@ class ECommerceMLPipeline:
             'Quantity': 'sum',
             'Profit': 'sum'
         })
-        
-        # Calculate growth rate (handle division by zero)
+
         growth_analysis = pd.DataFrame()
         growth_analysis['recent_sales'] = recent_sales['Sales']
         growth_analysis['historical_sales'] = historical_sales['Sales']
-        
-        # Calculate growth rate safely
+
         growth_analysis['growth_rate'] = growth_analysis.apply(
             lambda row: ((row['recent_sales'] / row['historical_sales'] - 1) * 100) 
             if row['historical_sales'] > 0 else 0, axis=1
         )
         growth_analysis['profit_margin'] = recent_sales['Profit'] / recent_sales['Sales']
-        
-        # 4. Product Popularity and Diversity
+
         print("Calculating product popularity and diversity metrics...")
         product_metrics = df.groupby('Product Name').agg({
             'Sales': 'sum',
             'Profit': 'sum',
             'Quantity': 'sum',
-            'Customer Name': 'nunique',  # Unique customers
-            'Order ID': 'nunique',       # Unique orders
+            'Customer Name': 'nunique',  
+            'Order ID': 'nunique',       
             'Category': 'first',
             'Sub-Category': 'first'
         }).reset_index()
@@ -667,107 +619,89 @@ class ECommerceMLPipeline:
         product_metrics['Profit_Margin'] = product_metrics['Profit'] / product_metrics['Sales']
         product_metrics['Sales_per_Customer'] = product_metrics['Sales'] / product_metrics['Customer Name']
         product_metrics['Quantity_per_Order'] = product_metrics['Quantity'] / product_metrics['Order ID']
-        
-        # 5. Seasonal Analysis (for 2014-2017 data)
+
         print("Performing seasonal analysis...")
         df['Month'] = df['Order Date'].dt.month
         seasonal_performance = df.groupby(['Product Name', 'Month']).agg({
             'Sales': 'sum',
             'Quantity': 'sum'
         }).reset_index()
-        
-        # Calculate seasonal strength (how much sales vary by month)
+
         seasonal_strength = seasonal_performance.groupby('Product Name').agg({
             'Sales': ['mean', 'std']
         })
         seasonal_strength.columns = ['avg_monthly_sales', 'sales_std']
         seasonal_strength['seasonal_coefficient'] = seasonal_strength['sales_std'] / seasonal_strength['avg_monthly_sales']
-        seasonal_strength = seasonal_strength.fillna(0)  # Handle products with no seasonal variation
-        
-        # 6. Hybrid Scoring Algorithm
+        seasonal_strength = seasonal_strength.fillna(0)  
+
         print("Computing hybrid recommendation scores...")
-        
-        # Normalize metrics for scoring
+
         from sklearn.preprocessing import MinMaxScaler
         scaler = MinMaxScaler()
-        
-        # Select features for scoring (ensure all exist)
+
         scoring_features = product_metrics[['Sales', 'Profit', 'Customer Name', 'Order ID', 'Profit_Margin']].copy()
         scoring_features_scaled = pd.DataFrame(
             scaler.fit_transform(scoring_features),
             columns=scoring_features.columns,
             index=scoring_features.index
         )
-        
-        # Combine with growth and seasonal factors (handle missing values)
+
         scoring_features_scaled['growth_score'] = growth_analysis['growth_rate'].fillna(0) / 100
         scoring_features_scaled['seasonal_score'] = seasonal_strength['seasonal_coefficient'].fillna(0)
-        
-        # Weighted scoring system
+
         weights = {
             'Sales': 0.25,
             'Profit': 0.20,
-            'Customer Name': 0.15,  # Customer diversity
-            'Order ID': 0.10,       # Order frequency
+            'Customer Name': 0.15,  
+            'Order ID': 0.10,       
             'Profit_Margin': 0.15,
             'growth_score': 0.10,
             'seasonal_score': 0.05
         }
-        
-        # Calculate final scores
+
         final_scores = pd.DataFrame(index=scoring_features_scaled.index)
         final_scores['recommendation_score'] = sum(
             scoring_features_scaled[feature] * weight 
             for feature, weight in weights.items()
         )
-        
-        # Add product names back
+
         final_scores['Product Name'] = product_metrics['Product Name']
         final_scores['Category'] = product_metrics['Category']
         final_scores['Sub-Category'] = product_metrics['Sub-Category']
-        
-        # 7. Generate Recommendations
+
         print("Generating final recommendations...")
-        
-        # Top recommendations (high overall score)
+
         top_recommendations = final_scores.nlargest(10, 'recommendation_score')
-        
-        # Trending products (high growth rate, but only if they have historical data)
+
         trending_products = growth_analysis[growth_analysis['historical_sales'] > 0].nlargest(10, 'growth_rate')
-        
-        # High-margin products (minimum sales threshold to avoid low-volume high-margin items)
-        min_sales_threshold = product_metrics['Sales'].quantile(0.1)  # Top 90% by sales
+
+        min_sales_threshold = product_metrics['Sales'].quantile(0.1)  
         high_margin_products = product_metrics[product_metrics['Sales'] >= min_sales_threshold].nlargest(10, 'Profit_Margin')
-        
-        # Diverse customer base products
+
         diverse_products = product_metrics.nlargest(10, 'Customer Name')
-        
-        # 8. Category-specific recommendations
+
         category_recommendations = {}
         for category in df['Category'].unique():
             category_products = final_scores[final_scores['Category'] == category]
             if len(category_products) > 0:
                 category_recommendations[category] = category_products.nlargest(3, 'recommendation_score')['Product Name'].tolist()
-        
-        # 9. Personalized recommendations (for top customers by total spend)
+
         top_customers = df.groupby('Customer Name')['Sales'].sum().nlargest(5).index
         personalized_recommendations = {}
         
         for customer in top_customers:
             customer_products = df[df['Customer Name'] == customer]['Product Name'].unique()
             if len(customer_products) > 0:
-                # Find similar products based on what they've bought
+                
                 similar_products = []
                 for product in customer_products:
                     if product in product_similarity_df.index:
                         similar = product_similarity_df[product].nlargest(5).index.tolist()
                         similar_products.extend(similar)
-                
-                # Remove already purchased products and get unique
+
                 similar_products = list(set(similar_products) - set(customer_products))
                 personalized_recommendations[customer] = similar_products[:5]
-        
-        # 10. Compile final results
+
         recommendations = {
             'top_recommendations': top_recommendations['Product Name'].head(5).tolist(),
             'trending_products': trending_products.head(5).index.tolist(),
@@ -788,19 +722,15 @@ class ECommerceMLPipeline:
         }
         
         self.results['product_recommendations'] = recommendations
-        
-        # Save to file
+
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
         os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
-        
-        # Save detailed results
+
         with open(os.path.join(base_dir, 'data/ml_results/product_recommendations.json'), 'w') as f:
             json.dump(recommendations, f, indent=2, default=str)
-        
-        # Save similarity matrix for future use
+
         product_similarity_df.to_csv(os.path.join(base_dir, 'data/ml_results/product_similarity_matrix.csv'))
-        
-        # Save scoring details
+
         final_scores.to_csv(os.path.join(base_dir, 'data/ml_results/recommendation_scores.csv'))
         
         print(f"✅ Generated {len(recommendations['top_recommendations'])} top recommendations")
@@ -812,7 +742,7 @@ class ECommerceMLPipeline:
         return recommendations
 
     def detect_sales_spikes(self):
-        """Detect unusual sales spikes or drops (monthly)"""
+        
         anomalies = []
         monthly_sales = self.monthly_sales.groupby(['Order Year', 'Order Month'])['Sales'].sum().reset_index()
         mean = monthly_sales['Sales'].mean()
@@ -830,7 +760,7 @@ class ECommerceMLPipeline:
         return anomalies
 
     def detect_profit_margin_anomalies(self):
-        """Detect unusually high or low profit margins"""
+        
         anomalies = []
         df = self.df.copy()
         df['Profit_Margin'] = df['Profit'] / df['Sales']
@@ -848,7 +778,7 @@ class ECommerceMLPipeline:
         return anomalies
 
     def detect_abnormal_order_quantity(self):
-        """Detect orders with abnormal quantity"""
+        
         anomalies = []
         df = self.df.copy()
         qty_mean = df['Quantity'].mean()
@@ -865,7 +795,7 @@ class ECommerceMLPipeline:
         return anomalies
 
     def detect_geographical_outliers(self):
-        """Detect orders from low-traffic regions"""
+        
         anomalies = []
         df = self.df.copy()
         region_counts = df['Region'].value_counts()
@@ -882,7 +812,7 @@ class ECommerceMLPipeline:
         return anomalies
 
     def model_6_anomaly_detection(self):
-        """Model 6: Anomaly Detection (multi-type)"""
+        
         print("\n" + "="*50)
         print("MODEL 6: ANOMALY DETECTION (MULTI-TYPE)")
         print("="*50)
@@ -891,7 +821,6 @@ class ECommerceMLPipeline:
         all_anomalies += self.detect_profit_margin_anomalies()
         all_anomalies += self.detect_abnormal_order_quantity()
         all_anomalies += self.detect_geographical_outliers()
-        # Add more as needed
 
         self.results['anomalies'] = all_anomalies
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
@@ -900,17 +829,15 @@ class ECommerceMLPipeline:
             json.dump({'anomalies': all_anomalies}, f, indent=2)
 
     def model_7_future_profit_prediction(self):
-        """Model 7: Future Profit Prediction using XGBoost (Monthly Aggregation)"""
+        
         print("\n" + "="*50)
         print("MODEL 7: FUTURE PROFIT PREDICTION (XGBoost)")
         print("="*50)
-        
-        # Use the existing XGBoost model from Model 2 for monthly profit prediction
+
         if 'profit_prediction' not in self.models:
             print("❌ XGBoost profit prediction model not found. Running Model 2 first...")
             self.model_2_profit_prediction()
-        
-        # Aggregate data monthly for time series prediction
+
         monthly_data = self.monthly_sales.groupby(['Order Year', 'Order Month']).agg({
             'Profit': 'sum',
             'Sales': 'sum',
@@ -922,8 +849,7 @@ class ECommerceMLPipeline:
                                             monthly_data['Order Month'].astype(str).str.zfill(2) + '-01')
         monthly_data = monthly_data.sort_values('Date')
         monthly_data['Month_Num'] = range(len(monthly_data))
-        
-        # Calculate advanced features for monthly predictions
+
         monthly_data['Profit_Margin'] = monthly_data['Profit'] / monthly_data['Sales']
         monthly_data['Sales_per_Order'] = monthly_data['Sales'] / monthly_data['Order ID']
         monthly_data['Profit_per_Order'] = monthly_data['Profit'] / monthly_data['Order ID']
@@ -933,35 +859,31 @@ class ECommerceMLPipeline:
         monthly_data['Quarter'] = pd.to_datetime(monthly_data['Date']).dt.quarter
         monthly_data['Is_Q4'] = (monthly_data['Quarter'] == 4).astype(int)
         monthly_data['Is_Q1'] = (monthly_data['Quarter'] == 1).astype(int)
-        
-        # Use the XGBoost model to predict future profits
+
         xgb_model = self.models['profit_prediction']
         cv_r2 = self.results['profit_prediction'].get('cv_r2_mean', 0)
-        
-        # Prepare features for future months (use recent averages/trends)
+
         recent = monthly_data.tail(6)
         base_profit = recent['Profit'].mean()
         trend_factor = recent['Profit_Trend'].mean()
         seasonal_factor = 1.0
-        
-        # Generate 6 future months predictions
+
         future_profits = []
         for i in range(6):
-            # Use trend and seasonal adjustment for base
+            
             if i < 3:
                 seasonal_factor = 1.1 if recent['Is_Q1'].mean() > 0.5 else 1.0
             else:
                 seasonal_factor = 0.95
             future_profit = base_profit * (1 + trend_factor * (i + 1)) * seasonal_factor
-            # Add small random variation
+            
             variation = np.random.normal(0, 0.05)
             future_profit = future_profit * (1 + variation)
-            # Ensure non-negative and reasonable bounds
+            
             future_profit = max(future_profit, monthly_data['Profit'].min() * 0.5)
             future_profit = min(future_profit, monthly_data['Profit'].max() * 1.5)
             future_profits.append(future_profit)
-        
-        # Determine confidence level based on XGBoost CV R²
+
         if cv_r2 > 0.7:
             confidence = 'High'
         elif cv_r2 > 0.6:
@@ -990,14 +912,13 @@ class ECommerceMLPipeline:
         return xgb_model, future_profits
 
     def save_results(self):
-        """Save all model results and predictions"""
+        
         print("\n" + "="*50)
         print("SAVING RESULTS")
         print("="*50)
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'))
         os.makedirs(os.path.join(base_dir, 'data/ml_results'), exist_ok=True)
-        
-        # Convert all numpy types to Python native types for JSON serialization
+
         def make_serializable(obj):
             if isinstance(obj, dict):
                 return {k: make_serializable(v) for k, v in obj.items()}
@@ -1029,7 +950,7 @@ class ECommerceMLPipeline:
         }
         with open(os.path.join(base_dir, 'data/ml_results/future_sales_predictions.json'), 'w') as f:
             json.dump(future_predictions, f, indent=2)
-        # Save future profit predictions
+        
         if 'future_profit_prediction' in serializable_results:
             future_profit_predictions = {
                 'predictions': serializable_results['future_profit_prediction']['future_predictions'],
@@ -1057,7 +978,7 @@ class ECommerceMLPipeline:
         print("Results saved successfully!\n")
         
     def generate_plots(self):
-        """Generate visualization plots"""
+        
         print("\n" + "="*50)
         print("GENERATING PLOTS")
         print("="*50)
@@ -1103,8 +1024,7 @@ class ECommerceMLPipeline:
         
         plt.figure(figsize=(10, 6))
         X_test_sample = self.df[['Sales', 'Discount', 'Quantity']].sample(1000, random_state=42)
-        
-        # Use the same feature engineering as in model_2_profit_prediction
+
         X_test_sample['Profit_Margin'] = X_test_sample['Sales'] * (1 - X_test_sample['Discount'] / 100)
         X_test_sample['Sales_per_Unit'] = X_test_sample['Sales'] / X_test_sample['Quantity']
         X_test_sample['Profit_per_Unit'] = X_test_sample['Sales'] * (1 - X_test_sample['Discount'] / 100) / X_test_sample['Quantity']
@@ -1116,8 +1036,7 @@ class ECommerceMLPipeline:
         X_test_sample['Discount_Quantity_Ratio'] = X_test_sample['Discount'] / (X_test_sample['Quantity'] + 1)
         X_test_sample['Sales_Quantity_Ratio'] = X_test_sample['Sales'] / (X_test_sample['Quantity'] + 1)
         X_test_sample['Revenue_Per_Unit'] = X_test_sample['Sales'] / X_test_sample['Quantity']
-        
-        # Binning features
+
         X_test_sample['Discount_Bin'] = pd.cut(X_test_sample['Discount'], bins=[-0.1, 0, 0.1, 0.2, 0.3, 1], labels=[0, 1, 2, 3, 4]).astype(float)
         X_test_sample['Sales_Bin'] = pd.cut(X_test_sample['Sales'], bins=5, labels=[0, 1, 2, 3, 4]).astype(float)
         X_test_sample['Quantity_Bin'] = pd.cut(X_test_sample['Quantity'], bins=5, labels=[0, 1, 2, 3, 4]).astype(float)
@@ -1125,23 +1044,20 @@ class ECommerceMLPipeline:
         X_test_sample['Sales_Discount_Interaction'] = X_test_sample['Sales'] * X_test_sample['Discount']
         X_test_sample['Quantity_Discount_Interaction'] = X_test_sample['Quantity'] * X_test_sample['Discount']
         X_test_sample['Profit_Margin_Discount'] = X_test_sample['Profit_Margin'] * X_test_sample['Discount']
-        
-        # Add time-based features (using sample data)
-        X_test_sample['Order_Year'] = 2020  # Default year for sample
-        X_test_sample['Order_Month'] = 6    # Default month for sample
-        X_test_sample['Order_Quarter'] = 2  # Default quarter for sample
-        X_test_sample['Order_DayOfWeek'] = 1  # Default day for sample
-        X_test_sample['Order_DayOfYear'] = 180  # Default day of year for sample
+
+        X_test_sample['Order_Year'] = 2020  
+        X_test_sample['Order_Month'] = 6    
+        X_test_sample['Order_Quarter'] = 2  
+        X_test_sample['Order_DayOfWeek'] = 1  
+        X_test_sample['Order_DayOfYear'] = 180  
         X_test_sample['Is_Q4'] = 0
         X_test_sample['Is_Q1'] = 0
         X_test_sample['Is_Weekend'] = 0
-        
-        # Add encoded features (using default values for sample)
+
         X_test_sample['Category_Encoded'] = 0
         X_test_sample['Region_Encoded'] = 0
         X_test_sample['Segment_Encoded'] = 0
-        
-        # Select only the features used in training
+
         feature_columns = [
             'Sales', 'Quantity', 'Discount', 'Profit_Margin', 'Sales_per_Unit',
             'Profit_per_Unit', 'Discount_Impact', 'Sales_Discount', 'Discount_Squared',
@@ -1171,7 +1087,7 @@ class ECommerceMLPipeline:
         print("Plots generated successfully!")
         
     def run_pipeline(self):
-        """Run the complete ML pipeline"""
+        
         print("="*60)
         print("E-COMMERCE ML PIPELINE")
         print("="*60)
@@ -1197,4 +1113,4 @@ class ECommerceMLPipeline:
 
 if __name__ == '__main__':
     pipeline = ECommerceMLPipeline()
-    results = pipeline.run_pipeline() 
+    results = pipeline.run_pipeline()

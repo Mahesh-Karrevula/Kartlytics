@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""
-E-Commerce Data Analytics Platform - ML Pipeline Runner
-This script runs the complete data processing and machine learning pipeline.
-"""
-
 import sys
 import os
 import subprocess
@@ -115,4 +109,4 @@ def main():
 if __name__ == "__main__":
     success = main()
     if not success:
-        sys.exit(1) 
+        sys.exit(1)

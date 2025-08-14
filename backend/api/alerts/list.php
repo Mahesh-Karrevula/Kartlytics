@@ -1,27 +1,20 @@
 <?php
-/**
- * Alerts API Endpoint
- * Returns comprehensive alert data with filtering and management capabilities
- */
 
-// Set CORS headers
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Instead, load anomalies from the ML output file
 $anomalies_file = __DIR__ . '/../../../data/ml_results/anomalies.json';
 $alerts = [];
 if (file_exists($anomalies_file)) {
     $anomalies_data = json_decode(file_get_contents($anomalies_file), true);
-    // Map anomalies to alert format if needed
+    
     if (isset($anomalies_data['anomalies'])) {
         foreach ($anomalies_data['anomalies'] as $anomaly) {
             $alerts[] = [
@@ -38,7 +31,6 @@ if (file_exists($anomalies_file)) {
     }
 }
 
-// Return the alerts in the expected API format
 $response = [
     'success' => true,
     'data' => [
@@ -73,4 +65,4 @@ $response = [
 echo json_encode($response);
 exit;
 
-?> 
+?>

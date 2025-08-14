@@ -1,4 +1,3 @@
-// Enhanced Customer Insights JavaScript
 const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
@@ -56,11 +55,11 @@ async function fetchAndRenderCustomerInsights() {
 }
 
 function showLoading() {
-    // Add loading spinner if needed
+    
 }
 
 function hideLoading() {
-    // Remove loading spinner if needed
+    
 }
 
 function renderError(msg) {
@@ -490,7 +489,6 @@ function renderProfitabilityChart(rfmData) {
 
     if (ctx._chart) ctx._chart.destroy();
 
-    // Group by RFM segment and calculate average profitability
     const segmentData = {};
     rfmData.forEach(customer => {
         const segment = customer.rfm_segment;
@@ -547,7 +545,6 @@ function renderValueDistributionChart(rfmData) {
 
     if (ctx._chart) ctx._chart.destroy();
 
-    // Group by RFM segment and calculate average CLV
     const segmentData = {};
     rfmData.forEach(customer => {
         const segment = customer.rfm_segment;
@@ -604,13 +601,11 @@ function renderInsightsSummary(data) {
 
     insightsDiv.innerHTML = '';
 
-    // Calculate insights from the data
     const totalCustomers = data.total_customers || 0;
     const churnRiskCount = data.churn_risk?.count || 0;
     const profitableCount = data.profitable_customers?.count || 0;
     const newCustomers = data.new_vs_returning?.new || 0;
 
-    // Calculate percentages for insights
     const churnPercentage = totalCustomers > 0 ? ((churnRiskCount / totalCustomers) * 100).toFixed(1) : 0;
     const profitablePercentage = totalCustomers > 0 ? ((profitableCount / totalCustomers) * 100).toFixed(1) : 0;
     const newCustomerPercentage = totalCustomers > 0 ? ((newCustomers / totalCustomers) * 100).toFixed(1) : 0;
@@ -728,4 +723,4 @@ function downloadCSV(csv, filename) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-} 
+}

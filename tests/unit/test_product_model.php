@@ -7,4 +7,4 @@ if (is_array($topProducts)) {
     echo "PASS: fetchTopProducts returns an array\n";
 } else {
     echo "FAIL: fetchTopProducts does not return an array\n";
-} 
+}

@@ -1,16 +1,11 @@
 <?php
-/**
- * Standalone ML Prediction Functions
- * Can be used directly without HTTP requests
- */
 
 function makePredictionStandalone($modelId, $features) {
-    // Handle special cases that don't use model_results.json
+    
     if ($modelId === 'product_recommendation') {
         return predictRecommendations(null, $features);
     }
-    
-    // Load model results from JSON file
+
     $modelResultsPath = __DIR__ . '/../../../data/ml_results/model_results.json';
     if (!file_exists($modelResultsPath)) {
         throw new Exception('Model results file not found');
@@ -23,8 +18,7 @@ function makePredictionStandalone($modelId, $features) {
     }
     
     $model = $modelResults[$modelId];
-    
-    // Make prediction based on model type and features
+
     switch ($modelId) {
         case 'sales_prediction':
             return predictSales($model, $features);
@@ -44,33 +38,30 @@ function makePredictionStandalone($modelId, $features) {
 }
 
 function predictSales($model, $features) {
-    // Use the actual trained model's feature importance and coefficients
+    
     $prediction = 0;
     $totalWeight = 0;
     
     foreach ($model['feature_importance'] as $feature => $importance) {
         if (isset($features[$feature])) {
             $value = $features[$feature];
-            
-            // Apply feature-specific scaling based on the model's training
+
             if ($feature === 'Month_Num') {
-                $value = $value / 12; // Normalize to 0-1
+                $value = $value / 12; 
             } elseif ($feature === 'Quantity') {
-                $value = $value / 100; // Scale down
+                $value = $value / 100; 
             } elseif ($feature === 'Order ID') {
-                // Convert order ID to numeric hash for prediction
+                
                 $value = crc32($value) % 1000 / 1000;
             }
-            
-            // Ensure both values are numeric
+
             $value = (float)$value;
             $importance = (float)$importance;
             $prediction += $value * $importance;
             $totalWeight += abs($importance);
         }
     }
-    
-    // Apply model performance scaling
+
     $basePrediction = $prediction * ($model['r2'] ?? 0.5) * 50000;
     
     return [
@@ -84,32 +75,29 @@ function predictSales($model, $features) {
 }
 
 function predictProfit($model, $features) {
-    // Use XGBoost-like prediction based on feature importance
+    
     $prediction = 0;
     $totalWeight = 0;
     
     foreach ($model['feature_importance'] as $feature => $importance) {
         if (isset($features[$feature])) {
             $value = $features[$feature];
-            
-            // Apply feature-specific transformations
+
             if ($feature === 'Sales') {
-                $value = $value / 1000; // Scale down large values
+                $value = $value / 1000; 
             } elseif ($feature === 'Discount') {
-                $value = $value / 100; // Convert percentage to decimal
+                $value = $value / 100; 
             } elseif ($feature === 'Quantity') {
-                $value = $value / 10; // Scale down
+                $value = $value / 10; 
             }
-            
-            // Ensure both values are numeric
+
             $value = (float)$value;
             $importance = (float)$importance;
             $prediction += $value * $importance;
             $totalWeight += abs($importance);
         }
     }
-    
-    // Apply model performance scaling
+
     $basePrediction = $prediction * ($model['r2'] ?? 0.5) * 1000;
     
     return [
@@ -124,22 +112,20 @@ function predictProfit($model, $features) {
 }
 
 function predictCustomerSegment($model, $features) {
-    // Use K-means clustering logic to determine segment
-    $clusterCenters = $model['cluster_centers'] ?? [
-        [0.5, 1.5, -0.2],   // Low-Value Frequent
-        [-0.7, -0.9, -0.4], // Low-Value Occasional  
-        [2.6, 0.9, 2.2],    // High-Value Frequent
-        [0.0, 0.1, 0.1]     // Low-Value Occasional
-    ];
     
-    // Normalize input features
+    $clusterCenters = $model['cluster_centers'] ?? [
+        [0.5, 1.5, -0.2],   
+        [-0.7, -0.9, -0.4], 
+        [2.6, 0.9, 2.2],    
+        [0.0, 0.1, 0.1]     
+    ];
+
     $normalizedFeatures = [
         ($features['Total_Sales'] ?? 1000) / 1000,
         ($features['Order_Count'] ?? 1) / 10,
         ($features['Total_Profit'] ?? 100) / 100
     ];
-    
-    // Find closest cluster center
+
     $minDistance = PHP_FLOAT_MAX;
     $closestCluster = 0;
     
@@ -161,7 +147,7 @@ function predictCustomerSegment($model, $features) {
     return [
         'prediction' => $closestCluster,
         'segment_name' => $segmentNames[$closestCluster] ?? 'Unknown',
-        'confidence' => max(0.1, 1 - $minDistance), // Higher confidence for closer matches
+        'confidence' => max(0.1, 1 - $minDistance), 
         'metrics' => [
             'n_clusters' => $model['n_clusters'] ?? 4,
             'distance_to_center' => $minDistance
@@ -170,15 +156,14 @@ function predictCustomerSegment($model, $features) {
 }
 
 function predictProfitability($model, $features) {
-    // Use logistic regression-like prediction
+    
     $prediction = 0;
     $totalWeight = 0;
     
     foreach ($model['feature_importance'] as $feature => $importance) {
         if (isset($features[$feature])) {
             $value = $features[$feature];
-            
-            // Apply feature-specific scaling
+
             if ($feature === 'Sales') {
                 $value = $value / 1000;
             } elseif ($feature === 'Discount') {
@@ -186,16 +171,14 @@ function predictProfitability($model, $features) {
             } elseif ($feature === 'Quantity') {
                 $value = $value / 10;
             }
-            
-            // Ensure both values are numeric
+
             $value = (float)$value;
             $importance = (float)$importance;
             $prediction += $value * $importance;
             $totalWeight += abs($importance);
         }
     }
-    
-    // Convert to probability using sigmoid-like function
+
     $probability = 1 / (1 + exp(-$prediction / $totalWeight));
     
     return [
@@ -211,7 +194,7 @@ function predictProfitability($model, $features) {
 }
 
 function predictRecommendations($model, $features) {
-    // Load recommendation data from JSON file
+    
     $recommendationsPath = __DIR__ . '/../../../data/ml_results/product_recommendations.json';
     $recommendations = [];
     
@@ -224,13 +207,11 @@ function predictRecommendations($model, $features) {
     if (!$recommendations) {
         throw new Exception('Failed to parse product recommendations data');
     }
-    
-    // Get customer type and preferences from input features
+
     $customerType = $features['Customer_Type'] ?? 'High-Value';
     $categoryPreference = $features['Category_Preference'] ?? 'Office Supplies';
     $purchaseHistory = $features['Purchase_History'] ?? 'Recent buyer';
-    
-    // Determine recommendation type based on customer profile
+
     $recommendationType = 'top_recommendations';
     
     if ($customerType === 'High-Value') {
@@ -240,22 +221,18 @@ function predictRecommendations($model, $features) {
     } elseif ($purchaseHistory === 'Occasional buyer') {
         $recommendationType = 'diverse_products';
     }
-    
-    // Get recommendations based on category preference
+
     $categoryRecommendations = $recommendations['category_recommendations'][$categoryPreference] ?? [];
-    
-    // Combine recommendations
+
     $finalRecommendations = array_merge(
         $recommendations[$recommendationType] ?? [],
         $categoryRecommendations
     );
-    
-    // Remove duplicates and limit to 5 recommendations
+
     $finalRecommendations = array_unique($finalRecommendations);
     $finalRecommendations = array_slice($finalRecommendations, 0, 5);
-    
-    // Calculate confidence based on customer type and available data
-    $confidence = 0.89; // Base confidence
+
+    $confidence = 0.89; 
     if ($customerType === 'High-Value') {
         $confidence = 0.92;
     } elseif ($customerType === 'New') {
@@ -278,4 +255,4 @@ function predictRecommendations($model, $features) {
         ]
     ];
 }
-?> 
+?>

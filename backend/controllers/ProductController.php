@@ -5,4 +5,4 @@ class ProductController {
         $model = new Product();
         return $model->fetchTopProducts();
     }
-} 
+}

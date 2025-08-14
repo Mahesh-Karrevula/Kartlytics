@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Advanced E-Commerce Analytics Platform</title>
-    <!-- PWA Meta Tags -->
     <meta name="description"
         content="Advanced e-commerce analytics platform with ML predictions and real-time insights">
     <meta name="theme-color" content="#14b8a6">
@@ -16,7 +15,6 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <link rel="manifest" href="manifest.json">
-    <!-- Favicon for different browsers and devices -->
     <link rel="icon" type="image/x-icon" href="favicon.php">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/logo.png?v=2">
     <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/logo.png?v=2">
@@ -25,36 +23,27 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/logo.png?v=2">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/logo.png?v=2">
     <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/logo.png?v=2">
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/dashboard.css">
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- FontAwesome -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
-    <!-- jQuery (should be loaded before DataTables) -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <!-- DataTables -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
-    <!-- Export libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <!-- Sentry for error monitoring -->
     <script src="https://browser.sentry-cdn.com/7.92.0/bundle.tracing.min.js" crossorigin="anonymous"></script>
     <script>
         Sentry.init({
-            dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0', // TODO: Replace with your real Sentry DSN
+            dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
             integrations: [new Sentry.BrowserTracing()],
             tracesSampleRate: 1.0,
             environment: 'production'
         });
         
-        // Force favicon reload
         function reloadFavicon() {
             const favicon = document.querySelector('link[rel="icon"]');
             if (favicon) {
@@ -63,18 +52,9 @@
             }
         }
         
-        // Reload favicon on page load
-        window.addEventListener('load', fuon() {
-            setTimeout(reloadFavicon,   });
-        
-        // Service Worker registration (relative path)
-        // if ('serviceWorker' in navigator) {
-        //     navigator.serviceWorker.register('./sw.js').then(function (reg) {
-        //         console.log('\u2705 Service Worker registered', reg);
-        //     }).catch(function (err) {
-        //         console.error('\u274c Service Worker registration failed:', err);
-        //     });
-        // }
+        window.addEventListener('load', function() {
+            setTimeout(reloadFavicon, 1000);
+        });
     </script>
     <style>
         body {
@@ -84,7 +64,6 @@
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Navbar -->
     <nav id="main-navbar"
         class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
@@ -121,12 +100,11 @@
         </div>
     </nav>
     <script>
-        const toggleocument.getElementById('navbar-toggle');
+        const toggle = document.getElementById('navbar-toggle');
         const links = document.getElementById('navbar-links');
-        toggle.addEventr('click', () => {
+        toggle.addEventListener('click', () => {
             links.classList.toggle('hidden');
         });
-        // Highlight active link
         document.querySelectorAll('.nav-link').forEach(link => {
             if (window.location.pathname.endsWith(link.getAttribute('href'))) {
                 link.classList.add('bg-teal-400/20', 'font-semibold');
@@ -134,9 +112,7 @@
         });
     </script>
     <div class="flex flex-1">
-        <!-- Main Content -->
         <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-            <!-- Stat Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
                 <div class="rounded-2xl p-6 flex flex-col gap-3 border-l-4 border-teal-400 bg-gray-800/70 shadow-lg">
                     <div class="flex items-center justify-between"><span class="text-sm text-gray-400 font-medium">Total
@@ -171,7 +147,6 @@
                     <span class="text-3xl font-bold" id="avg-order-value"></span>
                 </div>
             </div>
-            <!-- Real-time Sales Activity Feed Card -->
             <div class="rounded-2xl p-6 mb-8 border-l-4 border-green-400 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-2 mb-4">
                     <i class="fas fa-bolt text-green-400 text-xl"></i>
@@ -188,33 +163,28 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Populated by JS -->
                         </tbody>
                     </table>
                 </div>
             </div>
-            <!-- Alerts/Notifications Panel Card -->
             <div class="rounded-2xl p-6 mb-8 border-l-4 border-orange-400 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-2 mb-4">
                     <i class="fas fa-bell text-orange-400 text-xl"></i>
                     <span class="font-semibold text-lg text-orange-300">Alerts & Notifications</span>
                 </div>
                 <div id="dashboard-alerts-panel">
-                    <!-- Populated by JS -->
                 </div>
                 <div class="mt-4 text-right">
                     <a href="pages/alerts.html" class="text-orange-400 hover:underline font-medium">View All Alerts
                         &rarr;</a>
                 </div>
             </div>
-            <!-- ML Insight Widgets Card -->
             <div class="rounded-2xl p-6 mb-8 border-l-4 border-fuchsia-400 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-2 mb-4">
                     <i class="fas fa-brain text-fuchsia-400 text-xl"></i>
                     <span class="font-semibold text-lg text-fuchsia-300">ML Insight Highlights</span>
                 </div>
                 <div id="ml-insight-widgets">
-                    <!-- Populated by JS -->
                 </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">

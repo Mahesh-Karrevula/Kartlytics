@@ -1,4 +1,3 @@
-// Fetch and render real profit data for profit.html
 const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
@@ -44,10 +43,10 @@ async function renderAllProfitAnalytics() {
 }
 
 function showLoading() {
-    // Optionally add a loading spinner overlay
+    
 }
 function hideLoading() {
-    // Remove loading spinner overlay
+    
 }
 
 async function fetchAndRenderKPICards() {
@@ -59,8 +58,7 @@ async function fetchAndRenderKPICards() {
         if (!json.success) throw new Error(json.error || 'Failed to load KPIs');
         const d = json.data;
 
-        // Calculate profit metrics
-        const totalProfit = d.total_profit; // Total profit
+        const totalProfit = d.total_profit; 
         const avgProfitPerOrder = d.avg_profit_per_order ? d.avg_profit_per_order.toFixed(2) : '0.00';
 
         const cards = [
@@ -84,7 +82,7 @@ async function fetchAndRenderKPICards() {
 
 async function fetchAndRenderProfitCharts() {
     try {
-        // Fetch monthly sales (includes profit)
+        
         const monthly = await fetchAPI('sales/monthly');
         renderProfitTrendsChart(monthly.data);
         renderProfitMarginChart(monthly.data);
@@ -124,7 +122,6 @@ async function fetchAndRenderProfitByRegion() {
     }
 }
 
-// Set global default font color for Chart.js
 if (window.Chart) {
     Chart.defaults.color = '#fff';
 }
@@ -177,7 +174,6 @@ function renderProfitMarginChart(data) {
     }
     if (profitMarginChartInstance) profitMarginChartInstance.destroy();
     const labels = data.map(item => item.month);
-    // Calculate margin as (profit/sales)*100 for each month
     const margin = data.map(item => {
         const sales = parseFloat(item.total_sales);
         const profit = parseFloat(item.total_profit);
@@ -221,7 +217,7 @@ function renderProfitByCategoryChart(data) {
         return;
     }
     if (profitByCategoryChartInstance) profitByCategoryChartInstance.destroy();
-    // Support both 'category' and 'category_name' fields
+    
     const labels = data.map(item => item.category_name || item.category);
     const profit = data.map(item => parseFloat(item.total_profit));
     profitByCategoryChartInstance = new Chart(ctx, {
@@ -309,7 +305,6 @@ function renderNoDataMessage(canvasId, message) {
     }
 }
 
-// --- Additional Profit Analysis Charts ---
 async function fetchAndRenderMLProfitPrediction() {
     try {
         const res = await fetchAPI('predictions/predicted-sales');
@@ -319,7 +314,7 @@ async function fetchAndRenderMLProfitPrediction() {
         const modelPerformanceEl = document.getElementById('profitModelPerformance');
         const avgHistoricalProfitEl = document.getElementById('avgHistoricalProfit');
         const predictionConfidenceEl = document.getElementById('predictionConfidence');
-        // Model performance/confidence
+        
         if (ml.future_profit && ml.future_profit.model_performance) {
             const r2 = ml.future_profit.model_performance.r2 || 0;
             const confidence = r2 > 0.7 ? 'High' : r2 > 0.5 ? 'Medium' : 'Low';
@@ -333,7 +328,7 @@ async function fetchAndRenderMLProfitPrediction() {
                 predictionConfidenceEl.className = `text-sm font-semibold ${r2 > 0.7 ? 'text-green-400' : r2 > 0.5 ? 'text-yellow-400' : 'text-red-400'}`;
             }
         }
-        // Chart
+        
         if (ctx && profitPred.length) {
             if (ctx._chart) ctx._chart.destroy();
             const avgPred = profitPred.reduce((a, b) => a + b, 0) / profitPred.length;
@@ -398,7 +393,7 @@ async function fetchAndRenderMLProfitPrediction() {
         } else {
             renderNoDataMessage('mlProfitPredictionChart', 'No ML profit prediction data available.');
         }
-        // Avg historical profit
+        
         const monthly = await fetchAPI('sales/monthly');
         if (monthly.data && Array.isArray(monthly.data)) {
             const avgProfit = monthly.data.reduce((sum, d) => sum + (parseFloat(d.total_profit) || 0), 0) / monthly.data.length;
@@ -537,7 +532,6 @@ function renderBarChart(canvasId, data, opts) {
     });
 }
 
-// --- Update main render function to include all charts ---
 async function renderAllProfitAnalytics() {
     showLoading();
     await Promise.all([
@@ -551,4 +545,4 @@ async function renderAllProfitAnalytics() {
         fetchAndRenderProfitabilityClassification()
     ]);
     hideLoading();
-} 
+}

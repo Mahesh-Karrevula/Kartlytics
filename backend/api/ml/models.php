@@ -15,27 +15,23 @@ class MLModelsController {
     
     public function getModels() {
         try {
-            // Read model results from JSON file
+            
             $modelResultsPath = '../../../data/ml_results/model_results.json';
             if (!file_exists($modelResultsPath)) {
                 throw new Exception('Model results file not found');
             }
             
             $modelResults = json_decode(file_get_contents($modelResultsPath), true);
-            
-            // Algorithm information is sourced from ml/models/sales_predictor.py
-            // where the actual model training code is implemented
-            
-            // Define model information using ONLY real data from ML results
+
             $models = [
                 [
                     'id' => 'sales_prediction',
                     'name' => 'Sales Prediction Model',
                     'purpose' => 'Predict future sales based on historical data and seasonal patterns',
                     'status' => 'active',
-                    'last_trained' => 'Unknown', // No real training date available
-                    'type' => 'regression', // Based on R² metric presence
-                    'algorithm' => 'XGBoost + ARIMA', // From model_results.json model_type
+                    'last_trained' => 'Unknown', 
+                    'type' => 'regression', 
+                    'algorithm' => 'XGBoost + ARIMA', 
                     'metrics' => [
                         'mse' => $modelResults['sales_prediction']['mse'] ?? 0,
                         'r2' => $modelResults['sales_prediction']['r2'] ?? 0,
@@ -49,9 +45,9 @@ class MLModelsController {
                     'name' => 'Profit Prediction Model',
                     'purpose' => 'Predict profit margins based on sales, discount, and quantity',
                     'status' => 'active',
-                    'last_trained' => 'Unknown', // No real training date available
-                    'type' => 'regression', // Based on R² metric presence
-                    'algorithm' => 'XGBoost Regression', // Best performing algorithm
+                    'last_trained' => 'Unknown', 
+                    'type' => 'regression', 
+                    'algorithm' => 'XGBoost Regression', 
                     'metrics' => [
                         'mse' => $modelResults['profit_prediction']['mse'] ?? 0,
                         'r2' => $modelResults['profit_prediction']['r2'] ?? 0,
@@ -65,13 +61,13 @@ class MLModelsController {
                     'name' => 'Customer Segmentation Model',
                     'purpose' => 'Segment customers based on purchasing behavior and value',
                     'status' => 'active',
-                    'last_trained' => 'Unknown', // No real training date available
-                    'type' => 'clustering', // Based on cluster data presence
-                    'algorithm' => 'K-Means', // From sales_predictor.py line 158
+                    'last_trained' => 'Unknown', 
+                    'type' => 'clustering', 
+                    'algorithm' => 'K-Means', 
                     'metrics' => [
                         'n_clusters' => $modelResults['customer_segmentation']['n_clusters'] ?? 4,
                         'total_customers' => $this->getCustomerCount()
-                        // Note: No real silhouette score available in data
+                        
                     ],
                     'feature_importance' => []
                 ],
@@ -80,15 +76,15 @@ class MLModelsController {
                     'name' => 'Profitability Classification Model',
                     'purpose' => 'Classify products as profitable or non-profitable',
                     'status' => 'active',
-                    'last_trained' => 'Unknown', // No real training date available
-                    'type' => 'classification', // Based on accuracy metric presence
-                    'algorithm' => 'Logistic Regression', // From sales_predictor.py line 208
+                    'last_trained' => 'Unknown', 
+                    'type' => 'classification', 
+                    'algorithm' => 'Logistic Regression', 
                     'metrics' => [
                         'accuracy' => $modelResults['profitability_classification']['accuracy'] ?? 0,
                         'precision' => $modelResults['profitability_classification']['classification_report']['1']['precision'] ?? 0,
                         'recall' => $modelResults['profitability_classification']['classification_report']['1']['recall'] ?? 0,
                         'f1_score' => $modelResults['profitability_classification']['classification_report']['1']['f1-score'] ?? 0
-                        // Note: No real AUC available in data
+                        
                     ],
                     'feature_importance' => $modelResults['profitability_classification']['feature_importance'] ?? []
                 ],
@@ -97,12 +93,12 @@ class MLModelsController {
                     'name' => 'Product Recommendation Engine',
                     'purpose' => 'Generate personalized product recommendations using hybrid ML approach',
                     'status' => 'active',
-                    'last_trained' => 'Unknown', // No real training date available
-                    'type' => 'recommendation', // Custom type for recommendation systems
-                    'algorithm' => 'Hybrid (Collaborative + Content-based + Trend Analysis)', // From sales_predictor.py
+                    'last_trained' => 'Unknown', 
+                    'type' => 'recommendation', 
+                    'algorithm' => 'Hybrid (Collaborative + Content-based + Trend Analysis)', 
                     'metrics' => [
                         'total_products_analyzed' => $this->getProductRecommendationMetrics($modelResults),
-                        'recommendation_types' => 5, // Top, Trending, High-margin, Diverse, Personalized
+                        'recommendation_types' => 5, 
                         'similarity_matrix_shape' => 'N/A',
                         'algorithm_metadata' => $this->getRecommendationMetadata($modelResults)
                     ],
@@ -142,8 +138,7 @@ class MLModelsController {
             }
             
             $modelData = $modelResults[$modelId];
-            
-            // Get sample data for the model
+
             $sampleData = $this->getSampleData($modelId);
             
             return [
@@ -168,13 +163,13 @@ class MLModelsController {
         $csvPath = '../../../data/ml_results/customer_segments.csv';
         if (file_exists($csvPath)) {
             $lines = file($csvPath);
-            return count($lines) - 1; // Subtract header
+            return count($lines) - 1; 
         }
         return 0;
     }
     
     private function getSampleData($modelId) {
-        // Read real data from files
+        
         $modelResultsPath = '../../../data/ml_results/model_results.json';
         $modelResults = json_decode(file_get_contents($modelResultsPath), true);
         
@@ -288,8 +283,8 @@ class MLModelsController {
     
     public function retrainModel($modelId) {
         try {
-            // Simulate model retraining
-            sleep(2); // Simulate processing time
+            
+            sleep(2); 
             
             return [
                 'success' => true,
@@ -310,15 +305,13 @@ class MLModelsController {
     }
 }
 
-// Initialize database connection
 try {
     $db = Database::getInstance();
     $conn = $db->getConnection();
 } catch (Exception $e) {
-    $conn = null; // Use null connection for file-based operations
+    $conn = null; 
 }
 
-// Handle requests
 $controller = new MLModelsController($conn);
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -351,4 +344,4 @@ switch ($method) {
         echo json_encode(['success' => false, 'error' => 'Method not allowed']);
         break;
 }
-?> 
+?>

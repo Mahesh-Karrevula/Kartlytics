@@ -13,7 +13,6 @@
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Navbar (copied from index.html for consistency) -->
     <nav id="main-navbar"
         class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
@@ -68,10 +67,8 @@
             </div>
         </div>
 
-        <!-- Enhanced KPI Cards -->
         <div id="kpi-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"></div>
 
-        <!-- Customer Insights Summary -->
         <div
             class="rounded-2xl p-6 bg-gradient-to-r from-teal-900/30 to-blue-900/30 border border-teal-500/20 shadow-lg mb-8">
             <div class="flex items-center gap-3 mb-4">
@@ -79,13 +76,10 @@
                 <span class="font-semibold text-lg text-teal-300">Key Customer Insights</span>
             </div>
             <div id="insights-summary" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                <!-- Populated by JavaScript -->
             </div>
         </div>
 
-        <!-- First Row: RFM Analysis and Customer Lifetime Value -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Enhanced RFM Analysis Chart -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-layer-group text-orange-400 text-xl"></i>
@@ -94,7 +88,6 @@
                 <canvas id="rfmChart" class="w-full h-56"></canvas>
             </div>
 
-            <!-- Customer Lifetime Value by Segment -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-chart-bar text-teal-400 text-xl"></i>
@@ -104,9 +97,7 @@
             </div>
         </div>
 
-        <!-- Second Row: New vs Returning and ML Clusters -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- New vs Returning Customers Chart -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-users text-blue-400 text-xl"></i>
@@ -115,7 +106,6 @@
                 <canvas id="newReturningChart" class="w-full h-56"></canvas>
             </div>
 
-            <!-- ML Cluster Analysis -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-project-diagram text-green-400 text-xl"></i>
@@ -125,9 +115,7 @@
             </div>
         </div>
 
-        <!-- Third Row: Regional Distribution and RFM Segments -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Regional Distribution -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-map-marker-alt text-purple-400 text-xl"></i>
@@ -136,7 +124,6 @@
                 <canvas id="regionalChart" class="w-full h-56"></canvas>
             </div>
 
-            <!-- RFM Segment Distribution -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-chart-pie text-yellow-400 text-xl"></i>
@@ -146,9 +133,7 @@
             </div>
         </div>
 
-        <!-- Fourth Row: Customer Profitability Analysis -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Profitability by Segment -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-chart-line text-emerald-400 text-xl"></i>
@@ -157,7 +142,6 @@
                 <canvas id="profitabilityChart" class="w-full h-56"></canvas>
             </div>
 
-            <!-- Customer Value Distribution -->
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
                     <i class="fas fa-coins text-amber-400 text-xl"></i>
@@ -167,7 +151,6 @@
             </div>
         </div>
 
-        <!-- Customer Segmentation Cluster Plot -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
             <div class="flex items-center gap-3 mb-2">
                 <i class="fas fa-project-diagram text-green-400 text-xl"></i>
@@ -178,7 +161,6 @@
             <div id="cluster-legend" class="flex flex-wrap gap-4 mt-4 justify-center"></div>
         </div>
 
-        <!-- Enhanced Churn Risk Detection -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
             <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-3">
@@ -204,13 +186,12 @@
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="churn-risk-tbody">
-                        <!-- Populated by JS -->
+                        
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Enhanced Top Customers List -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
             <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-3">
@@ -237,13 +218,12 @@
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="top-customers-tbody">
-                        <!-- Populated by JS -->
+                        
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- RFM Analysis Table -->
         <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg mb-8">
             <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-3">
@@ -270,7 +250,7 @@
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="rfm-tbody">
-                        <!-- Populated by JS -->
+                        
                     </tbody>
                 </table>
             </div>

@@ -1,8 +1,4 @@
 <?php
-/**
- * Recent Orders API Endpoint
- * Returns the latest 10 orders for real-time sales activity feed
- */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -21,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 require_once dirname(__DIR__, 3) . '/config/database.php';
 require_once '../../middleware/AuthMiddleware.php';
-// AuthMiddleware::check(); // Uncomment if authentication is required
 
 try {
     $db = getDB();
@@ -50,4 +45,4 @@ try {
         'success' => false,
         'error' => 'Internal server error'
     ]);
-} 
+}

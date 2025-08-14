@@ -61,7 +61,7 @@
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Navbar -->
+    
     <nav id="main-navbar"
         class="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-gray-800/80 backdrop-blur-md border-b border-gray-700 shadow-lg">
         <div class="flex items-center gap-3">
@@ -107,7 +107,7 @@
     </script>
 
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-        <!-- Header Section -->
+        
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-bold text-teal-400 mb-2">Reports & Export Center</h1>
@@ -122,9 +122,6 @@
             </div>
         </div>
 
-
-
-        <!-- Quick Export Options -->
         <div class="glass-card rounded-xl p-6 mb-8">
             <div class="flex items-center gap-3 mb-6">
                 <i class="fas fa-bolt text-teal-400 text-xl"></i>
@@ -166,7 +163,6 @@
             </div>
         </div>
 
-        <!-- Report Templates Section -->
         <div class="glass-card rounded-xl p-6 mb-8">
             <div class="flex items-center gap-3 mb-6">
                 <i class="fas fa-file-alt text-teal-400 text-xl"></i>
@@ -216,9 +212,8 @@
             </div>
         </div>
 
-        <!-- Report Generator -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-            <!-- Filter/Customize Report Inputs -->
+            
             <div class="glass-card rounded-xl p-6">
                 <div class="flex items-center gap-3 mb-6">
                     <i class="fas fa-filter text-teal-400 text-xl"></i>
@@ -286,7 +281,6 @@
                 </form>
             </div>
 
-            <!-- Selected Template Info -->
             <div class="glass-card rounded-xl p-6">
                 <div class="flex items-center gap-3 mb-6">
                     <i class="fas fa-file-alt text-blue-400 text-xl"></i>
@@ -307,7 +301,6 @@
             </div>
         </div>
 
-        <!-- Download Buttons -->
         <div class="glass-card rounded-xl p-6 mb-8">
             <div class="flex items-center gap-3 mb-6">
                 <i class="fas fa-download text-teal-400 text-xl"></i>
@@ -353,7 +346,6 @@
             </div>
         </div>
 
-        <!-- Recent Reports -->
         <div class="glass-card rounded-xl p-6 mb-8">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center gap-3">
@@ -377,16 +369,13 @@
                         </tr>
                     </thead>
                     <tbody id="recentReportsTable">
-                        <!-- Recent reports will be loaded here dynamically -->
+                        
                     </tbody>
                 </table>
             </div>
         </div>
 
-
     </main>
-
-
 
     <footer class="bg-gray-800 text-gray-400 text-center py-4 border-t border-gray-700 mt-8">
         &copy; 2024 E-Commerce Analytics Platform
@@ -581,8 +570,6 @@
                 this.updateTemplateInfo();
             }
 
-
-
             async exportData(type) {
                 const formats = ['csv', 'excel', 'pdf'];
                 const format = formats[Math.floor(Math.random() * formats.length)];
@@ -641,8 +628,6 @@
                     this.showNotification('Error downloading report', 'error');
                 }
             }
-
-
 
             async fetchRealData(type) {
                 const baseUrl = '/E-Commerce-Data-Analytics-Platform/backend/api';
@@ -938,12 +923,6 @@
                 document.body.removeChild(link);
             }
 
-
-
-
-
-
-
             async loadRecentReports() {
                 try {
                     const response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/reports/recent.php');
@@ -957,8 +936,6 @@
                     console.error('Error loading recent reports:', error);
                 }
             }
-
-
 
             renderRecentReports() {
                 const tbody = document.getElementById('recentReportsTable');
@@ -998,8 +975,6 @@
                 `).join('');
             }
 
-
-
             getFormatColor(format) {
                 const colors = {
                     'pdf': 'bg-red-500/20 text-red-400',
@@ -1009,10 +984,6 @@
                 };
                 return colors[format] || 'bg-gray-500/20 text-gray-400';
             }
-
-
-
-
 
             showNotification(message, type = 'info') {
                 const notification = document.createElement('div');
@@ -1060,7 +1031,6 @@
                     this.showNotification('Error downloading report', 'error');
                 }
             }
-
 
         }
 

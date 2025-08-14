@@ -1,50 +1,25 @@
 <?php
-/**
- * Dashboard Statistics Summary API
- * 
- * Endpoint: /api/stats/summary
- * Method: GET
- * 
- * Role B: Backend API Development
- */
 
-// =====================================================
-// HEADERS & CONFIGURATION
-// =====================================================
-
-// Set CORS for production (replace with your domain)
-// Example: header('Access-Control-Allow-Origin: https://mycompany.com');
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
-// Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Only allow GET
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
     exit();
 }
 
-// =====================================================
-// INCLUDES
-// =====================================================
-
 require_once '../../../utils/csv_utils.php';
 
-
-// =====================================================
-// MAIN LOGIC
-// =====================================================
-
 try {
-    // Read summary stats from processed file
+    
     $summary_path = __DIR__ . '/../../../data/processed/summary_stats.json';
     $monthly_path = __DIR__ . '/../../../data/processed/monthly_sales.csv';
     $customer_path = __DIR__ . '/../../../data/processed/customer_features.csv';
@@ -52,7 +27,6 @@ try {
     $monthly = readCSV($monthly_path);
     $customers = readCSV($customer_path);
 
-    // Top category by sales
     $category_sales = [];
     foreach ($monthly as $row) {
         $cat = $row['Category'];
@@ -63,7 +37,6 @@ try {
     $top_category = key($category_sales);
     $top_category_sales = current($category_sales);
 
-    // Segment distribution
     $segments = [];
     foreach ($customers as $row) {
         $seg = $row['Segment'];
@@ -75,7 +48,6 @@ try {
         $segment_data[] = ['segment' => $seg, 'customer_count' => $count];
     }
 
-    // Regional performance
     $region_sales = [];
     foreach ($monthly as $row) {
         $reg = $row['Region'];
@@ -88,7 +60,6 @@ try {
         $regional_performance[] = ['region' => $reg, 'total_sales' => $sales];
     }
 
-    // Compose response
     $stats = [
         'total_sales' => $summary['total_sales'],
         'total_profit' => $summary['total_profit'],
@@ -102,9 +73,9 @@ try {
         'regional_performance' => $regional_performance,
         'last_updated' => date('Y-m-d H:i:s'),
         'data_source' => 'processed_files',
-        // Add avg_order_value and conversion_rate
+        
         'avg_order_value' => ($summary['total_orders'] > 0) ? round($summary['total_sales'] / $summary['total_orders'], 2) : 0,
-        'conversion_rate' => 2.5 // Placeholder, update if you have real data
+        'conversion_rate' => 2.5 
     ];
     echo json_encode([
         'success' => true,
@@ -116,7 +87,7 @@ try {
 } catch (Exception $e) {
     $errorCode = $e->getCode() ?: 500;
     http_response_code($errorCode);
-    // Use generic error message for client, log details server-side
+    
     error_log('Stats Summary API error: ' . $e->getMessage());
     echo json_encode([
         'success' => false,
@@ -126,17 +97,9 @@ try {
     ]);
 }
 
-// =====================================================
-// FUNCTIONS
-// =====================================================
-
-/**
- * Get dashboard summary statistics
- */
 function getDashboardStats() {
     $stats = [];
-    
-    // Get total sales
+
     $salesQuery = "
         SELECT 
             SUM(oi.sales) as total_sales,
@@ -154,17 +117,16 @@ function getDashboardStats() {
         $stats['total_profit'] = (float) $salesData['total_profit'];
         $stats['total_orders'] = (int) $salesData['total_orders'];
         $stats['total_customers'] = (int) $salesData['total_customers'];
-        
-        // Calculate profit margin
+
         if ($stats['total_sales'] > 0) {
             $stats['profit_margin'] = round(($stats['total_profit'] / $stats['total_sales']) * 100, 2);
         } else {
             $stats['profit_margin'] = 0;
         }
-        // Add mock conversion rate (in percent)
+        
         $stats['conversion_rate'] = 2.5;
     } else {
-        // Default values if no data
+        
         $stats = [
             'total_sales' => 0,
             'total_profit' => 0,
@@ -174,15 +136,13 @@ function getDashboardStats() {
             'conversion_rate' => 2.5
         ];
     }
-    
-    // Get additional metrics
+
     $stats['avg_order_value'] = $stats['total_orders'] > 0 ? 
         round($stats['total_sales'] / $stats['total_orders'], 2) : 0;
     
     $stats['avg_profit_per_order'] = $stats['total_orders'] > 0 ? 
         round($stats['total_profit'] / $stats['total_orders'], 2) : 0;
-    
-    // Get recent activity (last 30 days)
+
     $recentQuery = "
         SELECT 
             COUNT(DISTINCT o.order_id) as recent_orders,
@@ -200,8 +160,7 @@ function getDashboardStats() {
         $stats['recent_orders'] = 0;
         $stats['recent_sales'] = 0;
     }
-    
-    // Get top performing category
+
     $topCategoryQuery = "
         SELECT 
             pc.category_name,
@@ -223,8 +182,7 @@ function getDashboardStats() {
         $stats['top_category'] = 'N/A';
         $stats['top_category_sales'] = 0;
     }
-    
-    // Get customer segment distribution
+
     $segmentQuery = "
         SELECT 
             cs.segment_name,
@@ -237,8 +195,7 @@ function getDashboardStats() {
     
     $segments = dbQuery($segmentQuery);
     $stats['customer_segments'] = $segments;
-    
-    // Get regional performance
+
     $regionQuery = "
         SELECT 
             r.region_name,
@@ -256,17 +213,13 @@ function getDashboardStats() {
     
     $regions = dbQuery($regionQuery);
     $stats['regional_performance'] = $regions;
-    
-    // Add metadata
+
     $stats['last_updated'] = date('Y-m-d H:i:s');
     $stats['data_source'] = 'ecommerce_analytics';
     
     return $stats;
 }
 
-/**
- * Get monthly sales trend
- */
 function getMonthlySalesTrend($months = 12) {
     $query = "
         SELECT 
@@ -286,9 +239,6 @@ function getMonthlySalesTrend($months = 12) {
     return dbQuery($query, [$months, $months]);
 }
 
-/**
- * Get sales by category
- */
 function getSalesByCategory() {
     $query = "
         SELECT 
@@ -309,9 +259,6 @@ function getSalesByCategory() {
     return dbQuery($query);
 }
 
-/**
- * Get top products
- */
 function getTopProducts($limit = 10) {
     $query = "
         SELECT 
@@ -335,9 +282,6 @@ function getTopProducts($limit = 10) {
     return dbQuery($query, [$limit]);
 }
 
-/**
- * Get sales by region
- */
 function getSalesByRegion() {
     $query = "
         SELECT 
@@ -360,35 +304,19 @@ function getSalesByRegion() {
     return dbQuery($query);
 }
 
-// =====================================================
-// UTILITY FUNCTIONS
-// =====================================================
-
-/**
- * Format currency
- */
 function formatCurrency($amount) {
     return number_format($amount, 2, '.', ',');
 }
 
-/**
- * Format percentage
- */
 function formatPercentage($value) {
     return number_format($value, 2) . '%';
 }
 
-/**
- * Validate date format
- */
 function validateDate($date, $format = 'Y-m-d') {
     $d = DateTime::createFromFormat($format, $date);
     return $d && $d->format($format) === $date;
 }
 
-/**
- * Sanitize and validate input parameters
- */
 function sanitizeParams($params) {
     $sanitized = [];
     
@@ -399,13 +327,6 @@ function sanitizeParams($params) {
     return $sanitized;
 }
 
-// =====================================================
-// ERROR HANDLING
-// =====================================================
-
-/**
- * Log error for debugging
- */
 function logError($message, $context = []) {
     $logEntry = [
         'timestamp' => date('Y-m-d H:i:s'),
@@ -419,9 +340,6 @@ function logError($message, $context = []) {
     error_log(json_encode($logEntry));
 }
 
-/**
- * Send error response
- */
 function sendErrorResponse($message, $code = 500) {
     http_response_code($code);
     echo json_encode([
@@ -431,4 +349,4 @@ function sendErrorResponse($message, $code = 500) {
         'timestamp' => date('Y-m-d H:i:s')
     ]);
     exit();
-} 
+}

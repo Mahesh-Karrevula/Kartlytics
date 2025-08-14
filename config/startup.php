@@ -1,8 +1,4 @@
 <?php
-/**
- * Advanced E-Commerce Analytics Platform - Startup Check
- * This script checks system requirements and provides setup information
- */
 
 echo "<!DOCTYPE html>
 <html lang='en'>
@@ -10,7 +6,7 @@ echo "<!DOCTYPE html>
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <title>System Check - Advanced E-Commerce Analytics</title>
-    <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css' rel='stylesheet'>
+    <link href='https:
     <style>
         body { background: #f8f9fa; }
         .check-card { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
@@ -26,7 +22,6 @@ echo "<!DOCTYPE html>
                 <div class='check-card p-4'>
                     <h2 class='text-center mb-4'>🔍 System Check</h2>";
 
-// Check PHP version
 $phpVersion = phpversion();
 $phpOk = version_compare($phpVersion, '7.4.0', '>=');
 echo "<div class='mb-3'>
@@ -36,7 +31,6 @@ echo "<div class='mb-3'>
     </span>
 </div>";
 
-// Check required extensions
 $requiredExtensions = ['pdo', 'pdo_mysql', 'json', 'curl'];
 echo "<div class='mb-3'>
     <strong>Required Extensions:</strong><br>";
@@ -48,7 +42,6 @@ foreach ($requiredExtensions as $ext) {
 }
 echo "</div>";
 
-// Check database connection
 echo "<div class='mb-3'>
     <strong>Database Connection:</strong> ";
 try {
@@ -61,7 +54,6 @@ try {
 }
 echo "</div>";
 
-// Check if database has data
 echo "<div class='mb-3'>
     <strong>Database Tables:</strong> ";
 try {
@@ -72,7 +64,6 @@ try {
 }
 echo "</div>";
 
-// Check file permissions
 $writableDirs = ['config', 'data', 'logs'];
 echo "<div class='mb-3'>
     <strong>Directory Permissions:</strong><br>";
@@ -86,7 +77,6 @@ foreach ($writableDirs as $dir) {
 }
 echo "</div>";
 
-// Provide next steps
 echo "<div class='alert alert-info mt-4'>
     <h5>🚀 Next Steps:</h5>
     <ol>
@@ -100,14 +90,14 @@ echo "<div class='alert alert-info mt-4'>
 echo "<div class='alert alert-success mt-3'>
     <h5>📊 Project URLs:</h5>
     <ul class='mb-0'>
-        <li><strong>Main Entry:</strong> <code>http://localhost/AdvancedEcomAnalytics/</code></li>
-        <li><strong>Dashboard:</strong> <code>http://localhost/AdvancedEcomAnalytics/frontend/</code></li>
-        <li><strong>API Base:</strong> <code>http://localhost/AdvancedEcomAnalytics/backend/api/</code></li>
+        <li><strong>Main Entry:</strong> <code>http:
+        <li><strong>Dashboard:</strong> <code>http:
+        <li><strong>API Base:</strong> <code>http:
     </ul>
 </div>";
 
 echo "</div></div></div>
-    <script src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js'></script>
+    <script src='https:
 </body>
 </html>";
-?> 
+?>

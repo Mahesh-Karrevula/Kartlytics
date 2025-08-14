@@ -1,8 +1,4 @@
 <?php
-/**
- * Sales by State API Endpoint
- * Returns sales data grouped by US state
- */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -23,11 +19,10 @@ require_once '../../../config/database.php';
 require_once '../../../utils/csv_utils.php';
 
 try {
-    // Read all-time, processed data from CSV
+    
     $csv_path = __DIR__ . '/../../../data/processed/cleaned_superstore.csv';
     $rows = readCSV($csv_path);
 
-    // Aggregate by state
     $state_data = [];
     foreach ($rows as $row) {
         $state = $row['State'];
@@ -47,10 +42,10 @@ try {
         $state_data[$state]['total_sales'] += (float)$row['Sales'];
         $state_data[$state]['total_profit'] += (float)$row['Profit'];
         $state_data[$state]['total_cost'] += ((float)$row['Sales'] - (float)$row['Profit']);
-        $state_data[$state]['order_count'] += 1; // Each row is an order item
+        $state_data[$state]['order_count'] += 1; 
         $state_data[$state]['item_count'] += (int)$row['Quantity'];
     }
-    // Calculate margin and class for each state
+    
     foreach ($state_data as &$s) {
         $s['profit_margin'] = $s['total_sales'] > 0 ? $s['total_profit'] / $s['total_sales'] : 0;
         if ($s['profit_margin'] >= 0.2) {
@@ -62,7 +57,7 @@ try {
         }
     }
     unset($s);
-    // Re-index for output
+    
     $data = array_values($state_data);
     echo json_encode([
         'success' => true,
@@ -76,4 +71,4 @@ try {
         'success' => false,
         'error' => 'Database query failed'
     ]);
-} 
+}

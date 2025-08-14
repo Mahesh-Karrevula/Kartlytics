@@ -1,9 +1,3 @@
-/* Advanced E-Commerce Analytics Platform - Dashboard CSS */
-
-/* =====================================================
-   GLOBAL STYLES
-   ===================================================== */
-
 :root {
     --primary-color: #007bff;
     --secondary-color: #6c757d;
@@ -28,10 +22,6 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
 }
-
-/* =====================================================
-   NAVIGATION STYLES
-   ===================================================== */
 
 .navbar {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -59,10 +49,6 @@ body {
     background-color: rgba(255, 255, 255, 0.2);
     font-weight: 600;
 }
-
-/* =====================================================
-   CARD STYLES
-   ===================================================== */
 
 .card {
     border: none;
@@ -94,10 +80,6 @@ body {
     margin-bottom: 0.5rem;
 }
 
-/* =====================================================
-   STATS CARDS
-   ===================================================== */
-
 .card.bg-primary,
 .card.bg-success,
 .card.bg-info,
@@ -117,10 +99,6 @@ body {
 .card .fa-2x {
     opacity: 0.8;
 }
-
-/* =====================================================
-   TABLE STYLES
-   ===================================================== */
 
 .table {
     margin-bottom: 0;
@@ -146,10 +124,6 @@ body {
     background-color: rgba(0, 0, 0, 0.02);
 }
 
-/* =====================================================
-   CHART CONTAINERS
-   ===================================================== */
-
 canvas {
     max-width: 100%;
     height: auto;
@@ -162,7 +136,6 @@ canvas {
     width: 100%;
 }
 
-/* Ensure charts are visible and responsive */
 .chart-wrapper {
     position: relative;
     width: 100%;
@@ -174,10 +147,6 @@ canvas {
     max-width: 100% !important;
     height: auto !important;
 }
-
-/* =====================================================
-   RESPONSIVE DESIGN
-   ===================================================== */
 
 @media (max-width: 768px) {
     .container-fluid {
@@ -215,10 +184,6 @@ canvas {
     }
 }
 
-/* =====================================================
-   ANIMATIONS
-   ===================================================== */
-
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -251,10 +216,6 @@ canvas {
     animation-delay: 0.4s;
 }
 
-/* =====================================================
-   LOADING STATES
-   ===================================================== */
-
 .loading {
     opacity: 0.6;
     pointer-events: none;
@@ -284,10 +245,6 @@ canvas {
     }
 }
 
-/* =====================================================
-   UTILITY CLASSES
-   ===================================================== */
-
 .text-muted {
     color: #6c757d !important;
 }
@@ -307,10 +264,6 @@ canvas {
 .shadow-lg {
     box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175);
 }
-
-/* =====================================================
-   CUSTOM COMPONENTS
-   ===================================================== */
 
 .stat-card {
     background: linear-gradient(135deg, var(--primary-color), #0056b3);
@@ -339,10 +292,6 @@ canvas {
     letter-spacing: 0.5px;
 }
 
-/* =====================================================
-   FOOTER STYLES
-   ===================================================== */
-
 footer {
     margin-top: auto;
     border-top: 1px solid #dee2e6;
@@ -352,10 +301,6 @@ footer p {
     margin-bottom: 0;
     font-size: 0.875rem;
 }
-
-/* =====================================================
-   PRINT STYLES
-   ===================================================== */
 
 @media print {
 

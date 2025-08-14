@@ -1,8 +1,4 @@
 <?php
-/**
- * Customer Insights API Endpoint
- * Returns comprehensive customer analytics for the dashboard
- */
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -22,11 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 require_once __DIR__ . '/../../../utils/csv_utils.php';
 
 try {
-    // Read customer features data
+    
     $csv_path = __DIR__ . '/../../../data/processed/customer_features.csv';
     $rows = readCSV($csv_path);
-    
-    // Read ML segmentation data if available
+
     $ml_segments_path = __DIR__ . '/../../../data/ml_results/customer_segments.csv';
     $ml_segments = [];
     if (file_exists($ml_segments_path)) {
@@ -37,10 +32,8 @@ try {
         }
     }
 
-    // Total customers
     $total_customers = count($rows);
 
-    // Calculate RFM metrics and segments
     $rfm_data = [];
     $recency_values = [];
     $frequency_values = [];
@@ -69,7 +62,6 @@ try {
         ];
     }
 
-    // Calculate RFM quintiles
     sort($recency_values);
     sort($frequency_values);
     sort($monetary_values);
@@ -78,9 +70,8 @@ try {
     $frequency_quintiles = array_chunk($frequency_values, ceil(count($frequency_values) / 5));
     $monetary_quintiles = array_chunk($monetary_values, ceil(count($monetary_values) / 5));
 
-    // Assign RFM scores and segments
     foreach ($rfm_data as &$customer) {
-        // Recency score (lower is better)
+        
         $recency_score = 1;
         for ($i = 0; $i < 5; $i++) {
             if (in_array($customer['recency'], $recency_quintiles[$i])) {
@@ -88,8 +79,7 @@ try {
                 break;
             }
         }
-        
-        // Frequency score
+
         $frequency_score = 1;
         for ($i = 0; $i < 5; $i++) {
             if (in_array($customer['frequency'], $frequency_quintiles[$i])) {
@@ -97,8 +87,7 @@ try {
                 break;
             }
         }
-        
-        // Monetary score
+
         $monetary_score = 1;
         for ($i = 0; $i < 5; $i++) {
             if (in_array($customer['monetary'], $monetary_quintiles[$i])) {
@@ -109,8 +98,7 @@ try {
         
         $customer['rfm_score'] = $recency_score . $frequency_score . $monetary_score;
         $customer['rfm_total'] = $recency_score + $frequency_score + $monetary_score;
-        
-        // Assign RFM segment
+
         if ($customer['rfm_total'] >= 13) {
             $customer['rfm_segment'] = 'Champions';
         } elseif ($customer['rfm_total'] >= 11) {
@@ -124,7 +112,6 @@ try {
         }
     }
 
-    // Calculate churn risk (customers with high recency and low frequency)
     $churn_risk_customers = array_filter($rfm_data, function($c) {
         return $c['recency'] > 100 && $c['frequency'] < 5;
     });
@@ -132,11 +119,9 @@ try {
     $churn_risk_count = count($churn_risk_customers);
     $churn_risk_percentage = round(($churn_risk_count / $total_customers) * 100, 1);
 
-    // Top customers by sales
     usort($rfm_data, function($a, $b) { return $b['monetary'] <=> $a['monetary']; });
     $top_customers = array_slice($rfm_data, 0, 10);
 
-    // Customer lifetime value analysis
     $clv_by_segment = [];
     $segment_clv = [];
     foreach ($rfm_data as $customer) {
@@ -155,7 +140,6 @@ try {
         ];
     }
 
-    // ML cluster analysis
     $cluster_analysis = [];
     $cluster_data = [];
     foreach ($rfm_data as $customer) {
@@ -183,7 +167,6 @@ try {
         ];
     }
 
-    // Regional distribution
     $regions = [];
     foreach ($rfm_data as $customer) {
         $region = $customer['region'];
@@ -202,7 +185,6 @@ try {
         ];
     }
 
-    // RFM segment distribution
     $rfm_segments = [];
     foreach ($rfm_data as $customer) {
         $segment = $customer['rfm_segment'];
@@ -221,15 +203,12 @@ try {
         ];
     }
 
-    // Profitability analysis
     $profitable_customers = array_filter($rfm_data, function($c) { return $c['total_profit'] > 0; });
     $profitable_percentage = round((count($profitable_customers) / $total_customers) * 100, 1);
 
-    // New vs Returning (simulate based on recency)
     $new_customers = array_filter($rfm_data, function($c) { return $c['recency'] <= 30; });
     $returning_customers = array_filter($rfm_data, function($c) { return $c['recency'] > 30; });
 
-    // Profit by customer segment
     $profit_by_segment = [];
     foreach ($rfm_data as $customer) {
         $segment = $customer['segment'];
@@ -268,7 +247,7 @@ try {
             'cluster_analysis' => $cluster_analysis,
             'regions' => $region_data,
             'rfm_segments' => $rfm_segment_data,
-            'rfm_data' => array_slice($rfm_data, 0, 50), // Limit for performance
+            'rfm_data' => array_slice($rfm_data, 0, 50), 
             'profit_by_segment' => $profit_by_segment_arr
         ]
     ]);
@@ -279,4 +258,4 @@ try {
         'success' => false,
         'error' => 'Internal server error: ' . $e->getMessage()
     ]);
-} 
+}

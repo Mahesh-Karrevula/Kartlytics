@@ -15,7 +15,7 @@ class ExplainabilityController {
     
     public function getExplainabilityData($modelId) {
         try {
-            // Simulate SHAP/LIME explainability data
+            
             $explainabilityData = $this->generateExplainabilityData($modelId);
             
             return [
@@ -37,7 +37,7 @@ class ExplainabilityController {
     
     public function explainPrediction($modelId, $inputData) {
         try {
-            // Simulate prediction explanation
+            
             $explanation = $this->generatePredictionExplanation($modelId, $inputData);
             
             return [
@@ -59,7 +59,7 @@ class ExplainabilityController {
     }
     
     private function generateExplainabilityData($modelId) {
-        // Read real model results
+        
         $modelResultsPath = '../../../data/ml_results/model_results.json';
         $modelResults = json_decode(file_get_contents($modelResultsPath), true);
         
@@ -278,15 +278,13 @@ class ExplainabilityController {
     }
 }
 
-// Initialize database connection
 try {
     $db = Database::getInstance();
     $conn = $db->getConnection();
 } catch (Exception $e) {
-    $conn = null; // Use null connection for file-based operations
+    $conn = null; 
 }
 
-// Handle requests
 $controller = new ExplainabilityController($conn);
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -303,7 +301,7 @@ switch ($method) {
         }
         break;
     case 'POST':
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents('php:
         if (isset($input['model_id']) && isset($input['input_data'])) {
             echo json_encode($controller->explainPrediction($input['model_id'], $input['input_data']));
         } else {
@@ -314,4 +312,4 @@ switch ($method) {
         echo json_encode(['success' => false, 'error' => 'Method not allowed']);
         break;
 }
-?> 
+?>

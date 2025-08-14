@@ -1,4 +1,3 @@
-// Fetch and render ML Panel data for ml.html
 const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
@@ -27,7 +26,7 @@ async function renderMLPanel() {
     showLoading();
     try {
         const res = await fetchMLAPI();
-        console.log('ML Panel API response:', res); // Debug log
+        console.log('ML Panel API response:', res); 
         if (!res.success || !res.data) throw new Error('No data');
         renderMLModelsTable(res.data.model_performance?.models || []);
         renderMLPerformanceMetrics(res.data.model_performance || {});
@@ -40,10 +39,10 @@ async function renderMLPanel() {
 }
 
 function showLoading() {
-    // Optionally add a loading spinner overlay
+    
 }
 function hideLoading() {
-    // Remove loading spinner overlay
+    
 }
 function renderError(msg) {
     document.body.innerHTML += `<div class='text-red-400 text-center py-8'>${msg}</div>`;
@@ -139,4 +138,4 @@ function renderNoDataMessage(canvasId, message) {
     if (ctx) {
         ctx.parentNode.innerHTML = `<div class='text-gray-400 text-center py-8'>${message}</div>`;
     }
-} 
+}

@@ -1,8 +1,3 @@
-/**
- * Advanced E-Commerce Analytics Platform - Dashboard JavaScript
- * Role A: Frontend Development
- */
-
 let dashboardData = {
     stats: {},
     charts: {},
@@ -15,27 +10,20 @@ const API_KEY = 'testkey';
 document.addEventListener('DOMContentLoaded', function () {
     console.log('🚀 Dashboard initializing...');
 
-    // registerServiceWorker(); // This line is commented out as per the edit hint
-
     initializeDashboard();
 
     setupEventListeners();
 
     loadDashboardData();
 
-    // Fetch and render recent sales activity feed
     loadRecentSalesFeed();
 
-    // Fetch and render traffic source pie chart
     loadTrafficSourceChart();
 
-    // Fetch and render dashboard alerts panel
     loadDashboardAlertsPanel();
 
-    // Fetch and render ML insight widgets
     loadMLInsightWidgets();
 
-    // If on customers.html, enhance with new features
     if (window.location.pathname.includes('customers.html')) {
         enhanceCustomerInsightsPage();
     }
@@ -167,19 +155,19 @@ async function loadMLInsightWidgets() {
 function renderMLInsightWidgets(data) {
     const el = document.getElementById('ml-insight-widgets');
     if (!el) return;
-    // Next month's predicted sales
+    
     let nextMonthPrediction = '-';
     if (data.future_sales && Array.isArray(data.future_sales.predictions) && data.future_sales.predictions.length > 0) {
         nextMonthPrediction = formatCurrency(data.future_sales.predictions[0]);
     }
-    // Most probable customer segment
+    
     let topSegment = '-';
     if (data.customer_segments && data.customer_segments.segment_distribution) {
         const segments = data.customer_segments.segment_distribution;
         const top = Object.entries(segments).sort((a, b) => b[1] - a[1])[0];
         if (top) topSegment = `${top[0]} (${top[1]})`;
     }
-    // Top recommended product
+    
     let topProduct = '-';
     if (data.product_recommendations && Array.isArray(data.product_recommendations.recommendations) && data.product_recommendations.recommendations.length > 0) {
         topProduct = data.product_recommendations.recommendations[0];
@@ -253,7 +241,7 @@ async function loadDashboardData() {
 
 async function fetchAPI(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}.php`;
-    console.log("Calling API:", url); // Debug print
+    console.log("Calling API:", url); 
 
     const token = localStorage.getItem('authToken');
 
@@ -315,7 +303,7 @@ function updateSalesChart(data) {
     try {
         console.log("updateSalesChart received:", data);
         if (!data || !data.length) {
-            // Fallback: Render a dummy chart to test rendering
+            
             const ctx = document.getElementById('salesChart');
             if (!ctx) return;
             if (dashboardData.charts.sales) {
@@ -350,7 +338,6 @@ function updateSalesChart(data) {
         const ctx = document.getElementById('salesChart');
         if (!ctx) return;
 
-        // Parse sales and profit as numbers to avoid Chart.js issues
         const months = data.map(item => item.month);
         const sales = data.map(item => parseFloat(item.total_sales));
         const profit = data.map(item => parseFloat(item.total_profit));
@@ -566,7 +553,7 @@ function updateRegionChart(data) {
 
 function updateMLCharts(data) {
     console.log('updateMLCharts received:', data);
-    // Future Sales Prediction
+    
     if (data.future_sales && data.future_sales.predictions) {
         const ctx = document.getElementById('mlFutureSalesChart');
         if (ctx) {
@@ -601,7 +588,6 @@ function updateMLCharts(data) {
         }
     }
 
-    // Customer Segments
     if (data.customer_segments && data.customer_segments.segment_distribution) {
         const ctx = document.getElementById('mlCustomerSegmentsChart');
         if (ctx) {
@@ -1015,7 +1001,7 @@ function renderLineChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);
     if (!ctx || !data) return;
     let labels = data.map(d => d[opts.x]);
-    // Remove the fixed width setting to allow responsive behavior
+    
     let datasets = Array.isArray(opts.y)
         ? opts.y.map((y, i) => ({
             label: opts.labels ? opts.labels[i] : y,
@@ -1071,7 +1057,7 @@ function renderBarChart(canvasId, data, opts) {
         console.error('Canvas element not found:', canvasId);
         return;
     }
-    // Fallback message if data is empty
+    
     if (!data || data.length === 0) {
         console.warn('No data provided for chart:', canvasId);
         if (ctx.parentNode && !ctx.parentNode.querySelector('.no-data-msg')) {
@@ -1152,9 +1138,8 @@ window.addEventListener('unhandledrejection', function (event) {
     if (window.Sentry) Sentry.captureException(event.reason || event);
 });
 
-// --- CUSTOMER INSIGHTS PAGE ENHANCEMENTS ---
 async function enhanceCustomerInsightsPage() {
-    // Fetch cluster labels from model_results.json
+    
     let clusterLabels = [];
     try {
         const resp = await fetch('../../data/ml_results/model_results.json');
@@ -1166,7 +1151,6 @@ async function enhanceCustomerInsightsPage() {
         }
     } catch (e) { console.warn('Could not load cluster labels:', e); }
 
-    // Render cluster legend
     const legendEl = document.getElementById('cluster-legend');
     if (legendEl && clusterLabels.length) {
         const colors = ['#14b8a6', '#3b82f6', '#f59e42', '#a855f7', '#ef4444', '#6366f1'];
@@ -1175,13 +1159,11 @@ async function enhanceCustomerInsightsPage() {
         ).join(' ');
     }
 
-    // Fetch customer insights for churn/top customers
     let insights = null;
     try {
         insights = await fetchAPI('customers/insights');
     } catch (e) { console.warn('Could not load customer insights:', e); }
 
-    // --- Top Customers Table ---
     if (insights && insights.data && insights.data.top_customers) {
         const tbody = document.getElementById('top-customers-tbody');
         if (tbody) {
@@ -1195,7 +1177,7 @@ async function enhanceCustomerInsightsPage() {
                 </tr>
             `).join('');
         }
-        // Export CSV
+        
         const exportBtn = document.getElementById('export-top-customers');
         if (exportBtn) {
             exportBtn.onclick = function () {
@@ -1204,12 +1186,10 @@ async function enhanceCustomerInsightsPage() {
         }
     }
 
-    // --- Churn Risk Table ---
-    // Use recency as a proxy: high recency = high churn risk
     if (insights && insights.data && insights.data.top_customers) {
         const tbody = document.getElementById('churn-risk-tbody');
         if (tbody) {
-            // Sort by recency descending (most days since last order = highest risk)
+            
             const sorted = [...insights.data.top_customers].sort((a, b) => (b.recency ?? 0) - (a.recency ?? 0));
             tbody.innerHTML = sorted.map(c => {
                 let risk = 'Low';
@@ -1226,12 +1206,8 @@ async function enhanceCustomerInsightsPage() {
         }
     }
 
-    // --- Placeholder for CLV/Churn Data Integration ---
-    // Future: fetch and display CLV/churn risk if available in API/CSV
-
-    // --- Top Customers Table ---
     if (insights && insights.data && insights.data.top_customers) {
-        // Render CLV chart
+        
         const clvCtx = document.getElementById('customerLTVChart');
         if (clvCtx) {
             const clvData = insights.data.top_customers.map(c => ({
@@ -1264,4 +1240,4 @@ async function enhanceCustomerInsightsPage() {
             });
         }
     }
-} 
+}

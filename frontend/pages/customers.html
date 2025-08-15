@@ -79,6 +79,47 @@
             </div>
         </div>
 
+        <!-- AI/ML Enhanced Customer Analytics -->
+        <div
+            class="rounded-2xl p-6 bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/20 shadow-lg mb-8">
+            <div class="flex items-center gap-3 mb-4">
+                <i class="fas fa-brain text-purple-400 text-xl"></i>
+                <span class="font-semibold text-lg text-purple-300">🧠 AI/ML Customer Analytics</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-gray-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-400 mb-1" id="ai-clv-score">-</div>
+                    <div class="text-sm text-gray-300">AI CLV Score</div>
+                </div>
+                <div class="bg-gray-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-400 mb-1" id="ai-churn-risk">-</div>
+                    <div class="text-sm text-gray-300">Churn Risk %</div>
+                </div>
+                <div class="bg-gray-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-green-400 mb-1" id="ai-recommendation-score">-</div>
+                    <div class="text-sm text-gray-300">Recommendation Score</div>
+                </div>
+                <div class="bg-gray-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-orange-400 mb-1" id="ai-segment-prediction">-</div>
+                    <div class="text-sm text-gray-300">Segment Prediction</div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-gray-800/60 rounded-xl p-4">
+                    <h4 class="font-semibold text-purple-300 mb-3">🎯 AI Product Recommendations</h4>
+                    <div id="ai-recommendations-list" class="space-y-2">
+                        <div class="text-gray-400 text-sm">Loading AI recommendations...</div>
+                    </div>
+                </div>
+                <div class="bg-gray-800/60 rounded-xl p-4">
+                    <h4 class="font-semibold text-purple-300 mb-3">🚨 AI Anomaly Detection</h4>
+                    <div id="ai-anomalies-list" class="space-y-2">
+                        <div class="text-gray-400 text-sm">Loading anomaly data...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="rounded-2xl p-6 flex flex-col gap-4 bg-gray-800/70 shadow-lg">
                 <div class="flex items-center gap-3 mb-2">
@@ -186,7 +227,7 @@
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="churn-risk-tbody">
-                        
+
                     </tbody>
                 </table>
             </div>
@@ -218,7 +259,7 @@
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="top-customers-tbody">
-                        
+
                     </tbody>
                 </table>
             </div>
@@ -250,7 +291,7 @@
                         </tr>
                     </thead>
                     <tbody class="bg-gray-800 text-gray-100" id="rfm-tbody">
-                        
+
                     </tbody>
                 </table>
             </div>

@@ -4,7 +4,7 @@ header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
-require_once '../../config/database.php';
+require_once __DIR__ . '/../../../config/database.php';
 
 class AIPredictionsAPI {
     private $conn;
@@ -18,8 +18,8 @@ class AIPredictionsAPI {
      */
     public function getAISummary() {
         try {
-            $results_file = '../../../../data/ml_results/advanced_ml_results.json';
-            $insights_file = '../../../../data/ml_results/ai_insights_report.json';
+            $results_file = __DIR__ . '/../../../data/ml_results/advanced_ml_results.json';
+            $insights_file = __DIR__ . '/../../../data/ml_results/ai_insights_report.json';
             
             $response = [
                 'status' => 'success',
@@ -60,7 +60,7 @@ class AIPredictionsAPI {
      */
     public function getRecommendations($customer_id) {
         try {
-            $results_file = '../../../data/ml_results/advanced_ml_results.json';
+            $results_file = __DIR__ . '/../../../data/ml_results/advanced_ml_results.json';
             
             if (!file_exists($results_file)) {
                 return [
@@ -113,7 +113,7 @@ class AIPredictionsAPI {
      */
     public function getAnomalies($limit = 50) {
         try {
-            $results_file = '../../../data/ml_results/advanced_ml_results.json';
+            $results_file = __DIR__ . '/../../../data/ml_results/advanced_ml_results.json';
             
             if (!file_exists($results_file)) {
                 return [
@@ -151,7 +151,7 @@ class AIPredictionsAPI {
      */
     public function getCLVPredictions($limit = 100) {
         try {
-            $results_file = '../../../data/ml_results/advanced_ml_results.json';
+            $results_file = __DIR__ . '/../../../data/ml_results/advanced_ml_results.json';
             
             if (!file_exists($results_file)) {
                 return [
@@ -210,7 +210,7 @@ class AIPredictionsAPI {
      */
     public function getMarketBasketAnalysis($limit = 20) {
         try {
-            $results_file = '../../../data/ml_results/advanced_ml_results.json';
+            $results_file = __DIR__ . '/../../../data/ml_results/advanced_ml_results.json';
             
             if (!file_exists($results_file)) {
                 return [
@@ -247,7 +247,7 @@ class AIPredictionsAPI {
      */
     public function getDeepLearningPerformance() {
         try {
-            $results_file = '../../../data/ml_results/advanced_ml_results.json';
+            $results_file = __DIR__ . '/../../../data/ml_results/advanced_ml_results.json';
             
             if (!file_exists($results_file)) {
                 return [
@@ -285,7 +285,7 @@ class AIPredictionsAPI {
      */
     public function getAICapabilities() {
         try {
-            $insights_file = '../../../data/ml_results/ai_insights_report.json';
+            $insights_file = __DIR__ . '/../../../data/ml_results/ai_insights_report.json';
             
             if (!file_exists($insights_file)) {
                 return [
@@ -316,8 +316,7 @@ class AIPredictionsAPI {
 }
 
 // Initialize API
-$database = new Database();
-$db = $database->getConnection();
+$db = getDB()->getConnection();
 $api = new AIPredictionsAPI($db);
 
 // Handle requests

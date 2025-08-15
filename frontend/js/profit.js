@@ -1,4 +1,4 @@
-const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
+const API_BASE_URL = '/api/';
 const API_KEY = 'testkey';
 
 const KPI_API = API_BASE_URL + 'stats/summary.php';

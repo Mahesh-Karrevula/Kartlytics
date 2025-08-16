@@ -1,4 +1,4 @@
-const API_BASE_URL = '/api/';
+const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
 let salesPredictionsChartInstance = null;
@@ -26,7 +26,7 @@ async function renderMLPanel() {
     showLoading();
     try {
         const res = await fetchMLAPI();
-        console.log('ML Panel API response:', res);
+        console.log('ML Panel API response:', res); 
         if (!res.success || !res.data) throw new Error('No data');
         renderMLModelsTable(res.data.model_performance?.models || []);
         renderMLPerformanceMetrics(res.data.model_performance || {});
@@ -39,10 +39,10 @@ async function renderMLPanel() {
 }
 
 function showLoading() {
-
+    
 }
 function hideLoading() {
-
+    
 }
 function renderError(msg) {
     document.body.innerHTML += `<div class='text-red-400 text-center py-8'>${msg}</div>`;

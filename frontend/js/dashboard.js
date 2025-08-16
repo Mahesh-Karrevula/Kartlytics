@@ -4,7 +4,7 @@ let dashboardData = {
     tables: {}
 };
 
-const API_BASE_URL = '/api/';
+const API_BASE_URL = '/E-Commerce-Data-Analytics-Platform/backend/api/';
 const API_KEY = 'testkey';
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -278,9 +278,7 @@ async function loadDashboardData() {
 }
 
 async function fetchAPI(endpoint, options = {}) {
-    // Don't add .php for certain endpoints that are handled by the API router
-    const shouldAddPhp = !endpoint.includes('ai_predictions') && !endpoint.includes('customer_recommendations');
-    const url = shouldAddPhp ? `${API_BASE_URL}${endpoint}.php` : `${API_BASE_URL}${endpoint}`;
+    const url = `${API_BASE_URL}${endpoint}.php`;
     console.log("Calling API:", url);
 
     const token = localStorage.getItem('authToken');

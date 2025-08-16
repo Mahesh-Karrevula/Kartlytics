@@ -55,7 +55,7 @@
     </script>
 
     <main class="flex-1 p-4 md:p-6 lg:p-8 bg-gray-900">
-
+        
         <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-bold text-teal-400">ML Intelligence Panel</h1>
@@ -79,7 +79,7 @@
                 <h2 class="text-xl font-semibold">ML Models Overview</h2>
             </div>
             <div id="models-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
+                
             </div>
         </div>
 
@@ -92,13 +92,13 @@
                 <div class="rounded-2xl p-3 bg-gray-800/70 shadow-lg">
                     <h3 class="text-base font-semibold mb-2">Model Accuracy Overview</h3>
                     <div id="accuracy-table" class="space-y-1">
-
+                        
                     </div>
                 </div>
                 <div class="rounded-2xl p-3 bg-gray-800/70 shadow-lg">
                     <h3 class="text-base font-semibold mb-2">Feature Importance</h3>
                     <div id="feature-importance-table" class="space-y-1">
-
+                        
                     </div>
                 </div>
             </div>
@@ -113,13 +113,13 @@
                 <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
                     <h3 class="text-lg font-semibold mb-3">Input Your Data</h3>
                     <div id="user-input-form" class="space-y-3">
-
+                        
                     </div>
                 </div>
                 <div class="rounded-2xl p-4 bg-gray-800/70 shadow-lg">
                     <h3 class="text-lg font-semibold mb-3">Prediction Results</h3>
                     <div id="prediction-results" class="space-y-2">
-
+                        
                     </div>
                 </div>
             </div>
@@ -135,7 +135,7 @@
                         </button>
                     </div>
                     <div id="modal-content">
-
+                        
                     </div>
                 </div>
             </div>
@@ -781,10 +781,6 @@
                     </div>
                     <div class="grid grid-cols-1 gap-3">
                         <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-1">Customer ID:</label>
-                            <input type="text" id="customer-id" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-400" placeholder="Enter customer ID (e.g., Sean Miller, Tamara Chand)">
-                        </div>
-                        <div>
                             <label class="block text-sm font-medium text-gray-300 mb-1">Customer Type:</label>
                             <select id="customer-type" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-purple-400">
                                 <option value="High-Value">High-Value Customer</option>
@@ -910,62 +906,32 @@
                         Quantity: parseInt(document.getElementById('class-quantity').value) || 1
                     };
                 } else if (modelId === 'product_recommendation') {
-                    const customerId = document.getElementById('customer-id').value;
-                    if (!customerId) {
-                        showErrorMessage('Please enter a customer ID for product recommendations');
-                        return;
-                    }
-
                     inputData = {
-                        customer_id: customerId,
                         Customer_Type: document.getElementById('customer-type').value || 'High-Value',
                         Category_Preference: document.getElementById('category-preference').value || 'Office Supplies',
                         Purchase_History: document.getElementById('purchase-history').value || 'Recent buyer'
                     };
                 }
 
-                let response;
-                
-                if (modelId === 'product_recommendation') {
-                    // Use customer recommendations API for product recommendations
-                    const requestBody = {
-                        customer_id: inputData.customer_id
-                    };
+                // Use the fast prediction API
+                const requestBody = {
+                    model_id: modelId,
+                    features: inputData
+                };
 
-                    console.log('Making customer recommendations API request:', {
-                        url: '/E-Commerce-Data-Analytics-Platform/backend/api/ml/customer_recommendations.php',
-                        method: 'POST',
-                        body: requestBody
-                    });
+                console.log('Making API request:', {
+                    url: '/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php',
+                    method: 'POST',
+                    body: requestBody
+                });
 
-                    response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/ml/customer_recommendations.php', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(requestBody)
-                    });
-                } else {
-                    // Use the fast prediction API for other models
-                    const requestBody = {
-                        model_id: modelId,
-                        features: inputData
-                    };
-
-                    console.log('Making API request:', {
-                        url: '/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php',
-                        method: 'POST',
-                        body: requestBody
-                    });
-
-                    response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(requestBody)
-                    });
-                }
+                const response = await fetch('/E-Commerce-Data-Analytics-Platform/backend/api/ml/predict_standalone_api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -1084,9 +1050,9 @@
                         <span class="text-sm font-mono text-green-400">${(predictionData.confidence * 100).toFixed(1)}%</span>
                     </div>
                     <div class="mt-3 pt-3 border-t border-gray-600">
-                        <h6 class="font-medium mb-2 text-sm text-purple-300">Top Recommended Products for ${inputData.customer_id}:</h6>
+                        <h6 class="font-medium mb-2 text-sm text-purple-300">Recommended Products:</h6>
                         <div class="text-xs space-y-1">
-                            ${Array.isArray(predictionData.recommended_products) ? predictionData.recommended_products.slice(0, 5).map(product =>
+                            ${Array.isArray(predictionData.prediction) ? predictionData.prediction.slice(0, 5).map(product =>
                     `<div class="text-gray-300">• ${product}</div>`
                 ).join('') : '<div class="text-gray-400">No recommendations available</div>'}
                         </div>

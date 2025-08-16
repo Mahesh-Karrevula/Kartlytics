@@ -26,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (window.location.pathname.includes('customers.html')) {
         enhanceCustomerInsightsPage();
-        loadAICustomerAnalytics();
     }
 });
 
@@ -143,22 +142,9 @@ function renderDashboardAlertsPanel(anomalies) {
 
 async function loadMLInsightWidgets() {
     try {
-        // Load multiple AI/ML insights
-        const [predictionsResponse, aiSummaryResponse, anomaliesResponse, clvResponse] = await Promise.all([
-            fetchAPI('predictions/predicted-sales'),
-            fetchAPI('ml/ai_predictions?action=summary'),
-            fetchAPI('ml/ai_predictions?action=anomalies&limit=5'),
-            fetchAPI('ml/ai_predictions?action=clv&limit=10')
-        ]);
-
-        const mlData = {
-            predictions: predictionsResponse?.data || {},
-            aiSummary: aiSummaryResponse?.data || {},
-            anomalies: anomaliesResponse?.data || {},
-            clv: clvResponse?.data || {}
-        };
-
-        renderMLInsightWidgets(mlData);
+        const response = await fetchAPI('predictions/predicted-sales');
+        const data = response && response.data ? response.data : {};
+        renderMLInsightWidgets(data);
     } catch (error) {
         console.error('Failed to load ML insight widgets:', error);
         const el = document.getElementById('ml-insight-widgets');
@@ -169,60 +155,36 @@ async function loadMLInsightWidgets() {
 function renderMLInsightWidgets(data) {
     const el = document.getElementById('ml-insight-widgets');
     if (!el) return;
-
-    // Extract data from different AI/ML sources
+    
     let nextMonthPrediction = '-';
-    if (data.predictions.future_sales && Array.isArray(data.predictions.future_sales.predictions) && data.predictions.future_sales.predictions.length > 0) {
-        nextMonthPrediction = formatCurrency(data.predictions.future_sales.predictions[0]);
+    if (data.future_sales && Array.isArray(data.future_sales.predictions) && data.future_sales.predictions.length > 0) {
+        nextMonthPrediction = formatCurrency(data.future_sales.predictions[0]);
     }
-
+    
     let topSegment = '-';
-    if (data.predictions.customer_segments && data.predictions.customer_segments.segment_distribution) {
-        const segments = data.predictions.customer_segments.segment_distribution;
+    if (data.customer_segments && data.customer_segments.segment_distribution) {
+        const segments = data.customer_segments.segment_distribution;
         const top = Object.entries(segments).sort((a, b) => b[1] - a[1])[0];
         if (top) topSegment = `${top[0]} (${top[1]})`;
     }
-
-    let anomalyCount = '-';
-    if (data.anomalies && data.anomalies.total_anomalies) {
-        anomalyCount = data.anomalies.total_anomalies;
+    
+    let topProduct = '-';
+    if (data.product_recommendations && Array.isArray(data.product_recommendations.recommendations) && data.product_recommendations.recommendations.length > 0) {
+        topProduct = data.product_recommendations.recommendations[0];
     }
-
-    let aiModelsTrained = '-';
-    if (data.aiSummary && data.aiSummary.advanced_results && data.aiSummary.advanced_results.models_trained) {
-        aiModelsTrained = data.aiSummary.advanced_results.models_trained.length;
-    }
-
-    let topClvCategory = '-';
-    if (data.clv && data.clv.summary) {
-        const clvSummary = data.clv.summary;
-        const topCategory = Object.entries(clvSummary).sort((a, b) => b[1].count - a[1].count)[0];
-        if (topCategory) {
-            topClvCategory = `${topCategory[0]} (${topCategory[1].count})`;
-        }
-    }
-
     el.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
-                <span class="text-sm text-fuchsia-400 font-semibold mb-1">🧠 AI Models Trained</span>
-                <span class="text-2xl font-bold text-fuchsia-200">${aiModelsTrained}</span>
-            </div>
-            <div class="bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
-                <span class="text-sm text-fuchsia-400 font-semibold mb-1">📈 Next Month Sales</span>
+        <div class="flex flex-col md:flex-row gap-6">
+            <div class="flex-1 bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
+                <span class="text-sm text-fuchsia-400 font-semibold mb-1">Next Month's Predicted Sales</span>
                 <span class="text-2xl font-bold text-fuchsia-200">${nextMonthPrediction}</span>
             </div>
-            <div class="bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
-                <span class="text-sm text-fuchsia-400 font-semibold mb-1">👥 Top Segment</span>
+            <div class="flex-1 bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
+                <span class="text-sm text-fuchsia-400 font-semibold mb-1">Top Customer Segment</span>
                 <span class="text-2xl font-bold text-fuchsia-200">${topSegment}</span>
             </div>
-            <div class="bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
-                <span class="text-sm text-fuchsia-400 font-semibold mb-1">🚨 Anomalies Detected</span>
-                <span class="text-2xl font-bold text-fuchsia-200">${anomalyCount}</span>
-            </div>
-            <div class="bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
-                <span class="text-sm text-fuchsia-400 font-semibold mb-1">💰 Top CLV Category</span>
-                <span class="text-2xl font-bold text-fuchsia-200">${topClvCategory}</span>
+            <div class="flex-1 bg-gray-900/60 rounded-xl p-4 flex flex-col items-center">
+                <span class="text-sm text-fuchsia-400 font-semibold mb-1">Top Recommended Product</span>
+                <span class="text-2xl font-bold text-fuchsia-200">${topProduct}</span>
             </div>
         </div>
     `;
@@ -279,7 +241,7 @@ async function loadDashboardData() {
 
 async function fetchAPI(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}.php`;
-    console.log("Calling API:", url);
+    console.log("Calling API:", url); 
 
     const token = localStorage.getItem('authToken');
 
@@ -341,7 +303,7 @@ function updateSalesChart(data) {
     try {
         console.log("updateSalesChart received:", data);
         if (!data || !data.length) {
-
+            
             const ctx = document.getElementById('salesChart');
             if (!ctx) return;
             if (dashboardData.charts.sales) {
@@ -591,7 +553,7 @@ function updateRegionChart(data) {
 
 function updateMLCharts(data) {
     console.log('updateMLCharts received:', data);
-
+    
     if (data.future_sales && data.future_sales.predictions) {
         const ctx = document.getElementById('mlFutureSalesChart');
         if (ctx) {
@@ -1039,7 +1001,7 @@ function renderLineChart(canvasId, data, opts) {
     const ctx = document.getElementById(canvasId);
     if (!ctx || !data) return;
     let labels = data.map(d => d[opts.x]);
-
+    
     let datasets = Array.isArray(opts.y)
         ? opts.y.map((y, i) => ({
             label: opts.labels ? opts.labels[i] : y,
@@ -1095,7 +1057,7 @@ function renderBarChart(canvasId, data, opts) {
         console.error('Canvas element not found:', canvasId);
         return;
     }
-
+    
     if (!data || data.length === 0) {
         console.warn('No data provided for chart:', canvasId);
         if (ctx.parentNode && !ctx.parentNode.querySelector('.no-data-msg')) {
@@ -1177,7 +1139,7 @@ window.addEventListener('unhandledrejection', function (event) {
 });
 
 async function enhanceCustomerInsightsPage() {
-
+    
     let clusterLabels = [];
     try {
         const resp = await fetch('../../data/ml_results/model_results.json');
@@ -1215,7 +1177,7 @@ async function enhanceCustomerInsightsPage() {
                 </tr>
             `).join('');
         }
-
+        
         const exportBtn = document.getElementById('export-top-customers');
         if (exportBtn) {
             exportBtn.onclick = function () {
@@ -1227,7 +1189,7 @@ async function enhanceCustomerInsightsPage() {
     if (insights && insights.data && insights.data.top_customers) {
         const tbody = document.getElementById('churn-risk-tbody');
         if (tbody) {
-
+            
             const sorted = [...insights.data.top_customers].sort((a, b) => (b.recency ?? 0) - (a.recency ?? 0));
             tbody.innerHTML = sorted.map(c => {
                 let risk = 'Low';
@@ -1245,7 +1207,7 @@ async function enhanceCustomerInsightsPage() {
     }
 
     if (insights && insights.data && insights.data.top_customers) {
-
+        
         const clvCtx = document.getElementById('customerLTVChart');
         if (clvCtx) {
             const clvData = insights.data.top_customers.map(c => ({

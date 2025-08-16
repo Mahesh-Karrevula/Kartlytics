@@ -55,11 +55,11 @@ async function fetchAndRenderCustomerInsights() {
 }
 
 function showLoading() {
-
+    
 }
 
 function hideLoading() {
-
+    
 }
 
 function renderError(msg) {
@@ -724,107 +724,3 @@ function downloadCSV(csv, filename) {
     link.click();
     document.body.removeChild(link);
 }
-
-// AI/ML Enhanced Customer Analytics
-async function loadAICustomerAnalytics() {
-    try {
-        const [clvResponse, anomaliesResponse, recommendationsResponse, deepLearningResponse] = await Promise.all([
-            fetchAPI('ml/ai_predictions?action=clv&limit=10'),
-            fetchAPI('ml/ai_predictions?action=anomalies&limit=5'),
-            fetchAPI('ml/ai_predictions?action=recommendations&customer_id=1'),
-            fetchAPI('ml/ai_predictions?action=deep_learning')
-        ]);
-
-        updateAICustomerMetrics(clvResponse?.data, deepLearningResponse?.data);
-        updateAIRecommendations(recommendationsResponse?.data);
-        updateAIAnomalies(anomaliesResponse?.data);
-    } catch (error) {
-        console.error('Failed to load AI customer analytics:', error);
-    }
-}
-
-function updateAICustomerMetrics(clvData, deepLearningData) {
-    // Update AI CLV Score
-    const clvScoreElement = document.getElementById('ai-clv-score');
-    if (clvScoreElement && clvData?.model_score) {
-        clvScoreElement.textContent = `${(clvData.model_score * 100).toFixed(1)}%`;
-    }
-
-    // Update Churn Risk (simulated based on CLV data)
-    const churnRiskElement = document.getElementById('ai-churn-risk');
-    if (churnRiskElement && clvData?.summary) {
-        const totalCustomers = Object.values(clvData.summary).reduce((sum, category) => sum + category.count, 0);
-        const lowValueCustomers = clvData.summary['Bronze']?.count || 0;
-        const churnRisk = totalCustomers > 0 ? ((lowValueCustomers / totalCustomers) * 100).toFixed(1) : '0.0';
-        churnRiskElement.textContent = `${churnRisk}%`;
-    }
-
-    // Update Recommendation Score (based on deep learning performance)
-    const recommendationScoreElement = document.getElementById('ai-recommendation-score');
-    if (recommendationScoreElement && deepLearningData?.metrics?.r2) {
-        const score = (deepLearningData.metrics.r2 * 100).toFixed(1);
-        recommendationScoreElement.textContent = `${score}%`;
-    }
-
-    // Update Segment Prediction
-    const segmentPredictionElement = document.getElementById('ai-segment-prediction');
-    if (segmentPredictionElement && clvData?.summary) {
-        const topSegment = Object.entries(clvData.summary).sort((a, b) => b[1].count - a[1].count)[0];
-        if (topSegment) {
-            segmentPredictionElement.textContent = topSegment[0];
-        }
-    }
-}
-
-function updateAIRecommendations(recommendationsData) {
-    const recommendationsList = document.getElementById('ai-recommendations-list');
-    if (!recommendationsList) return;
-
-    if (recommendationsData?.recommendations && recommendationsData.recommendations.length > 0) {
-        const recommendations = recommendationsData.recommendations.slice(0, 5);
-        recommendationsList.innerHTML = recommendations.map(product => `
-            <div class="flex justify-between items-center p-2 bg-gray-700/50 rounded">
-                <div>
-                    <div class="font-medium text-sm">${product.Product_Name}</div>
-                    <div class="text-xs text-gray-400">${product.Category}</div>
-                </div>
-                <div class="text-right">
-                    <div class="text-sm font-medium">$${product.Sales}</div>
-                    <div class="text-xs text-gray-400">Profit: $${product.Profit}</div>
-                </div>
-            </div>
-        `).join('');
-    } else {
-        recommendationsList.innerHTML = '<div class="text-gray-400 text-sm">No AI recommendations available</div>';
-    }
-}
-
-function updateAIAnomalies(anomaliesData) {
-    const anomaliesList = document.getElementById('ai-anomalies-list');
-    if (!anomaliesList) return;
-
-    if (anomaliesData?.anomalies && anomaliesData.anomalies.length > 0) {
-        const anomalies = anomaliesData.anomalies.slice(0, 5);
-        anomaliesList.innerHTML = anomalies.map(anomaly => `
-            <div class="flex justify-between items-center p-2 bg-red-900/30 rounded border border-red-500/30">
-                <div>
-                    <div class="font-medium text-sm text-red-300">Order ${anomaly.Order_ID}</div>
-                    <div class="text-xs text-gray-400">Sales: $${anomaly.Sales}</div>
-                </div>
-                <div class="text-right">
-                    <div class="text-sm font-medium text-red-300">${(anomaly.anomaly_score * 100).toFixed(1)}%</div>
-                    <div class="text-xs text-gray-400">Risk Score</div>
-                </div>
-            </div>
-        `).join('');
-    } else {
-        anomaliesList.innerHTML = '<div class="text-gray-400 text-sm">No anomalies detected</div>';
-    }
-}
-
-// Initialize AI/ML features when page loads
-document.addEventListener('DOMContentLoaded', function () {
-    if (window.location.pathname.includes('customers.html')) {
-        loadAICustomerAnalytics();
-    }
-});

@@ -119,18 +119,18 @@
         -0.16448162196840163
       ],
       [
-        -0.671476552404163,
-        -0.867991779196012,
-        -0.4014186832220117
+        -0.6714765524041629,
+        -0.8679917791960122,
+        -0.40141868322201163
       ],
       [
-        2.5703139608345906,
+        2.570313960834591,
         0.9421945434637314,
         2.229085512319665
       ],
       [
         0.01681038562361652,
-        0.06312682643462564,
+        0.06312682643462565,
         0.10484486498849807
       ]
     ],
@@ -245,38 +245,38 @@
     "personalized_recommendations": {
       "Sean Miller": [
         "Xerox 1910",
-        "HP Office Paper (20Lb. and 87 Bright)",
         "Xerox 223",
-        "Avery 5",
-        "SanDisk Cruzer 4 GB USB Flash Drive"
+        "Hoover Commercial Lightweight Upright Vacuum",
+        "Staple-on labels",
+        "BOSTON Ranger #55 Pencil Sharpener, Black"
       ],
       "Tamara Chand": [
-        "Strathmore Photo Mount Cards",
+        "Eldon 300 Class Desk Accessories, Black",
+        "Nu-Dell Executive Frame",
         "Advantus Push Pins, Aluminum Head",
-        "Hon 5100 Series Wood Tables",
-        "Holmes Harmony HEPA Air Purifier for 17 x 20 Room",
-        "Holmes Replacement Filter for HEPA Air Cleaner, Medium Room"
+        "Strathmore Photo Mount Cards",
+        "Hon Every-Day Series Multi-Task Chairs"
       ],
       "Raymond Buch": [
-        "Texas Instrument TI-15 Fraction Calculator",
+        "Panasonic KX MB2061 Multifunction Printer",
+        "Boston 16750 Black Compact Battery Pencil Sharpener",
         "Xerox 1922",
-        "Cisco Small Business SPA 502G VoIP phone",
-        "Desktop 3-Pocket Hot File",
-        "Avery 5"
+        "Jackery Bar Premium Fast-charging Portable Charger",
+        "Ibico EPK-21 Electric Binding System"
       ],
       "Tom Ashbrook": [
-        "Newell 33",
         "Boston 19500 Mighty Mite Electric Pencil Sharpener",
-        "Maxell 4.7GB DVD+R 5/Pack",
-        "Maxell\u00a0iVDR EX 500GB Cartridge",
-        "Bevis Round Conference Table Top, X-Base"
+        "Howard Miller 11-1/2\" Diameter Brentwood Wall Clock",
+        "Barricks 18\" x 48\" Non-Folding Utility Table with Bottom Storage Shelf",
+        "Epson Perfection V600 Photo Scanner",
+        "Avery Durable Plastic 1\" Binders"
       ],
       "Adrian Barton": [
-        "GBC Pre-Punched Binding Paper, Plastic, White, 8-1/2\" x 11\"",
-        "Xerox 1998",
-        "Advantus Push Pins, Aluminum Head",
-        "Eldon Radial Chair Mat for Low to Medium Pile Carpets",
-        "Brites Rubber Bands, 1 1/2 oz. Box"
+        "Carina Media Storage Towers in Natural & Black",
+        "Xerox 1902",
+        "Acco D-Ring Binder w/DublLock",
+        "O'Sullivan Elevations Bookcase, Cherry Finish",
+        "Xerox 1884"
       ]
     },
     "algorithm_metadata": {
@@ -306,7 +306,7 @@
       ],
       "dataset_period": "2014-01 to 2017-12",
       "trend_analysis_period": "Last 6 months vs previous 6 months",
-      "generated_at": "2025-08-15T08:31:09.954706"
+      "generated_at": "2025-08-06T05:30:16.395699"
     }
   },
   "anomalies": [
@@ -2641,12 +2641,12 @@
     "mae": 0.3381691924531258,
     "cv_r2": 0.9973320645388162,
     "future_predictions": [
-      9806.613097123018,
-      9726.57916504293,
-      9340.20472034191,
-      9225.023575502657,
-      9182.109844185246,
-      9233.663552519214
+      9079.906874320028,
+      10062.738054977994,
+      9302.346261687097,
+      9422.355067284056,
+      9488.934734673412,
+      9470.230408415555
     ],
     "model_used": "XGBoost",
     "historical_avg_profit": 5966.60461875,

@@ -43,7 +43,7 @@
             tracesSampleRate: 1.0,
             environment: 'production'
         });
-
+        
         function reloadFavicon() {
             const favicon = document.querySelector('link[rel="icon"]');
             if (favicon) {
@@ -51,8 +51,8 @@
                 favicon.href = newHref;
             }
         }
-
-        window.addEventListener('load', function () {
+        
+        window.addEventListener('load', function() {
             setTimeout(reloadFavicon, 1000);
         });
     </script>
@@ -88,7 +88,6 @@
             <a href="/E-Commerce-Data-Analytics-Platform/frontend/pages/customers.html"
                 class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">Customer
                 Insights</a>
-
             <a href="/E-Commerce-Data-Analytics-Platform/frontend/pages/ml.html"
                 class="nav-link text-teal-400 px-3 py-2 rounded hover:bg-teal-400/10 focus:bg-teal-400/20 transition-all">ML
                 Panel</a>
@@ -186,7 +185,6 @@
                     <span class="font-semibold text-lg text-fuchsia-300">ML Insight Highlights</span>
                 </div>
                 <div id="ml-insight-widgets">
-                    <div class="text-center text-gray-400 py-4" id="ml-insight-fallback">Loading ML insights...</div>
                 </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -229,24 +227,6 @@
         &copy; 2024 E-Commerce Analytics Platform
     </footer>
     <script src="js/dashboard.js"></script>
-    <script>
-document.addEventListener('DOMContentLoaded', function () {
-    // Try to load ML insights
-    if (typeof loadMLInsights === 'function') {
-        loadMLInsights().then(success => {
-            if (!success) {
-                document.getElementById('ml-insight-fallback').textContent = 'Failed to load ML insights.';
-            } else {
-                document.getElementById('ml-insight-fallback').style.display = 'none';
-            }
-        }).catch(() => {
-            document.getElementById('ml-insight-fallback').textContent = 'Failed to load ML insights.';
-        });
-    } else {
-        document.getElementById('ml-insight-fallback').textContent = 'ML insights function not found.';
-    }
-});
-</script>
 </body>
 
 </html>

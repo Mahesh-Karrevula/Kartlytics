@@ -1,0 +1,13 @@
+{
+  "name": "ecommerce-analytics-platform",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Olist E-Commerce Data Analytics & Pattern-Driven Live Stream Platform",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "backend": "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload",
+    "etl": "python -m backend.data_engine.etl_olist",
+    "learn": "python -m backend.data_engine.learn_patterns"
+  }
+}

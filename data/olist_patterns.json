@@ -1,0 +1,906 @@
+{
+  "hourly_weights": {
+    "0": 0.062613,
+    "1": 0.061848,
+    "2": 0.060168,
+    "3": 0.043522,
+    "4": 0.02594,
+    "5": 0.012824,
+    "6": 0.005683,
+    "7": 0.002816,
+    "8": 0.002092,
+    "9": 0.001891,
+    "10": 0.004385,
+    "11": 0.010903,
+    "12": 0.027831,
+    "13": 0.046288,
+    "14": 0.060671,
+    "15": 0.066525,
+    "16": 0.060319,
+    "17": 0.065409,
+    "18": 0.06569,
+    "19": 0.064654,
+    "20": 0.067159,
+    "21": 0.062884,
+    "22": 0.058096,
+    "23": 0.059786
+  },
+  "weekday_weights": {
+    "0": 0.159343,
+    "1": 0.151185,
+    "2": 0.146176,
+    "3": 0.112793,
+    "4": 0.110379,
+    "5": 0.157421,
+    "6": 0.162702
+  },
+  "avg_daily_orders": 207.92,
+  "categories": {
+    "14": {
+      "name": "Bed Bath Table",
+      "weight": 0.098669,
+      "mean_price": 93.3,
+      "min_price": 6.99,
+      "max_price": 1999.98,
+      "freight_ratio": 0.1974
+    },
+    "12": {
+      "name": "Health Beauty",
+      "weight": 0.085842,
+      "mean_price": 130.16,
+      "min_price": 1.2,
+      "max_price": 3124.0,
+      "freight_ratio": 0.145
+    },
+    "33": {
+      "name": "Sports Leisure",
+      "weight": 0.076707,
+      "mean_price": 114.34,
+      "min_price": 4.5,
+      "max_price": 4059.0,
+      "freight_ratio": 0.1706
+    },
+    "55": {
+      "name": "Furniture Decor",
+      "weight": 0.073982,
+      "mean_price": 87.56,
+      "min_price": 4.9,
+      "max_price": 1899.0,
+      "freight_ratio": 0.2367
+    },
+    "45": {
+      "name": "Computers Accessories",
+      "weight": 0.069481,
+      "mean_price": 116.51,
+      "min_price": 3.9,
+      "max_price": 3699.99,
+      "freight_ratio": 0.1615
+    },
+    "74": {
+      "name": "Housewares",
+      "weight": 0.06182,
+      "mean_price": 90.79,
+      "min_price": 3.06,
+      "max_price": 6735.0,
+      "freight_ratio": 0.2312
+    },
+    "67": {
+      "name": "Watches Gifts",
+      "weight": 0.053183,
+      "mean_price": 201.14,
+      "min_price": 8.99,
+      "max_price": 3999.9,
+      "freight_ratio": 0.0834
+    },
+    "71": {
+      "name": "Telephony",
+      "weight": 0.040347,
+      "mean_price": 71.21,
+      "min_price": 5.0,
+      "max_price": 2428.0,
+      "freight_ratio": 0.22
+    },
+    "41": {
+      "name": "Garden Tools",
+      "weight": 0.038589,
+      "mean_price": 111.63,
+      "min_price": 6.35,
+      "max_price": 3930.0,
+      "freight_ratio": 0.2039
+    },
+    "9": {
+      "name": "Auto",
+      "weight": 0.037595,
+      "mean_price": 139.96,
+      "min_price": 3.49,
+      "max_price": 2258.0,
+      "freight_ratio": 0.1563
+    },
+    "13": {
+      "name": "Toys",
+      "weight": 0.036547,
+      "mean_price": 117.55,
+      "min_price": 4.9,
+      "max_price": 1699.99,
+      "freight_ratio": 0.16
+    },
+    "27": {
+      "name": "Cool Stuff",
+      "weight": 0.033698,
+      "mean_price": 167.36,
+      "min_price": 7.0,
+      "max_price": 3109.99,
+      "freight_ratio": 0.1323
+    },
+    "63": {
+      "name": "Perfumery",
+      "weight": 0.030351,
+      "mean_price": 116.74,
+      "min_price": 4.99,
+      "max_price": 689.9,
+      "freight_ratio": 0.1358
+    },
+    "10": {
+      "name": "Baby",
+      "weight": 0.027208,
+      "mean_price": 134.34,
+      "min_price": 3.54,
+      "max_price": 3899.0,
+      "freight_ratio": 0.166
+    },
+    "31": {
+      "name": "Electronics",
+      "weight": 0.024563,
+      "mean_price": 57.91,
+      "min_price": 3.99,
+      "max_price": 2470.5,
+      "freight_ratio": 0.2907
+    },
+    "60": {
+      "name": "Stationery",
+      "weight": 0.022344,
+      "mean_price": 91.75,
+      "min_price": 2.29,
+      "max_price": 1693.0,
+      "freight_ratio": 0.2026
+    },
+    "34": {
+      "name": "Fashion Bags Accessories",
+      "weight": 0.018029,
+      "mean_price": 75.25,
+      "min_price": 6.0,
+      "max_price": 1699.99,
+      "freight_ratio": 0.2058
+    },
+    "64": {
+      "name": "Pet Shop",
+      "weight": 0.017284,
+      "mean_price": 110.07,
+      "min_price": 2.9,
+      "max_price": 2498.0,
+      "freight_ratio": 0.1846
+    },
+    "56": {
+      "name": "Office Furniture",
+      "weight": 0.015011,
+      "mean_price": 162.01,
+      "min_price": 25.0,
+      "max_price": 1189.9,
+      "freight_ratio": 0.2503
+    },
+    "73": {
+      "name": "Uncategorized",
+      "weight": 0.01423,
+      "mean_price": 112.0,
+      "min_price": 3.0,
+      "max_price": 3980.0,
+      "freight_ratio": 0.1569
+    },
+    "21": {
+      "name": "Consoles Games",
+      "weight": 0.010093,
+      "mean_price": 138.49,
+      "min_price": 5.18,
+      "max_price": 4099.99,
+      "freight_ratio": 0.1259
+    },
+    "51": {
+      "name": "Luggage Accessories",
+      "weight": 0.009694,
+      "mean_price": 128.6,
+      "min_price": 13.33,
+      "max_price": 1197.9,
+      "freight_ratio": 0.2168
+    },
+    "22": {
+      "name": "Construction Tools Construction",
+      "weight": 0.008247,
+      "mean_price": 155.73,
+      "min_price": 0.85,
+      "max_price": 2300.0,
+      "freight_ratio": 0.1427
+    },
+    "29": {
+      "name": "Home Appliances",
+      "weight": 0.006844,
+      "mean_price": 103.98,
+      "min_price": 6.19,
+      "max_price": 2090.0,
+      "freight_ratio": 0.1848
+    },
+    "46": {
+      "name": "Musical Instruments",
+      "weight": 0.006036,
+      "mean_price": 281.62,
+      "min_price": 4.9,
+      "max_price": 4399.87,
+      "freight_ratio": 0.0973
+    },
+    "32": {
+      "name": "Small Appliances",
+      "weight": 0.006028,
+      "mean_price": 280.78,
+      "min_price": 6.5,
+      "max_price": 4799.0,
+      "freight_ratio": 0.084
+    },
+    "17": {
+      "name": "Home Construction",
+      "weight": 0.005362,
+      "mean_price": 137.56,
+      "min_price": 8.97,
+      "max_price": 1097.99,
+      "freight_ratio": 0.1665
+    },
+    "49": {
+      "name": "Books General Interest",
+      "weight": 0.004909,
+      "mean_price": 84.73,
+      "min_price": 6.0,
+      "max_price": 899.9,
+      "freight_ratio": 0.1962
+    },
+    "2": {
+      "name": "Food",
+      "weight": 0.004527,
+      "mean_price": 57.63,
+      "min_price": 9.99,
+      "max_price": 274.99,
+      "freight_ratio": 0.2474
+    },
+    "58": {
+      "name": "Furniture Living Room",
+      "weight": 0.004465,
+      "mean_price": 137.01,
+      "min_price": 13.9,
+      "max_price": 839.99,
+      "freight_ratio": 0.2607
+    },
+    "15": {
+      "name": "Home Confort",
+      "weight": 0.003853,
+      "mean_price": 134.96,
+      "min_price": 6.99,
+      "max_price": 799.0,
+      "freight_ratio": 0.1451
+    },
+    "11": {
+      "name": "Drinks",
+      "weight": 0.003364,
+      "mean_price": 59.18,
+      "min_price": 6.0,
+      "max_price": 623.0,
+      "freight_ratio": 0.256
+    },
+    "8": {
+      "name": "Audio",
+      "weight": 0.003231,
+      "mean_price": 139.25,
+      "min_price": 14.9,
+      "max_price": 598.99,
+      "freight_ratio": 0.1127
+    },
+    "52": {
+      "name": "Market Place",
+      "weight": 0.002761,
+      "mean_price": 91.25,
+      "min_price": 9.99,
+      "max_price": 1964.0,
+      "freight_ratio": 0.1923
+    },
+    "24": {
+      "name": "Construction Tools Lights",
+      "weight": 0.002699,
+      "mean_price": 135.13,
+      "min_price": 12.51,
+      "max_price": 1290.0,
+      "freight_ratio": 0.1846
+    },
+    "20": {
+      "name": "Air Conditioning",
+      "weight": 0.002637,
+      "mean_price": 185.27,
+      "min_price": 10.9,
+      "max_price": 1599.0,
+      "freight_ratio": 0.1227
+    },
+    "54": {
+      "name": "Kitchen Dining Laundry Garden Furniture",
+      "weight": 0.002486,
+      "mean_price": 164.94,
+      "min_price": 9.6,
+      "max_price": 1320.0,
+      "freight_ratio": 0.2594
+    },
+    "3": {
+      "name": "Food Drink",
+      "weight": 0.002468,
+      "mean_price": 54.6,
+      "min_price": 6.5,
+      "max_price": 699.9,
+      "freight_ratio": 0.297
+    },
+    "44": {
+      "name": "Industry Commerce And Business",
+      "weight": 0.002379,
+      "mean_price": 148.02,
+      "min_price": 27.9,
+      "max_price": 3089.0,
+      "freight_ratio": 0.1988
+    },
+    "50": {
+      "name": "Books Technical",
+      "weight": 0.00237,
+      "mean_price": 71.52,
+      "min_price": 9.95,
+      "max_price": 384.93,
+      "freight_ratio": 0.2243
+    },
+    "72": {
+      "name": "Fixed Telephony",
+      "weight": 0.002344,
+      "mean_price": 225.69,
+      "min_price": 6.0,
+      "max_price": 1790.0,
+      "freight_ratio": 0.0778
+    },
+    "35": {
+      "name": "Fashion Shoes",
+      "weight": 0.002326,
+      "mean_price": 89.93,
+      "min_price": 25.9,
+      "max_price": 365.0,
+      "freight_ratio": 0.2088
+    },
+    "25": {
+      "name": "Costruction Tools Garden",
+      "weight": 0.002113,
+      "mean_price": 108.05,
+      "min_price": 8.82,
+      "max_price": 1349.9,
+      "freight_ratio": 0.2065
+    },
+    "30": {
+      "name": "Home Appliances 2",
+      "weight": 0.002113,
+      "mean_price": 476.12,
+      "min_price": 13.9,
+      "max_price": 2350.0,
+      "freight_ratio": 0.0935
+    },
+    "1": {
+      "name": "Agro Industry And Commerce",
+      "weight": 0.001882,
+      "mean_price": 342.12,
+      "min_price": 12.99,
+      "max_price": 2990.0,
+      "freight_ratio": 0.0806
+    },
+    "4": {
+      "name": "Art",
+      "weight": 0.001855,
+      "mean_price": 115.8,
+      "min_price": 3.5,
+      "max_price": 6499.0,
+      "freight_ratio": 0.1671
+    },
+    "62": {
+      "name": "Computers",
+      "weight": 0.001802,
+      "mean_price": 1098.34,
+      "min_price": 34.5,
+      "max_price": 6729.0,
+      "freight_ratio": 0.0441
+    },
+    "69": {
+      "name": "Signaling And Security",
+      "weight": 0.001767,
+      "mean_price": 108.09,
+      "min_price": 4.5,
+      "max_price": 740.0,
+      "freight_ratio": 0.3026
+    },
+    "26": {
+      "name": "Construction Tools Safety",
+      "weight": 0.001722,
+      "mean_price": 208.99,
+      "min_price": 8.9,
+      "max_price": 3099.9,
+      "freight_ratio": 0.0967
+    },
+    "7": {
+      "name": "Christmas Supplies",
+      "weight": 0.001358,
+      "mean_price": 57.52,
+      "min_price": 5.5,
+      "max_price": 295.0,
+      "freight_ratio": 0.3669
+    },
+    "39": {
+      "name": "Fashion Male Clothing",
+      "weight": 0.001172,
+      "mean_price": 81.8,
+      "min_price": 14.9,
+      "max_price": 292.5,
+      "freight_ratio": 0.1993
+    },
+    "40": {
+      "name": "Fashion Underwear Beach",
+      "weight": 0.001163,
+      "mean_price": 72.84,
+      "min_price": 3.9,
+      "max_price": 192.0,
+      "freight_ratio": 0.2008
+    },
+    "57": {
+      "name": "Furniture Bedroom",
+      "weight": 0.000968,
+      "mean_price": 183.75,
+      "min_price": 6.9,
+      "max_price": 650.0,
+      "freight_ratio": 0.2313
+    },
+    "23": {
+      "name": "Costruction Tools Tools",
+      "weight": 0.000914,
+      "mean_price": 154.41,
+      "min_price": 6.8,
+      "max_price": 1899.0,
+      "freight_ratio": 0.1277
+    },
+    "70": {
+      "name": "Tablets Printing Image",
+      "weight": 0.000737,
+      "mean_price": 90.7,
+      "min_price": 14.9,
+      "max_price": 889.99,
+      "freight_ratio": 0.1629
+    },
+    "65": {
+      "name": "Small Appliances Home Oven And Coffee",
+      "weight": 0.000675,
+      "mean_price": 624.29,
+      "min_price": 10.19,
+      "max_price": 2899.0,
+      "freight_ratio": 0.0579
+    },
+    "19": {
+      "name": "Cine Photo",
+      "weight": 0.000639,
+      "mean_price": 96.3,
+      "min_price": 6.8,
+      "max_price": 873.99,
+      "freight_ratio": 0.1812
+    },
+    "28": {
+      "name": "Dvds Blu Ray",
+      "weight": 0.000568,
+      "mean_price": 93.74,
+      "min_price": 8.9,
+      "max_price": 1420.0,
+      "freight_ratio": 0.2148
+    },
+    "48": {
+      "name": "Books Imported",
+      "weight": 0.000533,
+      "mean_price": 77.33,
+      "min_price": 18.99,
+      "max_price": 749.0,
+      "freight_ratio": 0.1659
+    },
+    "37": {
+      "name": "Fashio Female Clothing",
+      "weight": 0.000426,
+      "mean_price": 58.41,
+      "min_price": 19.9,
+      "max_price": 198.9,
+      "freight_ratio": 0.2218
+    },
+    "6": {
+      "name": "Party Supplies",
+      "weight": 0.000382,
+      "mean_price": 104.31,
+      "min_price": 7.99,
+      "max_price": 571.2,
+      "freight_ratio": 0.1846
+    },
+    "43": {
+      "name": "Diapers And Hygiene",
+      "weight": 0.000346,
+      "mean_price": 40.19,
+      "min_price": 25.0,
+      "max_price": 139.89,
+      "freight_ratio": 0.366
+    },
+    "59": {
+      "name": "Music",
+      "weight": 0.000337,
+      "mean_price": 158.8,
+      "min_price": 3.85,
+      "max_price": 1165.97,
+      "freight_ratio": 0.1144
+    },
+    "53": {
+      "name": "Furniture Mattress And Upholstery",
+      "weight": 0.000337,
+      "mean_price": 114.95,
+      "min_price": 44.7,
+      "max_price": 399.99,
+      "freight_ratio": 0.3733
+    },
+    "42": {
+      "name": "Flowers",
+      "weight": 0.000293,
+      "mean_price": 33.64,
+      "min_price": 15.6,
+      "max_price": 65.9,
+      "freight_ratio": 0.4404
+    },
+    "16": {
+      "name": "Home Comfort 2",
+      "weight": 0.000266,
+      "mean_price": 25.34,
+      "min_price": 12.9,
+      "max_price": 219.99,
+      "freight_ratio": 0.5397
+    },
+    "36": {
+      "name": "Fashion Sport",
+      "weight": 0.000266,
+      "mean_price": 70.65,
+      "min_price": 24.99,
+      "max_price": 225.0,
+      "freight_ratio": 0.2728
+    },
+    "5": {
+      "name": "Arts And Craftmanship",
+      "weight": 0.000213,
+      "mean_price": 75.58,
+      "min_price": 9.8,
+      "max_price": 289.49,
+      "freight_ratio": 0.204
+    },
+    "66": {
+      "name": "Portateis Cozinha E Preparadores De Alimentos",
+      "weight": 0.000133,
+      "mean_price": 264.57,
+      "min_price": 17.42,
+      "max_price": 1099.0,
+      "freight_ratio": 0.0781
+    },
+    "18": {
+      "name": "Cds Dvds Musicals",
+      "weight": 0.000124,
+      "mean_price": 52.14,
+      "min_price": 45.0,
+      "max_price": 65.0,
+      "freight_ratio": 0.3082
+    },
+    "47": {
+      "name": "La Cuisine",
+      "weight": 0.000124,
+      "mean_price": 146.78,
+      "min_price": 24.0,
+      "max_price": 389.0,
+      "freight_ratio": 0.1623
+    },
+    "61": {
+      "name": "Pc Gamer",
+      "weight": 8e-05,
+      "mean_price": 171.77,
+      "min_price": 129.99,
+      "max_price": 239.0,
+      "freight_ratio": 0.0864
+    },
+    "38": {
+      "name": "Fashion Childrens Clothes",
+      "weight": 7.1e-05,
+      "mean_price": 71.23,
+      "min_price": 39.99,
+      "max_price": 110.0,
+      "freight_ratio": 0.1676
+    },
+    "68": {
+      "name": "Security And Services",
+      "weight": 1.8e-05,
+      "mean_price": 141.65,
+      "min_price": 100.0,
+      "max_price": 183.29,
+      "freight_ratio": 0.1455
+    }
+  },
+  "payment_types": [
+    {
+      "type": "credit_card",
+      "weight": 0.739366,
+      "avg_installments": 4
+    },
+    {
+      "type": "boleto",
+      "weight": 0.190476,
+      "avg_installments": 1
+    },
+    {
+      "type": "voucher",
+      "weight": 0.055418,
+      "avg_installments": 1
+    },
+    {
+      "type": "debit_card",
+      "weight": 0.014721,
+      "avg_installments": 1
+    },
+    {
+      "type": "not_defined",
+      "weight": 1.9e-05,
+      "avg_installments": 1
+    }
+  ],
+  "items_per_order": {
+    "1": 0.900644,
+    "2": 0.076177,
+    "3": 0.013399,
+    "4": 0.005118,
+    "5": 0.004662
+  },
+  "delivery_days_by_state": {
+    "RJ": {
+      "mean": 15.3,
+      "std": 11.6
+    },
+    "SP": {
+      "mean": 8.8,
+      "std": 6.8
+    },
+    "MG": {
+      "mean": 12.0,
+      "std": 7.2
+    },
+    "PR": {
+      "mean": 12.0,
+      "std": 7.0
+    },
+    "GO": {
+      "mean": 15.6,
+      "std": 9.3
+    },
+    "BA": {
+      "mean": 19.3,
+      "std": 11.7
+    },
+    "AL": {
+      "mean": 24.5,
+      "std": 11.5
+    },
+    "MS": {
+      "mean": 15.7,
+      "std": 7.7
+    },
+    "CE": {
+      "mean": 21.3,
+      "std": 13.1
+    },
+    "DF": {
+      "mean": 13.0,
+      "std": 7.1
+    },
+    "RS": {
+      "mean": 15.3,
+      "std": 9.2
+    },
+    "PE": {
+      "mean": 18.4,
+      "std": 10.9
+    },
+    "SC": {
+      "mean": 14.9,
+      "std": 8.6
+    },
+    "ES": {
+      "mean": 15.8,
+      "std": 10.7
+    },
+    "MA": {
+      "mean": 21.6,
+      "std": 11.4
+    },
+    "PA": {
+      "mean": 23.8,
+      "std": 13.2
+    },
+    "MT": {
+      "mean": 18.1,
+      "std": 8.5
+    },
+    "PB": {
+      "mean": 20.4,
+      "std": 10.9
+    },
+    "AM": {
+      "mean": 26.5,
+      "std": 13.9
+    },
+    "AP": {
+      "mean": 27.1,
+      "std": 21.2
+    },
+    "PI": {
+      "mean": 19.5,
+      "std": 14.7
+    },
+    "TO": {
+      "mean": 17.7,
+      "std": 7.6
+    },
+    "RO": {
+      "mean": 19.4,
+      "std": 7.7
+    },
+    "RN": {
+      "mean": 19.3,
+      "std": 13.0
+    },
+    "SE": {
+      "mean": 21.4,
+      "std": 16.8
+    },
+    "AC": {
+      "mean": 21.2,
+      "std": 10.8
+    },
+    "RR": {
+      "mean": 29.4,
+      "std": 27.5
+    }
+  },
+  "review_scores_by_delay": {
+    "on_time": {
+      "4": 0.20369,
+      "5": 0.623076,
+      "1": 0.066296,
+      "3": 0.080469,
+      "2": 0.026469
+    },
+    "late_over_5d": {
+      "2": 0.094726,
+      "1": 0.68381,
+      "5": 0.079507,
+      "4": 0.051692,
+      "3": 0.090265
+    },
+    "unknown": {
+      "1": 0.704146,
+      "3": 0.075896,
+      "5": 0.093465,
+      "2": 0.072382,
+      "4": 0.054111
+    },
+    "late_1_to_5d": {
+      "1": 0.28804,
+      "4": 0.183389,
+      "5": 0.321595,
+      "3": 0.137209,
+      "2": 0.069767
+    }
+  },
+  "review_scores": {
+    "1": 0.115045,
+    "2": 0.031722,
+    "3": 0.082435,
+    "4": 0.192944,
+    "5": 0.577854
+  },
+  "repeat_customer_rate": 0.0335,
+  "category_associations": [
+    {
+      "cat_a": 14,
+      "cat_b": 55,
+      "co_occurrences": 70
+    },
+    {
+      "cat_a": 14,
+      "cat_b": 15,
+      "co_occurrences": 43
+    },
+    {
+      "cat_a": 55,
+      "cat_b": 74,
+      "co_occurrences": 24
+    },
+    {
+      "cat_a": 10,
+      "cat_b": 27,
+      "co_occurrences": 20
+    },
+    {
+      "cat_a": 14,
+      "cat_b": 74,
+      "co_occurrences": 20
+    },
+    {
+      "cat_a": 10,
+      "cat_b": 13,
+      "co_occurrences": 19
+    },
+    {
+      "cat_a": 10,
+      "cat_b": 14,
+      "co_occurrences": 17
+    },
+    {
+      "cat_a": 41,
+      "cat_b": 55,
+      "co_occurrences": 17
+    },
+    {
+      "cat_a": 12,
+      "cat_b": 33,
+      "co_occurrences": 14
+    },
+    {
+      "cat_a": 73,
+      "cat_b": 74,
+      "co_occurrences": 14
+    },
+    {
+      "cat_a": 17,
+      "cat_b": 55,
+      "co_occurrences": 13
+    },
+    {
+      "cat_a": 10,
+      "cat_b": 55,
+      "co_occurrences": 12
+    },
+    {
+      "cat_a": 12,
+      "cat_b": 63,
+      "co_occurrences": 12
+    },
+    {
+      "cat_a": 12,
+      "cat_b": 14,
+      "co_occurrences": 11
+    },
+    {
+      "cat_a": 24,
+      "cat_b": 55,
+      "co_occurrences": 11
+    },
+    {
+      "cat_a": 33,
+      "cat_b": 74,
+      "co_occurrences": 11
+    },
+    {
+      "cat_a": 41,
+      "cat_b": 74,
+      "co_occurrences": 11
+    },
+    {
+      "cat_a": 14,
+      "cat_b": 27,
+      "co_occurrences": 10
+    }
+  ]
+}

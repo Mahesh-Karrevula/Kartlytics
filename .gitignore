@@ -255,7 +255,7 @@ $RECYCLE.BIN/
 
 # Large data files
 data/*.csv
-!data/superstore.csv
+Olist/
 
 # Generated reports
 reports/
@@ -329,4 +329,5 @@ deployment/
 
 # Build artifacts
 build/
-dist/ 
+dist/
+node_modules/ 

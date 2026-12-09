@@ -1,98 +1,159 @@
-# Advanced E-Commerce Analytics Platform
+# E-Commerce Data Analytics & Predictive Engine (V2.0)
 
-## Project Statement
-A comprehensive platform designed to empower e-commerce businesses with advanced analytics, actionable insights, and predictive modeling. The system integrates data processing, backend APIs, a modular frontend dashboard, and machine learning to drive data-driven decision-making for sales, customers, and products.
+A modern, full-stack enterprise analytics platform and predictive intelligence engine for e-commerce businesses. Built with **FastAPI**, **React 19**, **MySQL/MariaDB**, and machine learning pipelines for predictive sales forecasting, RFM customer segmentation, inventory depletion risk modeling, and market basket association mining.
 
-## Objectives
-- Provide real-time and historical analytics for sales, customers, and products
-- Enable data-driven business decisions through interactive dashboards
-- Integrate machine learning for sales forecasting, customer segmentation, and profitability analysis
-- Offer modular, extensible architecture for future enhancements
-- Ensure ease of deployment and use for technical and non-technical users
+---
 
-## Quick Start: How to Run the Project
+## Architecture Overview
+
+```
+E-Commerce-Data-Analytics-Platform/
+├── backend/                  # Python FastAPI REST API Backend
+│   ├── config.py             # Database configuration & connection pooling
+│   ├── main.py               # FastAPI application entrypoint & CORS middleware
+│   ├── data_engine/          # Data generation and realistic seeding scripts
+│   ├── routers/              # REST API endpoints (Analytics, Predictions, Products, Customers, Alerts)
+│   └── ml/                   # Production predictive engines (Forecast, Churn, Inventory, Market Basket)
+│
+├── frontend/                 # Modern React 19 Single Page Application (SPA)
+│   ├── src/
+│   │   ├── pages/            # Executive Overview, Forecast, Customers, Inventory, Recommendations, Alerts
+│   │   ├── components/       # Responsive Sidebar, Header, KPI cards, interactive charts
+│   │   ├── api.js            # Axios client communicating with FastAPI
+│   │   └── App.jsx           # Main application routing & tab management
+│   ├── index.html            # HTML5 entrypoint
+│   └── vite.config.js        # Vite 8 build and bundler configuration
+│
+├── database/                 # Database schema definitions
+│   ├── schema.sql            # Normalized relational schema (V2)
+│   └── schemas/schema_v2.sql # Canonical schema with tables, indices & views
+│
+├── ml/                       # Machine Learning training pipeline & models
+│   ├── models/               # XGBoost + ARIMA sales predictor
+│   ├── data_processing/      # Historical aggregation & feature engineering
+│   └── run_ml_pipeline.py    # Pipeline runner
+│
+├── data/                     # Data assets and precomputed ML results
+│   ├── superstore.csv        # Baseline e-commerce dataset
+│   └── ml_results/           # Exported JSON forecasts and recommendations
+│
+└── requirements.txt          # Python dependencies
+```
+
+---
+
+## Core Features & Intelligence Modules
+
+1. **Executive Overview & Real-Time KPIs**:
+   - Total Gross Revenue, Profit Margins, Total Orders, Average Order Value (AOV).
+   - Monthly and quarterly revenue trends with period-over-period growth comparisons.
+   - Category performance breakdown and multi-channel traffic attribution.
+
+2. **Demand Forecasting Engine**:
+   - Time-series forward forecasting (7 to 180 days ahead).
+   - Category-level projections and interactive discount scenario simulation.
+
+3. **Customer Intelligence & RFM Segmentation**:
+   - Recency, Frequency, and Monetary (RFM) clustering.
+   - Churn probability scoring and customer lifetime value (CLV) estimation.
+
+4. **Inventory Risk & Depletion Horizon**:
+   - Daily inventory burn rate calculation and stockout probability scoring.
+   - Automatic replenishment recommendations and reorder priority horizon.
+
+5. **Market Basket Mining & Product Recommendations**:
+   - Association rule mining (Support, Confidence, and Lift).
+   - "Frequently Bought Together" bundle discovery.
+
+6. **Live Anomaly & System Alerts**:
+   - Real-time alerts for sales anomalies, stockout risks, and margin drops.
+   - One-click resolution and action triggers.
+
+---
+
+## Quick Start Guide
 
 ### Prerequisites
-- XAMPP (Apache + MySQL) installed and running
-- Python 3.9+ (for ML modules)
 
-### 1. Database Setup
-- Import the database schema and sample data:
-  - `database/schemas/database_schema.sql`
-  - `database/migrations/data_migration_script.sql`
-- Default database: `ecommerce_analytics` (see `config/database.php` for credentials)
+- **Python 3.9+**
+- **Node.js 18+ & npm**
+- **MySQL / MariaDB** (Running locally on port `3306`)
 
-### 2. Backend (PHP API)
-- Place the project folder in your XAMPP `htdocs` directory
-- Start Apache and MySQL from XAMPP Control Panel
-- Test API endpoints (e.g., `http://localhost/Internship_project/backend/api/stats/summary.php`)
+---
 
-### 3. Frontend (Dashboard)
-- Access the dashboard at: `http://localhost/Internship_project/frontend/`
-- Main entry point: `http://localhost/Internship_project/`
+### 1. Database Configuration
 
-### 4. Machine Learning Modules
-- Navigate to the `ml/` directory
-- Install dependencies: `pip install -r ml/requirements.txt`
-- Run the ML pipeline: `python ml/run_ml_pipeline.py`
-- Outputs are saved to `data/ml_results/` for use by backend APIs
+1. Ensure MySQL is running on port `3306`.
+2. Configure credentials in [`backend/config.py`](file:///c:/xampp/htdocs/E-Commerce-Data-Analytics-Platform/backend/config.py) (or set environment variables `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`).
+3. Seed the database with high-fidelity realistic orders and analytics data:
+   ```bash
+   python -m backend.data_engine.seed_real_data
+   ```
 
-### 5. Troubleshooting & More
-- See `docs/deployment/SETUP_GUIDE.md` for detailed setup, troubleshooting, and production deployment instructions
-- See `docs/PROJECT_STRUCTURE.md` for a full breakdown of folders and roles
+---
 
-## Project Overview
+### 2. Backend (FastAPI REST API)
 
-A platform for e-commerce analytics integrating data processing, backend APIs, a modular frontend, and machine learning for sales analytics, customer segmentation, product performance tracking, and predictive analytics.
+1. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Start the FastAPI development server:
+   ```bash
+   python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+   *Alternatively:*
+   ```bash
+   python backend/main.py
+   ```
+3. Interactive API documentation:
+   - **Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+   - **ReDoc**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
 
-## Completed Features
+---
 
-- Data ingestion and processing: Cleans and aggregates sales data, generates monthly sales summaries and customer-level features.
-- Backend REST APIs: PHP endpoints for sales, customers, products, and predictions.
-- Frontend dashboard: HTML/CSS/JS structure for dashboard and analytics pages. (Visualization and export features are pending.)
-- Machine learning integration: Automated pipeline for data processing and ML model training. Predicts future sales, profit, customer segments, and profitability. Outputs results for use in APIs and future dashboard visualizations.
-- Testing: Unit and integration tests for backend and ML modules.
+### 3. Frontend (React SPA)
 
-## Directory Structure
+1. Navigate to the frontend directory:
+   ```bash
+   cd frontend
+   ```
+2. Install npm dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the Vite development server:
+   ```bash
+   npm run dev
+   ```
+4. Open the application in your browser:
+   - [http://localhost:5173](http://localhost:5173)
 
-data/ - Raw and processed datasets, ML results
-backend/ - PHP APIs, controllers, models, middleware
-frontend/ - HTML, CSS, JS, and component structure
-ml/ - Data processing scripts, ML models, pipeline runner, requirements
-database/ - Schemas, migrations, queries
-docs/ - Documentation
+To build the production bundle:
+```bash
+npm run build
+```
 
-## Machine Learning Modules
+---
 
-### Data Processing
-Cleans raw sales data, handles missing values, extracts date features, and aggregates monthly sales and customer-level statistics for ML tasks.
+## REST API Endpoints Reference
 
-### ML Pipeline Overview
+| Endpoint | Method | Description |
+| :--- | :---: | :--- |
+| `/api/analytics/kpis` | `GET` | Executive metrics (Revenue, Profit, Margin, Orders, AOV) |
+| `/api/analytics/sales-trend` | `GET` | Historical sales and profit trends (monthly, weekly, daily) |
+| `/api/analytics/category-performance` | `GET` | Breakdown of sales and profits by category |
+| `/api/analytics/traffic-attribution` | `GET` | Sessions, conversions, and conversion rate by source |
+| `/api/predictions/demand-forecast` | `GET` | Predictive demand forecasting with discount simulation |
+| `/api/predictions/rfm-segments` | `GET` | RFM customer segment distribution and counts |
+| `/api/predictions/churn-risk` | `GET` | Churn risk analysis and flagged high-risk accounts |
+| `/api/predictions/inventory-risk` | `GET` | Burn rate, days to stockout, and reorder suggestions |
+| `/api/predictions/market-basket` | `GET` | Association rules mining with support, confidence, lift |
+| `/api/alerts-live/feed` | `GET` | Active system and business intelligence alerts |
+| `/api/alerts-live/resolve` | `POST` | Acknowledge and resolve alerts |
 
-- Sales Prediction: XGBoost with ARIMA Features. Combines ARIMA's temporal insights (trend, seasonality, residuals) with XGBoost for superior accuracy through comprehensive feature engineering and optimal hyperparameters.
-- Profit Prediction: XGBoost Regression. Chosen for handling non-linear relationships and complex feature interactions in profit prediction.
-- Customer Segmentation: K-Means Clustering. Chosen for efficient unsupervised segmentation on numerical features.
-- Profitability Classification: Logistic Regression. Chosen for binary classification and probability estimates.
-- Product Recommendation: Currently recommends top 5 products by sales. Advanced methods planned.
-- Anomaly Detection: Flags months with sales >2 standard deviations from mean. Advanced methods planned.
+---
 
-### Integration & Outputs
+## License
 
-The ML workflow is automated and outputs predictions and results to data/ml_results/ for use by backend APIs. Algorithms are chosen for interpretability, performance, and suitability for business analytics.
-
-## Testing
-
-Unit tests for backend PHP models and controllers. Integration tests for API endpoints and ML pipeline outputs.
-
-## Roadmap / Pending Features
-
-- Data export (CSV/PDF)
-- Dashboard visualization
-- Advanced ML models for recommendations and anomaly detection
-- User authentication and roles
-
-## References
-
-See docs/PROJECT_STRUCTURE.md for detailed file and folder descriptions. See ml/requirements.txt for ML dependencies.
-
-For questions or contributions, refer to the main README or contact the project team. 
+This project is licensed under the MIT License. See [LICENSE](file:///c:/xampp/htdocs/E-Commerce-Data-Analytics-Platform/LICENSE) for details.

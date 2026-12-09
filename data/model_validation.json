@@ -1,0 +1,32 @@
+{
+  "forecast_backtest": {
+    "test_window_days": 60,
+    "models": {
+      "seasonal_naive": {
+        "wape_pct": 34.74,
+        "mape_pct": 68.2,
+        "rmse": 12388.66
+      },
+      "linear_dow": {
+        "wape_pct": 37.76,
+        "mape_pct": 58.78,
+        "rmse": 12708.99
+      },
+      "holt_winters": {
+        "wape_pct": 38.29,
+        "mape_pct": 61.96,
+        "rmse": 12885.8
+      }
+    },
+    "best_model": "seasonal_naive",
+    "best_wape_pct": 34.74,
+    "empirical_residual_rmse": 12388.66
+  },
+  "churn_backtest": {
+    "pre_cutoff_customers": 77322,
+    "overall_90d_repeat_rate_pct": 0.565,
+    "low_risk_repeat_rate_pct": 0.718,
+    "high_risk_repeat_rate_pct": 0.42,
+    "note": "Olist has ~3% lifetime repeat buyers; 90-day holdout repeat rate is naturally low (~0.5-1%)."
+  }
+}
